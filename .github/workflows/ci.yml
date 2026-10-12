@@ -1,0 +1,39 @@
+name: CI Quality Gate & Validation (Bun)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Lint, Format & Test Verification (Bun)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun Environment
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify Code Style (Prettier)
+        run: bun run format:check
+
+      - name: Run Linter (ESLint)
+        run: bun run lint
+
+      - name: Run Automated Tests
+        run: bun test

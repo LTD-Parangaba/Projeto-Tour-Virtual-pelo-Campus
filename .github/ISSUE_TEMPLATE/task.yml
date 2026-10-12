@@ -1,0 +1,48 @@
+name: '📋 Tarefa de Estudo & Desenvolvimento'
+description: 'Cadastrar qualquer atividade, estudo guiado, funcionalidade ou correção para o Kanban.'
+title: '[Área]: Breve resumo da tarefa'
+labels: ['backlog']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 🎓 Diretriz de Aprendizado (LTD)
+        > O objetivo principal de cada card é o **aprendizado prático e conceitual**.
+        > Ao concluir esta tarefa, certifique-se de que você:
+        > - Compreendeu a teoria por trás da implementação.
+        > - Consegue explicar a solução com suas próprias palavras para a equipe.
+        > - Validou a qualidade localmente com `bun run check`.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 'Frente / Área'
+      description: 'Selecione a área principal desta atividade (para organizar e filtrar no Kanban)'
+      options:
+        - 'Frontend (Interface, Telas, UI/UX)'
+        - 'Backend (APIs, Integrações, Regras de Negócio)'
+        - 'Algoritmos & Lógica (Grafos, Dijkstra, Rotas)'
+        - 'Mapeamento & Dados (Pontos do Campus, Topologia)'
+        - 'DevOps & Infra (Docker, CI/CD, Ambiente)'
+        - 'Documentação & Estudo (Pesquisa, Guias, Alinhamento)'
+        - 'Bug / Correção (Ajustes e correções técnicas)'
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 'O que precisa ser feito?'
+      description: 'Descreva o objetivo da atividade, o que será estudado ou a funcionalidade a ser construída.'
+      placeholder: 'Descreva aqui o que deve ser feito e o objetivo principal...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: 'Anotações, Referências ou Dificuldades (Opcional)'
+      description: 'Espaço livre para colar links da documentação, dúvidas ou anotações durante o desenvolvimento.'
+      placeholder: 'Links de apoio, trechos de código de referência ou dúvidas para tirar com o time...'
+    validations:
+      required: false
