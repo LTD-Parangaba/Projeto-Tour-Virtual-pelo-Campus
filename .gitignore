@@ -1,0 +1,29 @@
+# Dependências
+node_modules/
+
+# Runtime & Logs do Bun
+bun-debug.log*
+*.log
+
+# Builds e Distribuição
+dist/
+build/
+builds/
+coverage/
+
+# Variáveis de Ambiente
+.env
+.env.local
+.env.*.local
+
+# Editores e Sistema Operacional
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporários e Backups
+*.tmp
+*.bak

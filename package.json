@@ -1,0 +1,54 @@
+{
+  "name": "projeto-tour-virtual-pelo-campus",
+  "version": "1.0.0",
+  "description": "Tour Virtual pelo Campus — Estácio LTD (Trilha 04 - Sprint 1)",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch server.js",
+    "prepare": "husky",
+    "check": "bun run format:check && bun run lint && bun test",
+    "check:fix": "bun run format && bun run lint:fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "bun test",
+    "test:watch": "bun test --watch"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,html,css,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LTD-Parangaba/Projeto-Tour-Virtual-pelo-Campus.git"
+  },
+  "keywords": [
+    "ltd",
+    "estacio",
+    "bun",
+    "wayfinding",
+    "tour-virtual",
+    "dijkstra",
+    "campus"
+  ],
+  "author": "Laboratório de Transformação Digital - LTD Estácio Ceará",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/LTD-Parangaba/Projeto-Tour-Virtual-pelo-Campus/issues"
+  },
+  "homepage": "https://github.com/LTD-Parangaba/Projeto-Tour-Virtual-pelo-Campus#readme",
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.3",
+    "@commitlint/config-conventional": "^21.2.3",
+    "eslint": "^10.12.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "prettier": "^3.9.10"
+  }
+}
