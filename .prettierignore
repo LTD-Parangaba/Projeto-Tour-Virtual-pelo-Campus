@@ -1,0 +1,11 @@
+node_modules
+dist
+build
+builds
+coverage
+.husky
+package-lock.json
+*.min.js
+*.min.css
+docs/**/*.html
+docs/**/*.pdf
