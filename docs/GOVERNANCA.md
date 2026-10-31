@@ -10,17 +10,17 @@
 
 ## 1. Frentes Técnicas & Arquitetura Modular
 
-Para garantir neutralidade, autonomia e colaboração sem bloqueios (evitando conflitos de mesclagem no Git), as atribuições da equipe são organizadas pelas **interfaces modulares do monorepo**:
+Conforme deliberado na reunião de 27/10/2026, a solução unifica **HTML, CSS, JavaScript, PostgreSQL, PostGIS, OpenLayers e GeoLibre/geolib**. Para eliminar bloqueios e evitar rodízio de arquiteturas distintas (recomendação de Assis), a equipe atua no **desenvolvimento simultâneo das 3 aplicações**:
 
-| Frente Técnica / Interface         | Módulo no Repositório | Escopo de Atuação                                                                                                                                                                          |
-| :--------------------------------- | :-------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Interface Web & UX**             | `apps/web/`           | Aplicação web mobile-first (HTML5/CSS3), captura de eventos do DOM, acessibilidade (WCAG AAA), modo texto de emergência e testes de carregamento leve (<50 KB).                            |
-| **Motor Algorítmico & Roteamento** | `packages/core/`      | Implementação do Algoritmo de Dijkstra puro, cálculo de menor caminho, filtro de acessibilidade para rotas sem escadas (PCD) e captura de Query Params da URL (`URLSearchParams`).         |
-| **Topologia & Dados de Campo**     | `packages/data/`      | Levantamento físico do campus Parangaba, catálogo de nós de decisão (portarias, salas, cantina, coordenação, escadas, elevadores), medição de distâncias em metros e estruturação do JSON. |
-| **Tech Lead & Qualidade**          | Raiz / Tooling / CI   | Arquitetura geral, pipeline de CI no GitHub Actions, governança de branches, revisão de PRs, mentoria técnica e Quality Gate.                                                              |
-| **Articulação & Gestão LTD**       | Institucional         | Articulação com a coordenação geral do LTD (Prof. Abraão / Melvi), viabilização de testes de campo com calouros e autorização para placas físicas de QR Code.                              |
+| Frente Técnica / Aplicação              | Stack Tecnológica                   | Responsáveis                                                  | Escopo de Atuação Homologado                                                                                                                                                                                            |
+| :-------------------------------------- | :---------------------------------- | :------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Banco de Dados Espacial & Infra**     | PostgreSQL + PostGIS, Docker & WSL2 | **Paulo Henrique** (Tech Lead)                                | Modelagem do campus no PostGIS, centerlines de corredores, infraestrutura Docker/WSL2, atualização contínua do Roadmap e exportação canônica em GeoJSON (Cenário B offline-first).                                      |
+| **Modelagem Espacial em Camadas**       | GeoLibre & `geolib`                 | **Yuri Lima**                                                 | Criação do plano da estação em camadas independentes com nomes, rótulos e entradas no GeoLibre; integração do pacote `geolib` para operações trigonométricas e snapping de clique no cliente.                           |
+| **Interface Cartográfica Web (Site)**   | OpenLayers, HTML5, CSS3 & JS (ESM)  | **Hermeson Alessandro, Isabelle Lara e Victor Valentim (VH)** | Desenvolvimento do site e da interface vetorial 2D com OpenLayers consumindo o GeoJSON canônico; responsividade mobile-first, seletor de pavimentos e acessibilidade universal (WCAG AAA).                              |
+| **Motor de Menor Caminho & Design MVP** | JavaScript Puro (Dijkstra)          | **Victor Valentim (VH)**                                      | Apresentou o design do MVP (busca, auto-preenchimento, botão PCD em destaque, mapa e painel lateral com distância/tempo); implementação do Dijkstra determinístico com filtro mandatório de acessibilidade sem escadas. |
+| **Articulação Institucional & Gestão**  | GitHub Projects & Processos LTD     | **Hermeson Alessandro & Ítalo Lima**                          | Articulação institucional com a coordenação (Prof. Abraão Henrique), facilitação de rituais ágeis, gestão do quadro Kanban no GitHub Projects e suporte à configuração dos ambientes.                                   |
 
-> _💡 Nota de Alinhamento: Os integrantes da equipe (Paulo Henrique, Isabelle Lara, Victor Valentim, Yuri Andrade e Ítalo Lima) atuam de forma colaborativa, e a distribuição nominal de liderança por módulo é formalizada nas reuniões de alinhamento de início de ciclo._
+> _💡 Nota de Alinhamento (27/10/2026): O desenvolvimento das três aplicações (OpenLayers, PostGIS e GeoLibre) ocorre simultaneamente. A equipe opera com autonomia em suas frentes, integrando-se pelo contrato canônico de dados GeoJSON gerado pela Engenharia de Dados._
 
 ---
 
@@ -80,21 +80,31 @@ Agrupa os cards pelas 3 frentes de desenvolvimento (`apps/web`, `packages/core`,
 
 ---
 
-## 4. Critérios de Qualidade: DoR e DoD
+## 4. Critérios de Qualidade: Trava Formal de Codificação, DoR e DoD
 
-Para que uma tarefa transite no fluxo sem gerar retrabalho:
+### 🛑 Trava Formal de Codificação (Quality Gate Mandatório — 27/10/2026)
+
+Conforme acordo unânime de 27/10/2026, **a fase de codificação está formalmente bloqueada** para toda a equipe até que os seguintes três pilares estejam homologados:
+
+1. **Documentação Finalizada:** Documentos estruturantes ([`README.md`](../README.md), [`ROADMAP.md`](../ROADMAP.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`GOVERNANCA.md`](./GOVERNANCA.md) e [`PESQUISA.md`](./pesquisa/PESQUISA.md)) revisados e aprovados.
+2. **Backlogs no GitHub Projects:** Tarefas criadas como issues com objetivos claros, atribuídas aos membros e voltadas inicialmente aos estudos técnicos das stacks.
+3. **Ambientes Validados:** Validação individual da instalação e execução do ambiente de desenvolvimento (Docker Desktop + WSL2 ou Bun nativo) no computador de cada integrante.
+
+---
 
 ### Definition of Ready (DoR) — Pronto para Iniciar (`Doing`)
 
+- [ ] Trava Formal de Codificação liberada para a respectiva frente.
 - [ ] A issue possui descrição clara do que deve ser feito e contextualização no campus.
 - [ ] Os critérios de aceitação específicos estão descritos.
-- [ ] A frente técnica (`apps/web`, `packages/core` ou `packages/data`) e a label da sprint estão atribuídas.
+- [ ] A frente técnica (`PostGIS`, `GeoLibre` ou `OpenLayers`) e a label da sprint estão atribuídas.
 - [ ] O nome da branch de trabalho segue o padrão semântico definido em [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ### Definition of Done (DoD) — Pronto para Concluir (`Done`)
 
 - [ ] O código cumpre todos os critérios de aceitação da issue.
 - [ ] Passou na verificação de qualidade automatizada (`bun run check`: Prettier, ESLint e testes verdes em ~18ms).
+- [ ] A renderização cartográfica ou cálculo consome estritamente o contrato canônico GeoJSON homologado pela Engenharia de Dados.
 - [ ] Pull Request aberto seguindo o template oficial ([`.github/pull_request_template.md`](../.github/pull_request_template.md)) com vínculo ao card (`Closes #ID`).
 - [ ] Revisado e aprovado pelo Tech Lead.
 - [ ] O desenvolvedor é capaz de explicar o que o código faz perante a banca (critério fundamental do Prof. Abraão).
@@ -119,12 +129,13 @@ Para que uma tarefa transite no fluxo sem gerar retrabalho:
 
 ## 6. Matriz de Riscos & Planos de Mitigação
 
-| Risco Mapeado                                                  | Impacto | Estratégia de Mitigação                                                                                                              |
-| :------------------------------------------------------------- | :-----: | :----------------------------------------------------------------------------------------------------------------------------------- |
-| **Instabilidade de Conexão no Campus ("Internet de Padaria")** |  Alto   | Arquitetura ultraleve (<50 KB), Vanilla JS puro sem frameworks pesados e suporte a modo de rotas em texto de emergência.             |
-| **Placa de QR Code Danificada ou Ilegível**                    |  Médio  | Seletor manual na interface permitindo que o aluno selecione seu ponto de partida caso a leitura da câmera falhe.                    |
-| **Desnível Técnico entre Integrantes**                         |  Médio  | Sessões de pair programming, mentoria do Tech Lead e esteira pedagógica de 5 etapas (Estudar, Testar, Explicar, Registrar, Aplicar). |
-| **Desvio de Escopo por Tecnologias Externas**                  |  Médio  | Foco estrito na entrega web do PDF do LTD exigida pela banca avaliadora; modelagem 3D ou apps nativos postergados para V2/V3.        |
+| Risco Mapeado                                                  | Impacto | Estratégia de Mitigação                                                                                                                                             |
+| :------------------------------------------------------------- | :-----: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Instabilidade de Conexão no Campus ("Internet de Padaria")** |  Alto   | Arquitetura ultraleve (<50 KB), Vanilla JS puro sem frameworks pesados e suporte a modo de rotas em texto de emergência.                                            |
+| **Placa de QR Code Danificada ou Ilegível**                    |  Médio  | Seletor manual na interface permitindo que o aluno selecione seu ponto de partida caso a leitura da câmera falhe.                                                   |
+| **Desnível Técnico entre Integrantes**                         |  Médio  | Sessões de pair programming, mentoria do Tech Lead e esteira pedagógica de 5 etapas (Estudar, Testar, Explicar, Registrar, Aplicar).                                |
+| **Desvio de Escopo por Tecnologias Externas**                  |  Médio  | Foco estrito na entrega web do PDF do LTD exigida pela banca avaliadora; modelagem 3D ou apps nativos postergados para V2/V3.                                       |
+| **Sobrecarga do Time com Banco de Dados Local**                |  Médio  | Adoção do Cenário B: PostgreSQL + PostGIS restrito ao Tech Lead para exportação de GeoJSON leve estático, dispensando instalação de banco nas máquinas dos colegas. |
 
 ---
 
@@ -133,4 +144,4 @@ Para que uma tarefa transite no fluxo sem gerar retrabalho:
 - 🗺️ **Linha do Tempo & Milestones:** Consulte [`ROADMAP.md`](../ROADMAP.md) para o cronograma das fases 0 a 5 e o catálogo dos 5 GitHub Milestones.
 - 🛠️ **Guia de Execução & Docker:** Consulte [`CONTRIBUTING.md`](../CONTRIBUTING.md) para subir o ambiente em 1 comando com Docker ou Bun nativo e fluxo de commits.
 - 📐 **Fundamentação Matemática:** Consulte [`docs/pesquisa/PESQUISA.md`](./pesquisa/PESQUISA.md) para a modelagem formal do grafo $G=(V, E, w)$ e análise de complexidade do Dijkstra.
-- 📚 **Cartilha Oficial do LTD:** Consulte [`docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf`](./pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf) para as diretrizes pedagógicas institucionais.
+- 📚 **Cartilha Histórica do LTD:** O documento [`docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf`](./pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf) foi superado e tornado obsoleto pela reestruturação técnica e nova stack homologadas em 27/10/2026.

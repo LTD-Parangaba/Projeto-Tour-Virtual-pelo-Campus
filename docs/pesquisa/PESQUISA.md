@@ -3,7 +3,7 @@
 **Projeto:** Tour Virtual pelo Campus — Navegação e Orientação nos Polos  
 **Laboratório:** Laboratório de Transformação Digital (LTD) — Estácio Ceará  
 **Trilha de Origem:** Trilha 04 — Tour Virtual pelo Campus (Sprint 1)  
-**Status do Projeto:** Fase Atual: Pré-Sprint (Pesquisa de Campo & Feedbacks — Em Andamento) | Próxima Fase: Sprint 1 Oficial do PDF (A Iniciar Conforme Cronograma)
+**Status do Projeto:** Fase Atual: Sprint 1 Oficial — Fundação Geoespacial & Estudos Guiados (Alinhamento Homologado em 27/10/2026) | Trava de Código: Quality Gate Ativo
 
 ---
 
@@ -120,3 +120,66 @@ Para fecharmos a Sprint 1 com nota máxima e entrarmos preparados na Sprint 2, o
 2. **Domínio Coletivo da Apresentação:** Garantir que todos os 4 ou 5 membros da equipe ensaiem a apresentação de 5 minutos, sabendo explicar o que cada linha básica do código faz.
 3. **Consolidação dos Dados do Formulário:** Encerrar a primeira rodada do formulário de pesquisa, gerar um resumo dos locais mais votados e usar essa lista como a lista de salas oficiais para a Sprint 2.
 4. **Escolha das Stacks para a Prototipação:** Decidir em equipe as ferramentas visuais da Sprint 2 (Figma para o protótipo de tela e bibliotecas de desenho vetorial SVG para o mapa 2D interativo).
+
+---
+
+## 7. Modelagem Matemática Geoespacial & Contrato Canônico de Dados (Padrão OGC, PostGIS & GeoLibre)
+
+Com a consolidação da arquitetura geoespacial homologada em 27/10/2026, a abstração matemática do campus foi formalizada sob os padrões da indústria geográfica (OGC):
+
+### 7.1. Formalização do Grafo $G = (V, E, w)$
+
+1. **Conjunto de Vértices ($V$ - Nós de Interesse e Decisão):**
+   - Cada vértice $v \in V$ é modelado espacialmente como um tipo geométrico **`POINT(X, Y)`** com projeção métrica (SRID 3857 ou Plano Cartesiano Métrico Local), complementado pelo identificador único (`local_id`: ex: `PAR-T-S102`), nível do pavimento ($Z \in \{0, 1, 2\}$) e atributo booleano de acessibilidade motora (`acessivel_pcd: boolean`).
+   - Os nós mapeiam com exatidão as portas das salas, cantina, coordenação, bifurcações de corredores, rampas e escadas.
+
+2. **Conjunto de Arestas ($E$ - Eixos Centrais de Corredores / Centerlines):**
+   - Cada aresta $e = (u, v) \in E$ é modelada como um tipo geométrico **`LINESTRING`**, representando a linha central percorrível do corredor físico.
+   - Isso elimina o problema histórico de trajetos que "atravessam paredes" herdados de plantas CAD sem portas.
+
+3. **Função de Ponderação e Métricas Reais ($w: E \to \mathbb{R}^+$):**
+   - O peso de cada aresta não é mais estimado empiricamente, mas calculado de forma determinística via função espacial do PostGIS:
+     $$w(e) = \text{ST\_Length}(\text{geom})$$
+   - O valor representa a distância física real em metros percorrida pelo estudante.
+
+### 7.2. Modelagem Espacial em Camadas com GeoLibre
+
+Conforme acordado pela equipe, a modelagem de entidades do campus utiliza o **GeoLibre** (sob responsabilidade de Yuri Lima) para estruturar o plano da estação em camadas independentes:
+
+- **Camada de Estruturas & Paredes:** Delimitação física dos blocos e obstáculos.
+- **Camada de Entradas & Acessos:** Nós de ancoragem física onde serão fixados os QR Codes.
+- **Camada de Rótulos & Salas:** Nomenclatura, identificadores e tipologia dos ambientes.
+
+### 7.3. Contrato de Dados Canônico: GeoJSON (RFC 7946) — Cenário B
+
+O PostgreSQL + PostGIS opera como bancada de curadoria no ambiente do Tech Lead, exportando diretamente a malha do campus em um objeto padronizado **`FeatureCollection` GeoJSON**:
+
+```json
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "PAR-T-S102",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [15.0, 8.0]
+      },
+      "properties": {
+        "nome": "Sala 102 - Teoria & Prática",
+        "tipo": "sala",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    }
+  ]
+}
+```
+
+### 7.4. Interpolação Espacial e Snapping com a Biblioteca `geolib` (npm)
+
+Para garantir que cliques do usuário na tela do mapa (via OpenLayers) ou leituras de posições relativas sejam ancorados instantaneamente no nó mais próximo do grafo antes do cálculo de rotas, utiliza-se a função trigonométrica otimizada `findNearest` da biblioteca **`geolib`**:
+
+$$v_{\text{ancora}} = \arg\min_{v \in V} \text{Distância}(P_{\text{clique}}, v_{\text{geom}})$$
+
+Após o snapping, o motor de Dijkstra em JavaScript puro calcula a rota sobre os nós adjacentes e o OpenLayers plota o traçado vetorial destacado na tela.

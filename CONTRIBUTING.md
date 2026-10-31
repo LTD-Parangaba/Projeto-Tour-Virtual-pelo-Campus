@@ -10,6 +10,9 @@ Este guia estabelece os padrões de engenharia, governança no GitHub e fluxo co
 
 O projeto suporta duas formas de execução local: **via Docker** (recomendado para inicialização em 1 comando com zero configuração) ou **via Bun nativo** (para quem prefere rodar direto no sistema operacional).
 
+> 💡 **Regra de Ouro da Camada de Dados (Cenário B):** Os integrantes da equipe de Frontend/Web (Hermeson, Isabelle, Victor) e de Modelagem Geométrica (geolib - Yuri) **NÃO precisam instalar PostgreSQL nem PostGIS**. O banco de dados roda exclusivamente no ambiente isolado do Tech Lead, que exporta arquivos estáticos em formato GeoJSON canônico direto para a pasta de dados (pps/web/public/data/). A equipe precisa apenas rodar a aplicação web normalmente!
+> 💡 **Regra de Ouro da Camada de Dados (Cenário B):** Os integrantes da equipe de Frontend/Web (Hermeson, Isabelle, Victor) e de Modelagem Geométrica (geolib - Yuri) **NÃO precisam instalar PostgreSQL nem PostGIS**. O banco de dados roda exclusivamente no ambiente isolado do Tech Lead, que exporta arquivos estáticos em formato GeoJSON canônico direto para a pasta de dados (pps/web/public/data/). A equipe precisa apenas rodar a aplicação web normalmente!
+
 ---
 
 ### 🐳 Opção A: Inicialização em 1 Comando com Docker (Recomendado)
@@ -20,7 +23,6 @@ Se você já possui o [Docker Desktop](https://www.docker.com/products/docker-de
 # 1. Clone o repositório
 git clone https://github.com/LTD-Parangaba/Projeto-Tour-Virtual-pelo-Campus.git
 cd Projeto-Tour-Virtual-pelo-Campus
-
 # 2. Suba o ambiente completo com um único comando
 docker compose up
 ```
@@ -41,15 +43,13 @@ Caso prefira rodar diretamente no seu terminal:
 1. **Pré-requisitos:**
    - **Bun** (v1.2+ — recomendado v1.4+):
      - **Windows (PowerShell):** `powershell -c "irm bun.sh/install.ps1 | iex"`
+
      - **Linux / macOS:** `curl -fsSL https://bun.sh/install | bash`
    - **Git** configurado com seu e-mail do GitHub.
-
 2. **Instalação das dependências:**
-
    ```bash
    bun install
    ```
-
 3. **Ativação dos Git Hooks (Husky):**
 
    ```bash
@@ -59,9 +59,11 @@ Caso prefira rodar diretamente no seu terminal:
    > 💡 O Husky valida automaticamente formatação e linter no `pre-commit` (`lint-staged`) e o formato da mensagem de commit no `commit-msg` (`commitlint`).
 
 4. **Execução do Servidor de Desenvolvimento:**
+
    ```bash
    bun run dev
    ```
+
    Acesse **`http://localhost:3000`** com recarregamento automático a cada alteração salva.
 
 ---
@@ -92,7 +94,6 @@ O time opera sob um fluxo visual no **GitHub Projects** integrado às issues do 
 # Atualize sua main antes de começar
 git checkout main
 git pull origin main
-
 # Crie sua branch de trabalho
 git checkout -b <prefixo>/<nome-da-tarefa>
 ```
@@ -112,31 +113,38 @@ git checkout -b <prefixo>/<nome-da-tarefa>
 
 ## 4. Padrão de Commits Semânticos (_Conventional Commits_)
 
-O repositório utiliza **Commitlint** e **Husky** para garantir histórico limpo e auditável. Commits fora do padrão serão bloqueados automaticamente.
+O repositório utiliza **Commitlint** e **Husky** com uma abordagem **leve e educativa**.
 
-### Estrutura da Mensagem:
+> 💡 **Postura Leve:** Pequenos desvios (como letras maiúsculas, tipos alternativos ou ponto no final) geram apenas **alertas consultivos (warnings)** no terminal e **NÃO bloqueiam o commit**.  
+> 🛑 **Único Bloqueio Efetivo:** Commits vazios ou com descrições sem sentido/vagas (como `feat(web): ok`).
+
+### 📌 Estrutura Sugerida (Modelo Híbrido LTD):
+
+- **Tipo e Escopo em Inglês:** Padrão canônico universal (`feat`, `fix`, `docs`, `web`, `core`, etc.).
+- **Descrição em Português:** O que foi feito em português claro.
 
 ```text
-<tipo>(<escopo-opcional>): <descrição em minúsculas e no presente>
+<tipo>(<escopo>): <o que foi feito em português>
 ```
 
-### Tipos Permitidos:
-
-- `feat`: Adiciona uma nova funcionalidade ao sistema.
-- `fix`: Corrige um bug ou inconsistência.
-- `docs`: Modificações exclusivamente em arquivos de documentação (`README.md`, `docs/`, etc.).
-- `style`: Ajustes de formatação, ponto e vírgula, indentação (sem afetar lógica de código).
-- `refactor`: Refatoração de código que não altera funcionalidade nem corrige bug.
-- `test`: Adição ou refatoração de testes.
-- `chore`: Mudanças no processo de build, dependências ou ferramentas de suporte.
-
-### Exemplos Válidos:
+### Exemplos Válidos (Aprovados sem bloqueio):
 
 ```text
-feat(url): adiciona leitura de query params para ancoragem de qr code
-docs(sprint-1): documenta respostas conceituais das perguntas 25 a 32
-fix(rotas): corrige condicional de descarte de escadas em rota acessivel
-chore: adiciona configuracoes de ci com bun e templates de pull request
+feat(web): adicionar seletor de pavimentos no mapa
+feat(map): renderizar camada do terreo com openlayers
+feat(geo): integrar calculo de proximidade com geolib
+feat(core): implementar calculo de menor caminho com dijkstra
+chore(data): exportar featurecollection geojson do bloco f
+fix(web): corrigir contraste de cores no tema claro
+docs(readme): atualizar instrucoes de onboarding da equipe
+```
+
+### O Que é Bloqueado (Erro Crítico):
+
+```text
+❌ feat(web): ok              (Bloqueado: descrição vaga com menos de 6 letras)
+❌ ok                         (Bloqueado: sem tipo e sem descrição)
+❌ feat(web):                 (Bloqueado: descrição vazia)
 ```
 
 ---
@@ -148,10 +156,8 @@ Antes de abrir seu Pull Request, execute os comandos abaixo com o Bun para valid
 ```bash
 # ⚡ Validação rápida completa (Formatação + Lint + Testes) de uma só vez:
 bun run check
-
 # 🛠️ Corrige automaticamente a formatação e pequenos ajustes de linter:
 bun run check:fix
-
 # Ou execute individualmente se preferir:
 bun run lint          # Apenas checagem do linter
 bun run format:check  # Apenas checagem de formatação
@@ -163,9 +169,11 @@ bun test              # Apenas suíte de testes unitários
 ## 6. Processo de Abertura de Pull Request (PR)
 
 1. Faça o push da sua branch para o repositório remoto:
+
    ```bash
    git push -u origin feat/sua-funcionalidade
    ```
+
 2. Abra o Pull Request na interface do GitHub apontando para a branch `main`.
 3. Preencha o Pull Request utilizando o guia orientativo contínuo (`.github/pull_request_template.md`):
    - **Resumo:** Descreva o que foi implementado e a motivação técnica/estudo.

@@ -91,7 +91,6 @@ Caso prefira rodar no terminal utilizando o runtime **Bun** (`v1.2+`):
 # 1. Instala dependências e ativa hooks do Husky
 bun install
 bun run prepare
-
 # 2. Inicia o servidor local de desenvolvimento
 bun run dev
 ```
@@ -103,7 +102,6 @@ Para verificar formatação (Prettier), análise estática (ESLint Flat Config) 
 ```bash
 # ⚡ Verificação completa:
 bun run check
-
 # 🛠️ Correção automática de formatação:
 bun run check:fix
 ```
@@ -118,28 +116,30 @@ http://localhost:3000/?polo=parangaba&origem=portaria_principal
 
 ---
 
-## 👥 Equipe & Frentes Técnicas
+## 👥 Equipe & Frentes Técnicas (Alinhamento Homologado em 27/10/2026)
 
-O projeto é conduzido de forma nivelada e colaborativa:
+O projeto opera sob o modelo de **desenvolvimento simultâneo de três aplicações**, com colaboração nivelada e responsabilidades nominais definidas:
 
-- **Liderança Técnica (Tech Lead):** Paulo Henrique de Araújo Rodrigues
-- **Representante da Gestão LTD:** Ítalo Lima
-- **Equipe de Desenvolvimento e Pesquisa:**
-  - Isabelle Lara
-  - Victor Valentim
-  - Yuri Andrade
-- **Coordenação Geral:** Professor Abraão Henrique
+- **Coordenação Geral:** Professor Abraão Henrique (Laboratório de Transformação Digital — Estácio Ceará)
+- **Liderança Técnica (Tech Lead):** Paulo Henrique de Araújo Rodrigues (Banco de Dados Espacial PostGIS, exportação GeoJSON Cenário B, infraestrutura Docker/WSL2 e governança)
+- **Articulação Institucional & Gestão:** Hermeson Alessandro Melo de Sousa & Ítalo Lima
 
-### Interfaces Técnicas de Atuação
+### Divisão Oficial de Atividades & Aplicações Simultâneas:
 
-A colaboração é organizada pelas fronteiras dos módulos do repositório:
+1. **Aplicação 1: Base de Dados Espacial & Infraestrutura (PostGIS / PostgreSQL)**
+   - **Responsável:** Paulo Henrique
+   - **Escopo:** Modelagem espacial do campus, cálculo de centerlines com `ST_Length`, exportação do contrato GeoJSON (Cenário B offline), esteira Docker e atualização do Roadmap.
+2. **Aplicação 2: Modelagem Espacial em Camadas (GeoLibre / geolib)**
+   - **Responsável:** Yuri Lima
+   - **Escopo:** Construção do plano da estação em camadas independentes com nomes, rótulos e entradas no GeoLibre; testes de snapping trigonométrico com a biblioteca `geolib`.
+3. **Aplicação 3: Interface Cartográfica Web do Site (OpenLayers)**
+   - **Responsáveis:** Hermeson Alessandro, Isabelle Lara e Victor Valentim (VH)
+   - **Escopo:** Desenvolvimento do site em HTML5, CSS3 e JavaScript puro com OpenLayers, consumindo o GeoJSON canônico; responsividade mobile-first e seletor de pavimentos.
+4. **Motor Algorítmico & Design MVP:**
+   - **Responsável:** Victor Valentim (VH)
+   - **Escopo:** Design do produto mínimo viável (busca rápida, preenchimento de origem, rota PCD em destaque, mapa e painel lateral) e implementação do algoritmo de Dijkstra determinístico.
 
-- **Frente 1: Interface Web & UX (`apps/web`):** Telas semânticas, formulários acessíveis, modo texto de emergência e testes de carregamento leve.
-- **Frente 2: Motor Algorítmico & Roteamento (`packages/core`):** Implementação de Dijkstra puro, parse de `URLSearchParams` e filtro de rotas sem escadas (PCD).
-- **Frente 3: Topologia & Mapeamento de Campo (`packages/data`):** Levantamento de Parangaba, catálogo de nós, medição de distâncias e estruturação da matriz em JSON.
-- **Frente 4: Governança & Qualidade:** Arquitetura monorepo, CI/CD, revisão de PRs e mentoria técnica.
-
-> _💡 A atribuição nominal definitiva de liderança por módulo é formalizada nas reuniões de alinhamento da equipe._
+> 🛑 **Quality Gate Mandatório:** A codificação está formalmente bloqueada até a finalização da documentação estruturante, estruturação dos backlogs de estudo no GitHub Projects e validação dos ambientes de desenvolvimento em cada computador.
 
 ---
 
@@ -211,10 +211,10 @@ com todos os 4 membros    com filtro PCD          rotas na matriz
 
 A documentação do repositório é organizada de forma modular, eliminando redundâncias e centralizando cada assunto em sua fonte oficial:
 
-| Documento                                                                                              | Eixo                | Conteúdo Principal & Responsabilidade                                                                                    |
-| :----------------------------------------------------------------------------------------------------- | :------------------ | :----------------------------------------------------------------------------------------------------------------------- |
-| [**`ROADMAP.md`**](ROADMAP.md)                                                                         | 📅 Linha do Tempo   | Planejamento temporal completo das Fases 0 a 5, rituais da equipe e especificação dos 5 GitHub Milestones.               |
-| [**`CONTRIBUTING.md`**](CONTRIBUTING.md)                                                               | 🛠️ Onboarding       | Guia de execução local (Docker e Bun), padrão de branches (`feat/* -> main`), Conventional Commits e PRs.                |
-| [**`docs/GOVERNANCA.md`**](docs/GOVERNANCA.md)                                                         | 📋 Governança Ágil  | Matriz de frentes modulares, rituais, modelo Kanban Multi-Views no GitHub Projects (MoSCoW), DoR/DoD e matriz de riscos. |
-| [**`docs/pesquisa/PESQUISA.md`**](docs/pesquisa/PESQUISA.md)                                           | 📐 Modelagem        | Formalização matemática do grafo $G=(V, E, w)$, matriz topológica, subgrafo PCD e análise do Dijkstra.                   |
-| [**`docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf`**](docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf) | 📚 Cartilha Oficial | Especificação oficial do LTD Estácio contendo a Trilha 04, ritmo pedagógico e critérios de avaliação da banca.           |
+| Documento                                                                                              | Eixo                  | Conteúdo Principal & Responsabilidade                                                                                    |
+| :----------------------------------------------------------------------------------------------------- | :-------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| [**`ROADMAP.md`**](ROADMAP.md)                                                                         | 📅 Linha do Tempo     | Planejamento temporal completo das Fases 0 a 5, rituais da equipe e especificação dos 5 GitHub Milestones.               |
+| [**`CONTRIBUTING.md`**](CONTRIBUTING.md)                                                               | 🛠️ Onboarding         | Guia de execução local (Docker e Bun), padrão de branches (`feat/* -> main`), Conventional Commits e PRs.                |
+| [**`docs/GOVERNANCA.md`**](docs/GOVERNANCA.md)                                                         | 📋 Governança Ágil    | Matriz de frentes modulares, rituais, modelo Kanban Multi-Views no GitHub Projects (MoSCoW), DoR/DoD e matriz de riscos. |
+| [**`docs/pesquisa/PESQUISA.md`**](docs/pesquisa/PESQUISA.md)                                           | 📐 Modelagem          | Formalização matemática do grafo $G=(V, E, w)$, matriz topológica, subgrafo PCD e análise do Dijkstra.                   |
+| [**`docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf`**](docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf) | 📚 Cartilha Histórica | Documento anterior do LTD tornado obsoleto pela nova arquitetura e stack homologadas em 27/10/2026.                      |
