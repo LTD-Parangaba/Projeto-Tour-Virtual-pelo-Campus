@@ -1,1 +1,16 @@
-bunx commitlint --edit "${1}"
+#!/bin/sh
+if ! bunx commitlint --edit "$1"; then
+  echo ""
+  echo "❌ [Commit Bloqueado: Descrição Vazia ou Muito Curta]"
+  echo "------------------------------------------------------------------"
+  echo "📌 Mensagens genéricas como 'ok', 'teste' ou 'fix' não são aceitas."
+  echo "   Descreva brevemente o que foi feito (mínimo de 6 letras)."
+  echo ""
+  echo "✅ Exemplos válidos:"
+  echo "   feat(web): adicionar seletor de pavimentos"
+  echo "   feat(core): implementar calculo de rotas"
+  echo "   chore(data): tabular salas do bloco f"
+  echo "   docs(readme): atualizar guia do projeto"
+  echo "------------------------------------------------------------------"
+  exit 1
+fi
