@@ -26,20 +26,20 @@ Conforme deliberado na reunião de 27/10/2026, a solução unifica **HTML, CSS, 
 
 ## 2. Rituais e Cadência Semanal da Equipe
 
-A equipe opera sob uma cadência semanal fixa alinhada ao ritmo oficial do LTD:
+A equipe opera sob uma cadência semanal fixa alinhada ao ritmo oficial do LTD, com convocação oficial e obrigatória via **Google Agenda** com antecedência mínima de 48h (eliminando enquetes tardias e respeitando a escala de trabalho 12x36 da gestão):
 
 ```text
-[ Terça-feira (~11h00) ] ──────► [ Quarta a Sexta ] ──────► [ Sábado (16h00) ]
+[ Terça-feira (14h00) ] ──────► [ Quarta a Sexta ] ──────► [ Sábado (09h00 / Manhã) ]
         │                               │                           │
         ▼                               ▼                           ▼
-Planejamento Pós-LTD             Execução Focada,             Revisão Coletiva,
-Refinamento das Issues           Pair Programming e           Ensaio da Banca (5 min) e
-e Atribuição no Kanban           Dailies no Discord           Relatório para a Gestão
+Planejamento Pós-LTD             Execução Focada,             Fechamento Semanal,
+Refinamento do Backlog           Estudos e Dailies            Resolução de Bloqueios e
+e Metas da Semana                no Discord                   Alinhamento da Equipe
 ```
 
-- **Terça-feira (~11h00, Pós-Reunião Geral LTD):** Reunião rápida (< 30 min) de planejamento, definição das metas da semana, abertura de issues e atribuição de cards.
-- **Quarta a Sexta-feira:** Desenvolvimento focado, sessões de pair programming para nivelamento e acompanhamento assíncrono via Discord.
-- **Sábado (16h00):** Fechamento semanal (< 45 min), revisão de PRs mesclados, resolução de impedimentos, ensaio cronometrado da defesa de 5 minutos com todos os integrantes e envio do relatório semanal para a gestão.
+- **Terça-feira (14h00, via Google Agenda):** Reunião de planejamento semanal, retorno dos alinhamentos com a coordenação (Prof. Abraão / Assis) e refinamento dos requisitos mínimos no backlog.
+- **Quarta a Sexta-feira:** Desenvolvimento focado, nivelamento técnico de fundamentos e acompanhamento assíncrono via Discord.
+- **Sábado (09h00 / Manhã, via Google Agenda):** Fechamento semanal, checagem dos avanços individuais, resolução de impedimentos técnicos e atualização dos registros contínuos.
 
 ---
 
@@ -82,13 +82,21 @@ Agrupa os cards pelas 3 frentes de desenvolvimento (`apps/web`, `packages/core`,
 
 ## 4. Critérios de Qualidade: Trava Formal de Codificação, DoR e DoD
 
-### 🛑 Trava Formal de Codificação (Quality Gate Mandatório — 27/10/2026)
+### 🛑 Trava Formal de Codificação (Quality Gate Mandatório — 27/10/2026 e 31/10/2026)
 
-Conforme acordo unânime de 27/10/2026, **a fase de codificação está formalmente bloqueada** para toda a equipe até que os seguintes três pilares estejam homologados:
+Conforme acordo unânime das sessões de alinhamento, **a fase de codificação de produto está formalmente bloqueada** para toda a equipe até que os seguintes três pilares estejam homologados:
 
 1. **Documentação Finalizada:** Documentos estruturantes ([`README.md`](../README.md), [`ROADMAP.md`](../ROADMAP.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`GOVERNANCA.md`](./GOVERNANCA.md) e [`PESQUISA.md`](./pesquisa/PESQUISA.md)) revisados e aprovados.
-2. **Backlogs no GitHub Projects:** Tarefas criadas como issues com objetivos claros, atribuídas aos membros e voltadas inicialmente aos estudos técnicos das stacks.
-3. **Ambientes Validados:** Validação individual da instalação e execução do ambiente de desenvolvimento (Docker Desktop + WSL2 ou Bun nativo) no computador de cada integrante.
+2. **Requisitos Mínimos no GitHub Projects:** Tarefas criadas como issues com objetivos claros, atribuídas aos membros e voltadas aos requisitos mínimos de produto (lista de salas por curso/bloco, canvas OpenLayers, seletor de polo e tratamento de cache offline).
+3. **Ambientes Validados (Prazo: 01/11/2026):** Validação individual obrigatória da instalação e execução do ambiente de desenvolvimento (Docker Desktop + WSL2 ou Bun nativo) no computador de cada integrante até domingo, 01/11/2026.
+
+---
+
+### 🛡️ Salvaguarda Institucional de Testes Físicos & QR Codes
+
+1. **Vedação Prévia:** É terminantemente proibida qualquer fixação física, adesivagem ou fixação de cartazes com códigos QR nas dependências físicas, portas ou laboratórios do campus Parangaba antes da conclusão e homologação do protótipo digital com o Prof. Abraão Henrique.
+2. **Autorização pela Direção:** Somente após a aprovação do protótipo inicial (MVP) a coordenação formalizará o pedido de permissão institucional junto à direção da Estácio para testes assistidos com alunos.
+3. **Horizonte de Entrega:** O prazo limite formal para conclusão dos ciclos e entrega do sistema é **07 de Fevereiro de 2027**.
 
 ---
 
