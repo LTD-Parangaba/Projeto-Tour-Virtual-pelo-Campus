@@ -184,3 +184,23 @@ bun test              # Apenas suíte de testes unitários
    - Apenas PRs com status 🟢 **PASS** estão elegíveis para merge.
 5. Solicite a revisão do Tech Lead (`@paulohrodrigues`) e/ou do colega responsável pela frente de atuação.
 6. Após aprovação formal, o PR será mesclado via **Squash and Merge**, mantendo o histórico da `main` conciso e linear.
+
+---
+
+## 7. Guia Rápido das 3 Skills de IA da Equipe (`study`, `dev`, `exec`)
+
+O repositório já conta com **3 Skills oficiais** na pasta [`skills/`](skills/) para apoiar o estudo individual/em grupo, o desenvolvimento guiado e a validação pré-envio:
+
+| Skill          | Quando Acionar                                                                                                                | O Que Ela Faz na Prática                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| :------------- | :---------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 📚 **`study`** | Antes de codar ou quando quiser aprender/revisar qualquer tecnologia, algoritmo ou conceito usando o projeto como referência. | Faz um diagnóstico rápido do seu nível e estilo de aprendizado, mostra a ementa completa antes de começar, consulta a documentação oficial (Context7/Web), salva todo o estudo e suas dúvidas respondidas em arquivos modulares dentro de `ESTUDO/<Assunto>/` (pasta local ignorada pelo Git que **nunca sobe para o GitHub**) e fecha cada tópico com resumo, sabatina rápida e opção de gerar **Kit NotebookLM (Podcast)** ou **Slides de Apresentação**. |
+| 🛠️ **`dev`**   | Durante a construção de funcionalidades, modelagem do grafo, criação de telas, estilização CSS ou testes.                     | Atua como co-piloto técnico e professor mentor respeitando os princípios **KISS** e **YAGNI**, adaptando as explicações à frente de cada integrante e recomendando a skill `exec` ao finalizar a implementação.                                                                                                                                                                                                                                             |
+| 🛡️ **`exec`**  | Sempre que terminar uma tarefa e quiser validar se está tudo pronto antes de fazer `git commit` e abrir o Pull Request.       | Executa o HealthCheck neutro em 4 dimensões (verifica se você está fora da `main`, garante que a pasta local `ESTUDO/` não entre no commit, roda `bun test` e checa aderência à Sprint), devolvendo um mini-resumo e os comandos prontos de commit semântico e push.                                                                                                                                                                                        |
+
+### Fluxo Recomendado no Dia a Dia:
+
+```text
+[ 📚 1. study ] ────────► [ 🛠️ 2. dev ] ────────► [ 🛡️ 3. exec ]
+Estuda o conceito         Implementa no código     Valida testes/branch e
+localmente em ESTUDO/     com foco KISS/YAGNI      gera o commit + PR limpo
+```
