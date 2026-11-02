@@ -28,6 +28,7 @@ Ao ser acionada, a skill executa silenciosamente a checagem em 4 dimensões no r
 - **Verificação Crítica de Branch:** O desenvolvedor está trabalhando em uma branch temática (`feat/...`, `fix/...`, `docs/...`) ou está diretamente na `main`?
   - _Se estiver na `main`:_ Alerta que a `main` é protegida e sugere o comando para criar a branch semântica (`git checkout -b feat/nome-da-tarefa`).
 - **Arquivos Modificados:** Identifica quais arquivos foram modificados e se há arquivos temporários ou desnecessários que não deveriam subir.
+- **Bloqueio de Pastas de Estudo Interno (`ESTUDO/`):** Garante que a pasta `ESTUDO/` (gerada pela skill `study`) nunca entre em stage (`git add`), commit ou push para o GitHub.
 
 ### 🧪 Dimensão 2: Testes Automatizados & Sanidade
 
