@@ -27,3 +27,8 @@ Thumbs.db
 # Temporários e Backups
 *.tmp
 *.bak
+
+# Estudos Locais (Skill study — uso interno, nunca enviar ao GitHub)
+ESTUDO/
+ESTUDOS/
+**/ESTUDO/
