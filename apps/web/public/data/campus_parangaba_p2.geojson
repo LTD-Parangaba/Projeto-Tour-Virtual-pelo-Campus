@@ -1,0 +1,1098 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-BLOCO-H",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574844, -3.767384],
+            [-38.574643, -3.767006],
+            [-38.574742, -3.766955],
+            [-38.57476, -3.766945],
+            [-38.574813, -3.767048],
+            [-38.574806, -3.767072],
+            [-38.574914, -3.76728],
+            [-38.574937, -3.767332],
+            [-38.574844, -3.767384]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-BLOCO-H",
+        "nome": "Bloco H — Térreo, 1º e 2º Andar (3 Pavimentos)",
+        "rotulo": "Bloco H (3 Andares)",
+        "camada": "estruturas",
+        "bloco": "H",
+        "pavimento": 2,
+        "tipo": "bloco",
+        "subtipo": "bloco_edificacao",
+        "andares": 3,
+        "acessivel_pcd": true,
+        "porta_id": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-TORRE-CENTRAL",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.57476, -3.766945],
+            [-38.574813, -3.767048],
+            [-38.574867, -3.76702],
+            [-38.574814, -3.766917],
+            [-38.57476, -3.766945]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-TORRE-CENTRAL",
+        "nome": "Torre Central — Banheiros & Escada (3 Pavimentos)",
+        "rotulo": "Torre Central",
+        "camada": "estruturas",
+        "bloco": "H",
+        "pavimento": 2,
+        "tipo": "bloco",
+        "subtipo": "bloco_edificacao",
+        "andares": 3,
+        "acessivel_pcd": true,
+        "porta_id": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-BLOCO-E",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575196, -3.766719],
+            [-38.575056, -3.766791],
+            [-38.575041, -3.766761],
+            [-38.575039, -3.766762],
+            [-38.574798, -3.766886],
+            [-38.574814, -3.766917],
+            [-38.574867, -3.76702],
+            [-38.574882, -3.767051],
+            [-38.575123, -3.766926],
+            [-38.575073, -3.76683],
+            [-38.575187, -3.766772],
+            [-38.575215, -3.766757],
+            [-38.575196, -3.766719]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-BLOCO-E",
+        "nome": "Bloco E — Térreo, 1º e 2º Andar (3 Pavimentos)",
+        "rotulo": "Bloco E (3 Andares)",
+        "camada": "estruturas",
+        "bloco": "E",
+        "pavimento": 2,
+        "tipo": "bloco",
+        "subtipo": "bloco_edificacao",
+        "andares": 3,
+        "acessivel_pcd": true,
+        "porta_id": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-BLOCO-F",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575333, -3.767056],
+            [-38.575307, -3.767005],
+            [-38.575187, -3.766772],
+            [-38.575073, -3.76683],
+            [-38.575123, -3.766926],
+            [-38.57516, -3.766999],
+            [-38.57517, -3.767019],
+            [-38.57522, -3.767115],
+            [-38.575333, -3.767056]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-BLOCO-F",
+        "nome": "Bloco F — Salas de Aula & Laboratórios — Térreo, 1º e 2º Andar (3 Pavimentos)",
+        "rotulo": "Bloco F (3 Andares)",
+        "camada": "estruturas",
+        "bloco": "F",
+        "pavimento": 2,
+        "tipo": "bloco",
+        "subtipo": "bloco_edificacao",
+        "andares": 3,
+        "acessivel_pcd": true,
+        "porta_id": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-CORR-BLOCO-H",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57471, -3.767003],
+          [-38.574738, -3.76706],
+          [-38.574782, -3.767144],
+          [-38.574825, -3.767228],
+          [-38.574868, -3.767312]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-CORR-BLOCO-H",
+        "nome": "Corredor Principal 2º Andar — Bloco H",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ACESSO-H",
+        "destino_id": "PAR-2-H204",
+        "source": "PAR-T-ACESSO-H",
+        "target": "PAR-2-H204",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 38.6,
+        "comprimento_metros": 38.6,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-CONEXAO-H-TORRE",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574713, -3.767073],
+          [-38.574738, -3.76706],
+          [-38.574824, -3.766971],
+          [-38.574824, -3.766971],
+          [-38.574815, -3.766954]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-CONEXAO-H-TORRE",
+        "nome": "Passarela 2º Andar — Bloco H <-> Torre Central / Bloco E",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ACESSO-H",
+        "destino_id": "PAR-T-ESCADA-F",
+        "source": "PAR-T-ACESSO-H",
+        "target": "PAR-T-ESCADA-F",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 19,
+        "comprimento_metros": 19,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-CORR-BLOCO-E",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574824, -3.766971],
+          [-38.57488, -3.766942],
+          [-38.57497, -3.766896],
+          [-38.575056, -3.766852],
+          [-38.575133, -3.766812]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-CORR-BLOCO-E",
+        "nome": "Corredor Central 2º Andar — Bloco E (Escada Central <-> Acesso PCD)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ESCADA-F",
+        "destino_id": "PAR-T-RAMPA-F",
+        "source": "PAR-T-ESCADA-F",
+        "target": "PAR-T-RAMPA-F",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 38.6,
+        "comprimento_metros": 38.6,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-CORR-BLOCO-F",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575104, -3.766756],
+          [-38.575133, -3.766812],
+          [-38.575162, -3.766868],
+          [-38.575194, -3.766931],
+          [-38.575212, -3.766966],
+          [-38.57523, -3.767001],
+          [-38.575259, -3.767057]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-CORR-BLOCO-F",
+        "nome": "Corredor Principal Direito 2º Andar — Bloco F",
+        "camada": "corredores",
+        "origem_id": "PAR-T-RAMPA-F",
+        "destino_id": "PAR-2-LAB-INFO",
+        "source": "PAR-T-RAMPA-F",
+        "target": "PAR-2-LAB-INFO",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 37.6,
+        "comprimento_metros": 37.6,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-H201",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57471, -3.767003],
+          [-38.57468, -3.767019]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-H201",
+        "nome": "Acesso Sala H201 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ACESSO-H",
+        "destino_id": "PAR-2-H201",
+        "source": "PAR-T-ACESSO-H",
+        "target": "PAR-2-H201",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4,
+        "comprimento_metros": 4,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-H202",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574782, -3.767144],
+          [-38.574752, -3.767159]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-H202",
+        "nome": "Acesso Lab. H202 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ACESSO-H",
+        "destino_id": "PAR-2-H202",
+        "source": "PAR-T-ACESSO-H",
+        "target": "PAR-2-H202",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4,
+        "comprimento_metros": 4,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-H203",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574825, -3.767228],
+          [-38.574795, -3.767244]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-H203",
+        "nome": "Acesso Sala H203 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ACESSO-H",
+        "destino_id": "PAR-2-H203",
+        "source": "PAR-T-ACESSO-H",
+        "target": "PAR-2-H203",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4,
+        "comprimento_metros": 4,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-H204",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574868, -3.767312],
+          [-38.574838, -3.767328]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-H204",
+        "nome": "Acesso Sala H204 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ACESSO-H",
+        "destino_id": "PAR-2-H204",
+        "source": "PAR-T-ACESSO-H",
+        "target": "PAR-2-H204",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4,
+        "comprimento_metros": 4,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-WC-TORRE",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574815, -3.766954],
+          [-38.574793, -3.766965]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-WC-TORRE",
+        "nome": "Acesso Banheiro 2º Andar (Torre)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ESCADA-F",
+        "destino_id": "PAR-2-BANHEIRO-H",
+        "source": "PAR-T-ESCADA-F",
+        "target": "PAR-2-BANHEIRO-H",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4,
+        "comprimento_metros": 4,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-E201",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57488, -3.766942],
+          [-38.574854, -3.766893]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-E201",
+        "nome": "Acesso Sala E201 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ESCADA-F",
+        "destino_id": "PAR-2-E201",
+        "source": "PAR-T-ESCADA-F",
+        "target": "PAR-2-E201",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 6.2,
+        "comprimento_metros": 6.2,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-E202",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57497, -3.766896],
+          [-38.574945, -3.766847]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-E202",
+        "nome": "Acesso Sala E202 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ESCADA-F",
+        "destino_id": "PAR-2-E202",
+        "source": "PAR-T-ESCADA-F",
+        "target": "PAR-2-E202",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 6.1,
+        "comprimento_metros": 6.1,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-E203",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575056, -3.766852],
+          [-38.575031, -3.766803]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-E203",
+        "nome": "Acesso Sala E203 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-RAMPA-F",
+        "destino_id": "PAR-2-E203",
+        "source": "PAR-T-RAMPA-F",
+        "target": "PAR-2-E203",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 6.1,
+        "comprimento_metros": 6.1,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-E204",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57488, -3.766942],
+          [-38.574912, -3.767006]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-E204",
+        "nome": "Acesso Lab. E204 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ESCADA-F",
+        "destino_id": "PAR-2-E204",
+        "source": "PAR-T-ESCADA-F",
+        "target": "PAR-2-E204",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 8,
+        "comprimento_metros": 8,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-E205",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57497, -3.766896],
+          [-38.575002, -3.766959]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-E205",
+        "nome": "Acesso Sala E205 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-ESCADA-F",
+        "destino_id": "PAR-2-E205",
+        "source": "PAR-T-ESCADA-F",
+        "target": "PAR-2-E205",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 7.8,
+        "comprimento_metros": 7.8,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-E206",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575056, -3.766852],
+          [-38.575088, -3.766915]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-E206",
+        "nome": "Acesso Sala E206 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-RAMPA-F",
+        "destino_id": "PAR-2-E206",
+        "source": "PAR-T-RAMPA-F",
+        "target": "PAR-2-E206",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 7.8,
+        "comprimento_metros": 7.8,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-PCD",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575143, -3.766736],
+          [-38.575104, -3.766756]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-PCD",
+        "nome": "Conexão Rampa/Elevador PCD (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-RAMPA-F",
+        "destino_id": "PAR-2-F201",
+        "source": "PAR-T-RAMPA-F",
+        "target": "PAR-2-F201",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4.9,
+        "comprimento_metros": 4.9,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-F201",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575162, -3.766868],
+          [-38.575201, -3.766848]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-F201",
+        "nome": "Acesso Sala F201 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-RAMPA-F",
+        "destino_id": "PAR-2-F201",
+        "source": "PAR-T-RAMPA-F",
+        "target": "PAR-2-F201",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4.9,
+        "comprimento_metros": 4.9,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-F202",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575194, -3.766931],
+          [-38.575233, -3.766911]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-F202",
+        "nome": "Acesso Sala F202 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-RAMPA-F",
+        "destino_id": "PAR-2-F202",
+        "source": "PAR-T-RAMPA-F",
+        "target": "PAR-2-F202",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4.9,
+        "comprimento_metros": 4.9,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-WC-F",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575212, -3.766966],
+          [-38.575178, -3.766984]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-WC-F",
+        "nome": "Acesso Banheiros 2º Andar (Bloco F)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-RAMPA-F",
+        "destino_id": "PAR-2-BANHEIROS-F",
+        "source": "PAR-T-RAMPA-F",
+        "target": "PAR-2-BANHEIROS-F",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4.3,
+        "comprimento_metros": 4.3,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-F203",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57523, -3.767001],
+          [-38.575269, -3.766981]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-F203",
+        "nome": "Acesso Sala F203 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-RAMPA-F",
+        "destino_id": "PAR-2-F203",
+        "source": "PAR-T-RAMPA-F",
+        "target": "PAR-2-F203",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4.9,
+        "comprimento_metros": 4.9,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-RAMAL-LAB-INFO",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575259, -3.767057],
+          [-38.575294, -3.76704]
+        ]
+      },
+      "properties": {
+        "id": "PAR-2-RAMAL-LAB-INFO",
+        "nome": "Acesso Lab. Informática 02 - F204 (2º Andar)",
+        "camada": "corredores",
+        "origem_id": "PAR-T-RAMPA-F",
+        "destino_id": "PAR-2-LAB-INFO",
+        "source": "PAR-T-RAMPA-F",
+        "target": "PAR-2-LAB-INFO",
+        "bloco": null,
+        "pavimento": 2,
+        "tipo": "corredor",
+        "acessivel_pcd": true,
+        "weight": 4.3,
+        "comprimento_metros": 4.3,
+        "tipo_passagem": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ACESSO-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574713, -3.767073]
+      },
+      "properties": {
+        "id": "PAR-T-ACESSO-H",
+        "nome": "Acesso Andares Superiores — Escada do Bloco H (Térreo <-> 1º <-> 2º Andar)",
+        "rotulo": "Acesso 1º/2º Andar (H)",
+        "slug_qrcode": null,
+        "camada": "entradas",
+        "tipo": "escada",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ESCADA-F",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574802, -3.766982]
+      },
+      "properties": {
+        "id": "PAR-T-ESCADA-F",
+        "nome": "Acesso Andares Superiores — Escada Central Torre/Bloco E (Térreo <-> 1º <-> 2º Andar)",
+        "rotulo": "Escada 1º/2º Andar",
+        "slug_qrcode": null,
+        "camada": "entradas",
+        "tipo": "escada",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-RAMPA-F",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575143, -3.766736]
+      },
+      "properties": {
+        "id": "PAR-T-RAMPA-F",
+        "nome": "Acesso Andares Superiores — Rampa / Elevador Acessível PCD (Térreo <-> 1º <-> 2º Andar)",
+        "rotulo": "Acesso 1º/2º Andar (PCD)",
+        "slug_qrcode": null,
+        "camada": "entradas",
+        "tipo": "rampa_elevador",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ELEVADOR-SECRETARIA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574556, -3.766714]
+      },
+      "properties": {
+        "id": "PAR-T-ELEVADOR-SECRETARIA",
+        "nome": "Elevador Acessível PCD (Secretaria do Aluno / LTD)",
+        "rotulo": "Elevador PCD",
+        "slug_qrcode": "elevador_secretaria",
+        "camada": "entradas",
+        "tipo": "rampa_elevador",
+        "bloco": "A",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H201",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57468, -3.767019]
+      },
+      "properties": {
+        "id": "PAR-2-H201",
+        "nome": "Sala H201 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H201 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574752, -3.767159]
+      },
+      "properties": {
+        "id": "PAR-2-H202",
+        "nome": "Laboratório de Hardware H202 (Bloco H - 2º Andar)",
+        "rotulo": "Lab. Hardware H202 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574795, -3.767244]
+      },
+      "properties": {
+        "id": "PAR-2-H203",
+        "nome": "Sala H203 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H203 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H204",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574838, -3.767328]
+      },
+      "properties": {
+        "id": "PAR-2-H204",
+        "nome": "Sala H204 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H204 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-BANHEIRO-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574793, -3.766965]
+      },
+      "properties": {
+        "id": "PAR-2-BANHEIRO-H",
+        "nome": "Banheiros 2º Andar (Torre / Bloco H)",
+        "rotulo": "Banheiro 2º (Torre)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E201",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574854, -3.766893]
+      },
+      "properties": {
+        "id": "PAR-2-E201",
+        "nome": "Sala E201 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E201 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574945, -3.766847]
+      },
+      "properties": {
+        "id": "PAR-2-E202",
+        "nome": "Sala E202 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E202 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575031, -3.766803]
+      },
+      "properties": {
+        "id": "PAR-2-E203",
+        "nome": "Sala E203 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E203 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E204",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574912, -3.767006]
+      },
+      "properties": {
+        "id": "PAR-2-E204",
+        "nome": "Laboratório de Anatomia E204 (Bloco E - 2º Andar)",
+        "rotulo": "Lab. Anatomia E204 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E205",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575002, -3.766959]
+      },
+      "properties": {
+        "id": "PAR-2-E205",
+        "nome": "Sala E205 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E205 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E206",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575088, -3.766915]
+      },
+      "properties": {
+        "id": "PAR-2-E206",
+        "nome": "Sala E206 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E206 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F201",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575201, -3.766848]
+      },
+      "properties": {
+        "id": "PAR-2-F201",
+        "nome": "Sala F201 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F201 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575233, -3.766911]
+      },
+      "properties": {
+        "id": "PAR-2-F202",
+        "nome": "Sala F202 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F202 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-BANHEIROS-F",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575178, -3.766984]
+      },
+      "properties": {
+        "id": "PAR-2-BANHEIROS-F",
+        "nome": "Banheiros 2º Andar (Bloco F)",
+        "rotulo": "Banheiros F (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575269, -3.766981]
+      },
+      "properties": {
+        "id": "PAR-2-F203",
+        "nome": "Sala F203 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F203 (2º)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-LAB-INFO",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575294, -3.76704]
+      },
+      "properties": {
+        "id": "PAR-2-LAB-INFO",
+        "nome": "Laboratório de Informática 02 - F204 (Bloco F - 2º Andar)",
+        "rotulo": "Lab. Info 02 (2º Andar)",
+        "slug_qrcode": null,
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    }
+  ]
+}
