@@ -3,10 +3,128 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tour Virtual Estácio</title>
+    <title>Tour Virtual - Centro Universitário Estácio Ceará</title>
+    <!-- Tailwind CSS CDN v4 / Play CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <!-- CABEÇALHO INSTITUCIONAL -->
+    <header class="header-institucional">
+      <div class="header-logo-area">
+        <span class="header-subtitle">Bem-vindo ao</span>
+        <h1 class="header-title">TOUR VIRTUAL</h1>
+      </div>
+
+      <div class="header-info-group">
+        <div class="text-right">
+          <span class="ltd-title">LABORATÓRIO DE TRANSFORMAÇÃO DIGITAL</span>
+          <span class="ltd-sub">LTD • Estácio Ceará</span>
+        </div>
+        <div class="divider"></div>
+        <div class="text-right">
+          <span class="estacio-title">Estácio</span>
+          <span class="estacio-sub">Centro Universitário</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CORPO PRINCIPAL -->
+    <main class="main-container">
+      <!-- PAINEL LATERAL ESQUERDO -->
+      <section class="sidebar">
+        <div class="sidebar-top-content">
+          <!-- Seletor de Polo -->
+          <div class="card-box">
+            <label class="label-title">Você está em :</label>
+            <div class="select-wrapper">
+              <select class="custom-select">
+                <option>Polo Parangaba</option>
+                <option>Polo Via Corpvs</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Barra de Pesquisa -->
+          <div class="search-group">
+            <label class="label-title">Destino :</label>
+            <div class="relative-box">
+              <input
+                type="text"
+                placeholder="Para onde quer ir? (Ex: Cantina, Sala 101)"
+                class="custom-input"
+              />
+              <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                ></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Toggle Rota PCD -->
+          <div class="pcd-toggle-box">
+            <span class="pcd-text"> Traçar rota acessível a PCD</span>
+            <input type="checkbox" class="custom-checkbox" />
+          </div>
+        </div>
+
+        <!-- CARD DINÂMICO INFERIOR -->
+        <div id="card-rota" class="route-card">
+          <div class="route-icon">🗺️</div>
+          <div>
+            <span class="route-status">Pronto para navegar</span>
+            <p class="route-desc">Selecione um destino ou clique em um local no mapa.</p>
+          </div>
+          <button class="btn-primary">Traçar Rota</button>
+        </div>
+      </section>
+
+      <!-- PAINEL CENTRAL E MAPA -->
+      <section class="content-area">
+        <!-- SUB-MENU DE PISOS E NAVEGAÇÃO RÁPIDA -->
+        <aside class="submenu-panel">
+          <!-- Navegação por Pisos -->
+          <div class="card-box">
+            <span class="label-title mb-3 block">Navegação por pisos :</span>
+            <div class="button-stack">
+              <button class="btn-floor active">Térreo</button>
+              <button class="btn-floor">1º andar</button>
+              <button class="btn-floor">2º andar</button>
+              <button class="btn-floor">3º andar</button>
+            </div>
+          </div>
+
+          <!-- Navegação Rápida -->
+          <div class="card-box flex-1 flex flex-col justify-between">
+            <div>
+              <span class="label-title mb-3 block">Navegação rápida :</span>
+              <div class="button-stack">
+                <button class="btn-quick">Coordenação</button>
+                <button class="btn-quick">Banheiros</button>
+                <button class="btn-quick">Estacionamento</button>
+                <button class="btn-quick">Auditório</button>
+              </div>
+            </div>
+            <div class="footer-copy">
+              <span>LTD Estácio © 2026</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CONTAINER DO MAPA OPENLAYERS -->
+        <div class="map-container">
+          <div id="app" class="map-target"></div>
+          <div class="map-watermark">
+            <span>MAPA DA ESTÁCIO</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
