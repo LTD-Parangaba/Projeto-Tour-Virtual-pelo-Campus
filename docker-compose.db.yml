@@ -1,0 +1,16 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: ltd_postgis_parangaba
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ltd_admin
+      POSTGRES_PASSWORD: ltd_parangaba_dev
+      POSTGRES_DB: ltd_tour_campus
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata_ltd_parangaba:/var/lib/postgresql/data
+
+volumes:
+  pgdata_ltd_parangaba:
