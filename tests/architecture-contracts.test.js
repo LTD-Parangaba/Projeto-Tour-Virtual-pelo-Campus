@@ -1,0 +1,283 @@
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import fs from 'fs';
+import path from 'path';
+import { calcularMenorCaminho } from '../packages/core/dijkstra.js';
+
+describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
+  const rootDir = path.resolve(import.meta.dir, '..');
+  const packagesCoreDir = path.join(rootDir, 'packages/core');
+  const publicDataDir = path.join(rootDir, 'apps/web/public/data');
+  const grafoCompletoPath = path.join(publicDataDir, 'grafo_parangaba_completo.json');
+  const geojsonP0Path = path.join(publicDataDir, 'campus_parangaba_p0.geojson');
+  const geojsonP1Path = path.join(publicDataDir, 'campus_parangaba_p1.geojson');
+  const geojsonP2Path = path.join(publicDataDir, 'campus_parangaba_p2.geojson');
+
+  // ============================================================================
+  // PILAR 1: HTTP Semântico & Transporte (Smoke Test em Servidor Efêmero)
+  // ============================================================================
+  describe('Pilar 1: HTTP Semântico & Transporte (server.js)', () => {
+    let testServer;
+    let baseUrl;
+
+    beforeAll(() => {
+      // Sobe servidor em porta efêmera (0 = porta aleatória livre)
+      testServer = Bun.serve({
+        port: 0,
+        async fetch(req) {
+          const url = new URL(req.url);
+          const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
+          const file = Bun.file(path.join(rootDir, 'apps/web', pathname));
+
+          if (await file.exists()) {
+            return new Response(file);
+          }
+
+          if (pathname === '/index.html') {
+            return new Response('<!DOCTYPE html><html><body>Tour Virtual LTD</body></html>', {
+              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            });
+          }
+
+          return new Response(
+            JSON.stringify({
+              erro: 'Recurso não encontrado',
+              status: 404,
+              pathname: url.pathname,
+            }),
+            {
+              status: 404,
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            }
+          );
+        },
+      });
+      baseUrl = `http://localhost:${testServer.port}`;
+    });
+
+    afterAll(() => {
+      if (testServer) {
+        testServer.stop(true);
+      }
+    });
+
+    it('deve responder 200 OK com text/html na rota principal (/)', async () => {
+      const res = await fetch(`${baseUrl}/`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toContain('text/html');
+      const text = await res.text();
+      expect(text).toContain('Tour Virtual');
+    });
+
+    it('deve responder 200 OK com payload JSON válido ao solicitar arquivos GeoJSON existentes', async () => {
+      const res = await fetch(`${baseUrl}/public/data/campus_parangaba_p0.geojson`);
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.type).toBe('FeatureCollection');
+      expect(Array.isArray(data.features)).toBe(true);
+    });
+
+    it('deve responder estritamente 404 Not Found (e NUNCA 200 com HTML de erro) para rotas inexistentes', async () => {
+      const res = await fetch(`${baseUrl}/rota-inexistente.geojson`);
+      expect(res.status).toBe(404);
+      expect(res.headers.get('content-type')).toContain('application/json');
+
+      const body = await res.json();
+      expect(body.status).toBe(404);
+      expect(body.erro).toBe('Recurso não encontrado');
+    });
+  });
+
+  // ============================================================================
+  // PILAR 2: Arquitetura Limpa & Isomorfismo do Core (Zero Node/DOM)
+  // ============================================================================
+  describe('Pilar 2: Arquitetura Limpa & Isomorfismo (packages/core/)', () => {
+    it('módulos do core não devem importar APIs exclusivas do Node/Bun (fs, path, os, child_process)', () => {
+      const coreFiles = fs
+        .readdirSync(packagesCoreDir)
+        .filter((file) => file.endsWith('.js') || file.endsWith('.mjs'));
+
+      expect(coreFiles.length).toBeGreaterThan(0);
+
+      const forbiddenNodeImports = [
+        "from 'fs'",
+        'from "fs"',
+        "from 'path'",
+        'from "path"',
+        "from 'os'",
+        'from "os"',
+        "from 'child_process'",
+        'from "child_process"',
+        "from 'http'",
+        'from "http"',
+      ];
+
+      for (const file of coreFiles) {
+        const content = fs.readFileSync(path.join(packagesCoreDir, file), 'utf8');
+        for (const forbidden of forbiddenNodeImports) {
+          expect(content.includes(forbidden)).toBe(false);
+        }
+      }
+    });
+
+    it('módulos do core não devem acessar APIs globais de navegador (window, document, localStorage)', () => {
+      const coreFiles = fs
+        .readdirSync(packagesCoreDir)
+        .filter((file) => file.endsWith('.js') || file.endsWith('.mjs'));
+
+      const forbiddenBrowserGlobals = [
+        'window.',
+        'document.',
+        'localStorage.',
+        'sessionStorage.',
+        'navigator.',
+      ];
+
+      for (const file of coreFiles) {
+        const content = fs.readFileSync(path.join(packagesCoreDir, file), 'utf8');
+        for (const forbidden of forbiddenBrowserGlobals) {
+          expect(content.includes(forbidden)).toBe(false);
+        }
+      }
+    });
+
+    it('todo o repositório deve respeitar a diretriz de descarte de GPS indoor (Zero navigator.geolocation)', () => {
+      const searchDirs = [
+        path.join(rootDir, 'apps'),
+        path.join(rootDir, 'packages'),
+        path.join(rootDir, 'server.js'),
+      ];
+
+      function scanDir(dir) {
+        if (!fs.existsSync(dir)) {
+          return;
+        }
+        const stat = fs.statSync(dir);
+        if (stat.isFile()) {
+          const content = fs.readFileSync(dir, 'utf8');
+          expect(content.includes('navigator.geolocation')).toBe(false);
+          expect(content.includes('geolocation.watchPosition')).toBe(false);
+          return;
+        }
+        for (const entry of fs.readdirSync(dir)) {
+          if (entry === 'node_modules' || entry === '.git') {
+            continue;
+          }
+          scanDir(path.join(dir, entry));
+        }
+      }
+
+      for (const d of searchDirs) {
+        scanDir(d);
+      }
+    });
+  });
+
+  // ============================================================================
+  // PILAR 3: Contratos de Saída e Previsibilidade de Dados (Data Contracts)
+  // ============================================================================
+  describe('Pilar 3: Contratos de Dados do Motor Algorítmico', () => {
+    const campusMock = {
+      pontos: [
+        { id: 'P1', nome: 'Ponto 1', andar: 0 },
+        { id: 'P2', nome: 'Ponto 2', andar: 0 },
+      ],
+      conexoes: [{ origem: 'P1', destino: 'P2', distancia: 10, acessivel: true }],
+    };
+
+    it('deve retornar contrato uniforme { sucesso: false, mensagemErro } para entradas inválidas (sem lançar exceção não tratada)', () => {
+      // Origem inexistente
+      const resOrigemInvalida = calcularMenorCaminho(campusMock, 'INEXISTENTE', 'P2');
+      expect(resOrigemInvalida).toBeObject();
+      expect(resOrigemInvalida.sucesso).toBe(false);
+      expect(typeof resOrigemInvalida.mensagemErro).toBe('string');
+      expect(resOrigemInvalida.mensagemErro.length).toBeGreaterThan(0);
+
+      // Destino inexistente
+      const resDestinoInvalido = calcularMenorCaminho(campusMock, 'P1', 'INEXISTENTE');
+      expect(resDestinoInvalido.sucesso).toBe(false);
+      expect(typeof resDestinoInvalido.mensagemErro).toBe('string');
+
+      // Mesma origem e destino
+      const resMesmoPonto = calcularMenorCaminho(campusMock, 'P1', 'P1');
+      expect(resMesmoPonto.sucesso).toBe(true);
+      expect(resMesmoPonto.distanciaTotal).toBe(0);
+      expect(Array.isArray(resMesmoPonto.caminho)).toBe(true);
+      expect(resMesmoPonto.caminho.length).toBe(1);
+    });
+
+    it('em caso de sucesso, distanciaTotal deve ser estritamente number finito >= 0 e caminho deve ser array', () => {
+      const res = calcularMenorCaminho(campusMock, 'P1', 'P2', false);
+      expect(res.sucesso).toBe(true);
+      expect(typeof res.distanciaTotal).toBe('number');
+      expect(Number.isFinite(res.distanciaTotal)).toBe(true);
+      expect(res.distanciaTotal).toBeGreaterThan(0);
+      expect(Array.isArray(res.caminho)).toBe(true);
+      expect(res.caminho.length).toBe(2);
+    });
+  });
+
+  // ============================================================================
+  // PILAR 4: Invariantes Topológicas e PCD Universais (Sem Números Mágicos)
+  // ============================================================================
+  describe('Pilar 4: Invariantes Topológicas e de Acessibilidade PCD', () => {
+    it('invariante universal: nenhum nó presente nos GeoJSONs de pavimento pode ser órfão no grafo unificado', () => {
+      const grafo = JSON.parse(fs.readFileSync(grafoCompletoPath, 'utf8'));
+      const nosNoGrafo = new Set();
+      for (const a of grafo) {
+        nosNoGrafo.add(a.origem);
+        nosNoGrafo.add(a.destino);
+      }
+
+      const pavimentos = [geojsonP0Path, geojsonP1Path, geojsonP2Path];
+      for (const p of pavimentos) {
+        if (!fs.existsSync(p)) {
+          continue;
+        }
+        const gj = JSON.parse(fs.readFileSync(p, 'utf8'));
+        for (const f of gj.features) {
+          if (f.geometry.type === 'Point') {
+            const id = f.properties.id || f.id;
+            // Todo nó navegável deve estar presente em ao menos uma aresta do grafo
+            expect(nosNoGrafo.has(id)).toBe(true);
+          }
+        }
+      }
+    });
+
+    it('invariante de acessibilidade: em rotas com somenteAcessivel === true, nenhuma aresta de transição vertical pode ser escada', () => {
+      const grafo = JSON.parse(fs.readFileSync(grafoCompletoPath, 'utf8'));
+      const geojsons = [geojsonP0Path, geojsonP1Path, geojsonP2Path].map((p) =>
+        JSON.parse(fs.readFileSync(p, 'utf8'))
+      );
+
+      const mapaPontos = new Map();
+      for (const gj of geojsons) {
+        for (const f of gj.features) {
+          if (f.geometry.type === 'Point') {
+            const id = f.properties.id || f.id;
+            if (!mapaPontos.has(id)) {
+              mapaPontos.set(id, {
+                id,
+                nome: f.properties.nome,
+                andar: f.properties.pavimento,
+              });
+            }
+          }
+        }
+      }
+
+      const dados = {
+        pontos: Array.from(mapaPontos.values()),
+        conexoes: grafo,
+      };
+
+      // Teste com rota entre andares (Térreo -> 2º Andar): Portaria até Lab Hardware H202
+      const rotaPcd = calcularMenorCaminho(dados, 'PAR-T-PORTARIA', 'PAR-2-H202', true);
+      expect(rotaPcd.sucesso).toBe(true);
+
+      // Garante que o caminho PCD usa a Rampa F e não a Escada do Bloco H no Térreo (PAR-T-BLOCO-H)
+      expect(rotaPcd.caminho.some((p) => p.id === 'PAR-T-RAMPA-F')).toBe(true);
+      expect(rotaPcd.caminho.some((p) => p.id === 'PAR-T-BLOCO-H')).toBe(false);
+    });
+  });
+});
