@@ -3,7 +3,8 @@ import path from 'path';
 import { getDistance } from '../../core/snapping.js';
 
 const DIR_CAMADAS = import.meta.dir;
-const GEOLIBRE_PROJ = path.resolve(import.meta.dir, '../../../../docs/estacio go.geolibre');
+// Caminho opcional para sincronizar o arquivo de projeto do GeoLibre (.geolibre) se especificado via ambiente
+const GEOLIBRE_PROJ = process.env.GEOLIBRE_PROJ_PATH || null;
 
 // Base ortogonal EXATA extraída das paredes dos blocos da Estácio Parangaba:
 const ORIGEM_ESQ = [-38.574525, -3.766495];
@@ -2408,7 +2409,7 @@ fs.writeFileSync(`${DIR_CAMADAS}/06_salas_1_andar.geojson`, JSON.stringify(camad
 fs.writeFileSync(`${DIR_CAMADAS}/07_corredores_2_andar.geojson`, JSON.stringify(camada07, null, 2));
 fs.writeFileSync(`${DIR_CAMADAS}/08_salas_2_andar.geojson`, JSON.stringify(camada08, null, 2));
 
-if (fs.existsSync(GEOLIBRE_PROJ)) {
+if (GEOLIBRE_PROJ && fs.existsSync(GEOLIBRE_PROJ)) {
   const proj = JSON.parse(fs.readFileSync(GEOLIBRE_PROJ, 'utf8'));
   const baseLineLayer = proj.layers.find((l) => l.name === '02_corredores_centerlines');
   const basePointLayer = proj.layers.find((l) => l.name === '04_rotulos_salas');
