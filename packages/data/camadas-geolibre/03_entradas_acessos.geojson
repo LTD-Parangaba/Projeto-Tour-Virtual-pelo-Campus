@@ -1,0 +1,269 @@
+{
+  "type": "FeatureCollection",
+  "name": "03_entradas_acessos",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "PAR-T-PORTARIA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574519, -3.766498]
+      },
+      "properties": {
+        "id": "PAR-T-PORTARIA",
+        "nome": "ENTRADA PRINCIPAL — Av. Senador Fernandes Távora (QR Code)",
+        "rotulo": "ENTRADA (QR Code)",
+        "slug_qrcode": "portaria_principal",
+        "camada": "entradas",
+        "tipo": "qrcode",
+        "bloco": "A",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ESTAC1-ENTRADA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574357, -3.766489]
+      },
+      "properties": {
+        "id": "PAR-T-ESTAC1-ENTRADA",
+        "nome": "Entrada de Veículos — Estacionamento 1",
+        "rotulo": "Entrada Estac. 1",
+        "slug_qrcode": "estacionamento1_entrada",
+        "camada": "entradas",
+        "tipo": "qrcode",
+        "bloco": "EXTERNO",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ESTAC1-SAIDA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574248, -3.766546]
+      },
+      "properties": {
+        "id": "PAR-T-ESTAC1-SAIDA",
+        "nome": "Saída de Veículos — Estacionamento 1",
+        "rotulo": "Saída Estac. 1",
+        "slug_qrcode": "estacionamento1_saida",
+        "camada": "entradas",
+        "tipo": "qrcode",
+        "bloco": "EXTERNO",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ESTAC2-ACESSO",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574744, -3.766352]
+      },
+      "properties": {
+        "id": "PAR-T-ESTAC2-ACESSO",
+        "nome": "Acesso Estacionamento 2 Frontal (QR Code)",
+        "rotulo": "Estacionamento 2 (QR)",
+        "slug_qrcode": "estacionamento2_frontal",
+        "camada": "entradas",
+        "tipo": "qrcode",
+        "bloco": "EXTERNO",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ENTRADA-ESTACIONAMENTO",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574591, -3.767175]
+      },
+      "properties": {
+        "id": "PAR-T-ENTRADA-ESTACIONAMENTO",
+        "nome": "ESTACIONAMENTO — Acesso Lateral de Veículos e Pedestres (QR Code)",
+        "rotulo": "ESTACIONAMENTO (QR)",
+        "slug_qrcode": "entrada_estacionamento",
+        "camada": "entradas",
+        "tipo": "qrcode",
+        "bloco": "EXTERNO",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-PRACA-CENTRAL",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57491, -3.766758]
+      },
+      "properties": {
+        "id": "PAR-T-PRACA-CENTRAL",
+        "nome": "PRAÇA PRINCIPAL — Pátio de Convivência (QR Code)",
+        "rotulo": "PRAÇA (QR)",
+        "slug_qrcode": "praca_central",
+        "camada": "entradas",
+        "tipo": "intersecao",
+        "bloco": "CENTRAL",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-PILAR-F",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575248, -3.767036]
+      },
+      "properties": {
+        "id": "PAR-T-PILAR-F",
+        "nome": "Pilar de Acesso ao Bloco F (QR Code)",
+        "rotulo": "Pilar Bloco F (QR)",
+        "slug_qrcode": "pilar_bloco_f",
+        "camada": "entradas",
+        "tipo": "intersecao",
+        "bloco": "F",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ACESSO-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574713, -3.767073]
+      },
+      "properties": {
+        "id": "PAR-T-ACESSO-H",
+        "nome": "Acesso Andares Superiores — Escada do Bloco H (Térreo <-> 1º <-> 2º Andar)",
+        "rotulo": "Acesso 1º/2º Andar (H)",
+        "camada": "entradas",
+        "tipo": "escada",
+        "bloco": "H",
+        "pavimento": 0,
+        "acessivel_pcd": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ESCADA-F",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574802, -3.766982]
+      },
+      "properties": {
+        "id": "PAR-T-ESCADA-F",
+        "nome": "Acesso Andares Superiores — Escada Central Torre/Bloco E (Térreo <-> 1º <-> 2º Andar)",
+        "rotulo": "Escada 1º/2º Andar",
+        "camada": "entradas",
+        "tipo": "escada",
+        "bloco": "E",
+        "pavimento": 0,
+        "acessivel_pcd": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-RAMPA-F",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575143, -3.766736]
+      },
+      "properties": {
+        "id": "PAR-T-RAMPA-F",
+        "nome": "Acesso Andares Superiores — Rampa / Elevador Acessível PCD (Térreo <-> 1º <-> 2º Andar)",
+        "rotulo": "Acesso 1º/2º Andar (PCD)",
+        "camada": "entradas",
+        "tipo": "rampa_elevador",
+        "bloco": "E",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-RAMPA-PCD-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57474, -3.766929]
+      },
+      "properties": {
+        "id": "PAR-T-RAMPA-PCD-1",
+        "nome": "Rampa Acessível PCD 1 — Corredor Principal / Pátio Bloco H",
+        "rotulo": "Rampa PCD 1",
+        "slug_qrcode": "rampa_pcd_1",
+        "camada": "entradas",
+        "tipo": "rampa",
+        "bloco": "H",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-RAMPA-PCD-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574766, -3.766858]
+      },
+      "properties": {
+        "id": "PAR-T-RAMPA-PCD-2",
+        "nome": "Rampa Acessível PCD 2 — Praça Central / Pátio Elevado",
+        "rotulo": "Rampa PCD 2",
+        "slug_qrcode": "rampa_pcd_2",
+        "camada": "entradas",
+        "tipo": "rampa",
+        "bloco": "CENTRAL",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ELEVADOR-SECRETARIA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574556, -3.766714]
+      },
+      "properties": {
+        "id": "PAR-T-ELEVADOR-SECRETARIA",
+        "nome": "Elevador Acessível PCD (Secretaria do Aluno / LTD)",
+        "rotulo": "Elevador PCD",
+        "slug_qrcode": "elevador_secretaria",
+        "camada": "entradas",
+        "tipo": "rampa_elevador",
+        "bloco": "A",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-PASSAGEM-BLOCO-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574787, -3.767075]
+      },
+      "properties": {
+        "id": "PAR-T-PASSAGEM-BLOCO-H",
+        "nome": "Passagem Inferior sob o Bloco H (Pilotis — Acesso ao Estacionamento)",
+        "rotulo": "Passagem sob Bloco H",
+        "slug_qrcode": "passagem_bloco_h",
+        "camada": "entradas",
+        "tipo": "passagem_inferior",
+        "bloco": "H",
+        "pavimento": 0,
+        "acessivel_pcd": true
+      }
+    }
+  ]
+}

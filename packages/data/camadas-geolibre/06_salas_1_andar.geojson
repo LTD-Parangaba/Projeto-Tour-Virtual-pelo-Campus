@@ -1,0 +1,312 @@
+{
+  "type": "FeatureCollection",
+  "name": "06_salas_1_andar",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "PAR-1-SECRETARIA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574543, -3.76669]
+      },
+      "properties": {
+        "id": "PAR-1-SECRETARIA",
+        "nome": "Secretaria do Aluno (1º Andar)",
+        "rotulo": "Secretaria do Aluno (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "atendimento",
+        "bloco": "A",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-H101",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57468, -3.767019]
+      },
+      "properties": {
+        "id": "PAR-1-H101",
+        "nome": "Sala H101 (Bloco H - 1º Andar)",
+        "rotulo": "Sala H101 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-H102",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574752, -3.767159]
+      },
+      "properties": {
+        "id": "PAR-1-H102",
+        "nome": "Laboratório de Redes H102 (Bloco H - 1º Andar)",
+        "rotulo": "Lab. Redes H102 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-H103",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574795, -3.767244]
+      },
+      "properties": {
+        "id": "PAR-1-H103",
+        "nome": "Sala H103 (Bloco H - 1º Andar)",
+        "rotulo": "Sala H103 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-H104",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574838, -3.767328]
+      },
+      "properties": {
+        "id": "PAR-1-H104",
+        "nome": "Sala H104 (Bloco H - 1º Andar)",
+        "rotulo": "Sala H104 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-BANHEIRO-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574793, -3.766965]
+      },
+      "properties": {
+        "id": "PAR-1-BANHEIRO-H",
+        "nome": "Banheiros 1º Andar (Torre / Bloco H)",
+        "rotulo": "Banheiro 1º (Torre)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-E101",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574854, -3.766893]
+      },
+      "properties": {
+        "id": "PAR-1-E101",
+        "nome": "Sala E101 (Bloco E - 1º Andar)",
+        "rotulo": "Sala E101 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-E102",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574945, -3.766847]
+      },
+      "properties": {
+        "id": "PAR-1-E102",
+        "nome": "Sala E102 (Bloco E - 1º Andar)",
+        "rotulo": "Sala E102 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-E103",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575031, -3.766803]
+      },
+      "properties": {
+        "id": "PAR-1-E103",
+        "nome": "Sala E103 (Bloco E - 1º Andar)",
+        "rotulo": "Sala E103 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-E104",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574912, -3.767006]
+      },
+      "properties": {
+        "id": "PAR-1-E104",
+        "nome": "Laboratório de Saúde / Enfermagem E104 (Bloco E - 1º Andar)",
+        "rotulo": "Lab. Saúde E104 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "E",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-E105",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575002, -3.766959]
+      },
+      "properties": {
+        "id": "PAR-1-E105",
+        "nome": "Sala E105 (Bloco E - 1º Andar)",
+        "rotulo": "Sala E105 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-E106",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575088, -3.766915]
+      },
+      "properties": {
+        "id": "PAR-1-E106",
+        "nome": "Sala E106 (Bloco E - 1º Andar)",
+        "rotulo": "Sala E106 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-F101",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575201, -3.766848]
+      },
+      "properties": {
+        "id": "PAR-1-F101",
+        "nome": "Sala F101 (Bloco F - 1º Andar)",
+        "rotulo": "Sala F101 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-F102",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575233, -3.766911]
+      },
+      "properties": {
+        "id": "PAR-1-F102",
+        "nome": "Sala F102 (Bloco F - 1º Andar)",
+        "rotulo": "Sala F102 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-BANHEIROS-F",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575178, -3.766984]
+      },
+      "properties": {
+        "id": "PAR-1-BANHEIROS-F",
+        "nome": "Banheiros 1º Andar (Bloco F)",
+        "rotulo": "Banheiros F (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "F",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-F103",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575269, -3.766981]
+      },
+      "properties": {
+        "id": "PAR-1-F103",
+        "nome": "Sala F103 (Bloco F - 1º Andar)",
+        "rotulo": "Sala F103 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-LAB-INFO",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575294, -3.76704]
+      },
+      "properties": {
+        "id": "PAR-1-LAB-INFO",
+        "nome": "Laboratório de Informática 01 - F104 (Bloco F - 1º Andar)",
+        "rotulo": "Lab. Info 01 (1º Andar)",
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "F",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    }
+  ]
+}
