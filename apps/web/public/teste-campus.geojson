@@ -1,0 +1,10 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "portaria", "nome": "Portaria Principal" },
+      "geometry": { "type": "Point", "coordinates": [-38.56350, -3.77850] }
+    }
+  ]
+}
