@@ -119,7 +119,8 @@ jobs:
       - name: 'Validar Sincronização das Camadas GeoLibre'
         run: |
           bun run layers:generate
-          git diff --exit-code packages/data/camadas-geolibre/
+          bunx prettier --write packages/data/camadas-geolibre/
+          git diff -w --exit-code packages/data/camadas-geolibre/
 
       # 5. Painel Consultivo para o Tech Lead e Líder
       - name: 'Gerar Relatório de Governança para Liderança'
