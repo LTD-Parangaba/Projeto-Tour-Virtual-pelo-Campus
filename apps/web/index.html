@@ -3,126 +3,177 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tour Virtual - Centro Universitário Estácio Ceará</title>
-    <!-- Tailwind CSS CDN v4 / Play CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="/src/style.css" />
+    <title>Tour Virtual - Estácio Parangaba | LTD</title>
   </head>
   <body>
-    <!-- CABEÇALHO INSTITUCIONAL -->
-    <header class="header-institucional">
-      <div class="header-logo-area">
-        <span class="header-subtitle">Bem-vindo ao</span>
-        <h1 class="header-title">TOUR VIRTUAL</h1>
-      </div>
-
-      <div class="header-info-group">
-        <div class="text-right">
-          <span class="ltd-title">LABORATÓRIO DE TRANSFORMAÇÃO DIGITAL</span>
-          <span class="ltd-sub">LTD • Estácio Ceará</span>
+    <div id="app">
+      <header class="header-institucional">
+        <div>
+          <span class="header-subtitle">Bem-vindo ao</span>
+          <h1 class="header-title">TOUR VIRTUAL</h1>
         </div>
-        <div class="divider"></div>
-        <div class="text-right">
-          <span class="estacio-title">Estácio</span>
-          <span class="estacio-sub">Centro Universitário</span>
-        </div>
-      </div>
-    </header>
 
-    <!-- CORPO PRINCIPAL -->
-    <main class="main-container">
-      <!-- PAINEL LATERAL ESQUERDO -->
-      <section class="sidebar">
-        <div class="sidebar-top-content">
-          <!-- Seletor de Polo -->
-          <div class="card-box">
-            <label class="label-title">Você está em :</label>
-            <div class="select-wrapper">
-              <select class="custom-select">
-                <option>Polo Parangaba</option>
-                <option>Polo Via Corpvs</option>
+        <div class="header-info-group">
+          <div class="info-block">
+            <span class="ltd-title">LABORATÓRIO DE TRANSFORMAÇÃO DIGITAL</span>
+            <span class="ltd-sub">LTD • Estácio Parangaba</span>
+          </div>
+          <div class="divider"></div>
+          <div class="info-block">
+            <span class="estacio-title">Estácio</span>
+            <span class="estacio-sub">Centro Universitário</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-container">
+        <aside class="sidebar">
+          <div class="sidebar-scroll">
+            <!-- Ponto de Origem (permite subir ou descer de qualquer sala) -->
+            <div class="card-box">
+              <label class="label-title" for="origin-select">Você está em (Origem):</label>
+              <select id="origin-select" class="custom-select">
+                <option value="ENTRADA" selected>📍 Entrada Principal (Catracas — Térreo)</option>
               </select>
             </div>
-          </div>
 
-          <!-- Barra de Pesquisa -->
-          <div class="search-group">
-            <label class="label-title">Destino :</label>
-            <div class="relative-box">
-              <input
-                type="text"
-                placeholder="Para onde quer ir? (Ex: Cantina, Sala 101)"
-                class="custom-input"
-              />
-              <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+            <!-- Busca de Destino -->
+            <div class="search-group">
+              <label class="label-title" for="search-input">Destino:</label>
+              <div class="relative-box">
+                <svg
+                  class="search-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
                   stroke-width="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                ></path>
-              </svg>
-            </div>
-          </div>
-
-          <!-- Toggle Rota PCD -->
-          <div class="pcd-toggle-box">
-            <span class="pcd-text"> Traçar rota acessível a PCD</span>
-            <input type="checkbox" class="custom-checkbox" />
-          </div>
-        </div>
-
-        <!-- CARD DINÂMICO INFERIOR -->
-        <div id="card-rota" class="route-card">
-          <div class="route-icon">🗺️</div>
-          <div>
-            <span class="route-status">Pronto para navegar</span>
-            <p class="route-desc">Selecione um destino ou clique em um local no mapa.</p>
-          </div>
-          <button class="btn-primary">Traçar Rota</button>
-        </div>
-      </section>
-
-      <!-- PAINEL CENTRAL E MAPA -->
-      <section class="content-area">
-        <!-- SUB-MENU DE PISOS E NAVEGAÇÃO RÁPIDA -->
-        <aside class="submenu-panel">
-          <!-- Navegação por Pisos -->
-          <div class="card-box">
-            <span class="label-title mb-3 block">Navegação por pisos :</span>
-            <div class="button-stack">
-              <button class="btn-floor active">Térreo</button>
-              <button class="btn-floor">1º andar</button>
-              <button class="btn-floor">2º andar</button>
-            </div>
-          </div>
-
-          <!-- Navegação Rápida -->
-          <div class="card-box flex-1 flex flex-col justify-between">
-            <div>
-              <span class="label-title mb-3 block">Navegação rápida :</span>
-              <div class="button-stack">
-                <button class="btn-quick">Coordenação</button>
-                <button class="btn-quick">Banheiros</button>
-                <button class="btn-quick">Estacionamento</button>
-                <button class="btn-quick">Auditório</button>
+                >
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  id="search-input"
+                  type="text"
+                  class="custom-input"
+                  placeholder="Para onde quer ir? (Ex: D01, F101, H201)"
+                  autocomplete="off"
+                />
+                <button id="btn-clear-search" class="btn-clear" title="Limpar busca" hidden>
+                  &times;
+                </button>
+                <ul id="search-results" class="search-dropdown" hidden></ul>
               </div>
             </div>
-            <div class="footer-copy">
-              <span>LTD Estácio © 2026</span>
+
+            <!-- Acessibilidade PCD -->
+            <label class="pcd-toggle-box" for="pcd-checkbox">
+              <span class="pcd-text">♿ Rota acessível PCD (Rampas e Elevadores)</span>
+              <input id="pcd-checkbox" type="checkbox" class="custom-checkbox" />
+            </label>
+
+            <!-- Navegação por Pisos -->
+            <div class="section-block">
+              <span class="label-title">Navegação por pisos:</span>
+              <div class="floor-grid">
+                <button type="button" class="btn-floor active" data-floor="0">Térreo</button>
+                <button type="button" class="btn-floor" data-floor="1">1º andar</button>
+                <button type="button" class="btn-floor" data-floor="2">2º andar</button>
+              </div>
             </div>
+
+            <!-- Navegação Rápida -->
+            <div class="section-block">
+              <span class="label-title">Navegação rápida:</span>
+              <div class="quick-grid">
+                <button type="button" class="btn-quick" data-target="coordenação">
+                  Coordenação
+                </button>
+                <button type="button" class="btn-quick" data-target="banheiro">Banheiros</button>
+                <button type="button" class="btn-quick" data-target="estacionamento">
+                  Estacionamento
+                </button>
+                <button type="button" class="btn-quick" data-target="auditório">Auditório</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card de Status e Ação da Rota -->
+          <div class="sidebar-footer">
+            <div class="route-card">
+              <div class="route-header-row">
+                <div class="route-icon">🧭</div>
+                <div class="route-text-group">
+                  <span id="route-status" class="route-status">Pronto para navegar</span>
+                  <p id="route-desc" class="route-desc">
+                    Selecione um destino ou clique em um local no mapa.
+                  </p>
+                </div>
+              </div>
+
+              <div id="route-metrics" class="route-metrics" hidden>
+                <span id="metric-distance" class="metric-pill">0 m</span>
+                <span id="metric-time" class="metric-pill">~1 min</span>
+                <span id="metric-floor" class="metric-pill">Térreo</span>
+              </div>
+
+              <!-- Botão dinâmico para alternar entre andar de saída e andar de chegada -->
+              <button
+                id="btn-switch-route-floor"
+                type="button"
+                class="btn-step-floor"
+                hidden
+              ></button>
+
+              <div class="route-actions">
+                <button id="btn-trace-route" type="button" class="btn-primary">Traçar Rota</button>
+                <button id="btn-clear-route" type="button" class="btn-secondary" hidden>
+                  Limpar
+                </button>
+              </div>
+            </div>
+
+            <footer class="footer-copy">LTD ESTÁCIO © 2026</footer>
           </div>
         </aside>
 
-        <!-- CONTAINER DO MAPA OPENLAYERS -->
-        <div class="map-container">
-          <div id="app" class="map-target"></div>
-          <div class="map-watermark">
-            <span>MAPA DA ESTÁCIO</span>
+        <!-- Área Principal do Mapa -->
+        <section class="content-area">
+          <div class="map-container">
+            <div id="map" class="map-target"></div>
+
+            <div class="map-top-controls">
+              <button
+                id="btn-toggle-orientation"
+                type="button"
+                class="map-pill-btn"
+                title="Alternar orientação do mapa"
+              >
+                🧭 Entrada embaixo
+              </button>
+              <button
+                id="btn-center-user"
+                type="button"
+                class="map-pill-btn"
+                title="Voltar para Você está aqui"
+              >
+                📍 Você está aqui
+              </button>
+            </div>
+
+            <div class="map-legend">
+              <span class="legend-item"><i class="dot dot-user"></i> Origem</span>
+              <span class="legend-item"><i class="dot dot-lab"></i> Laboratórios</span>
+              <span class="legend-item"><i class="dot dot-sala"></i> Salas</span>
+              <span class="legend-item"><i class="dot dot-pcd"></i> Elevador / Rampa</span>
+            </div>
+
+            <div class="map-watermark">
+              <span>MAPA DA ESTÁCIO • PARANGABA</span>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
