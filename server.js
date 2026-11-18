@@ -11,8 +11,9 @@ const server = Bun.serve({
       return new Response(file);
     }
 
-    return new Response(
-      `<!DOCTYPE html>
+    if (pathname === '/index.html') {
+      return new Response(
+        `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -34,8 +35,21 @@ const server = Bun.serve({
   </div>
 </body>
 </html>`,
+        {
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({
+        erro: 'Recurso não encontrado',
+        status: 404,
+        pathname: url.pathname,
+      }),
       {
-        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        status: 404,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
       }
     );
   },

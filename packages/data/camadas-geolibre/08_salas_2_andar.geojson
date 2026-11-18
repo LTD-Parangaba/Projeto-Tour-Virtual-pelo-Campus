@@ -1,0 +1,294 @@
+{
+  "type": "FeatureCollection",
+  "name": "08_salas_2_andar",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "PAR-2-H201",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57468, -3.767019]
+      },
+      "properties": {
+        "id": "PAR-2-H201",
+        "nome": "Sala H201 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H201 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574752, -3.767159]
+      },
+      "properties": {
+        "id": "PAR-2-H202",
+        "nome": "Laboratório de Hardware H202 (Bloco H - 2º Andar)",
+        "rotulo": "Lab. Hardware H202 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574795, -3.767244]
+      },
+      "properties": {
+        "id": "PAR-2-H203",
+        "nome": "Sala H203 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H203 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H204",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574838, -3.767328]
+      },
+      "properties": {
+        "id": "PAR-2-H204",
+        "nome": "Sala H204 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H204 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-BANHEIRO-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574793, -3.766965]
+      },
+      "properties": {
+        "id": "PAR-2-BANHEIRO-H",
+        "nome": "Banheiros 2º Andar (Torre / Bloco H)",
+        "rotulo": "Banheiro 2º (Torre)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E201",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574854, -3.766893]
+      },
+      "properties": {
+        "id": "PAR-2-E201",
+        "nome": "Sala E201 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E201 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574945, -3.766847]
+      },
+      "properties": {
+        "id": "PAR-2-E202",
+        "nome": "Sala E202 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E202 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575031, -3.766803]
+      },
+      "properties": {
+        "id": "PAR-2-E203",
+        "nome": "Sala E203 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E203 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E204",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574912, -3.767006]
+      },
+      "properties": {
+        "id": "PAR-2-E204",
+        "nome": "Laboratório de Anatomia E204 (Bloco E - 2º Andar)",
+        "rotulo": "Lab. Anatomia E204 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E205",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575002, -3.766959]
+      },
+      "properties": {
+        "id": "PAR-2-E205",
+        "nome": "Sala E205 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E205 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E206",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575088, -3.766915]
+      },
+      "properties": {
+        "id": "PAR-2-E206",
+        "nome": "Sala E206 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E206 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F201",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575201, -3.766848]
+      },
+      "properties": {
+        "id": "PAR-2-F201",
+        "nome": "Sala F201 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F201 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575233, -3.766911]
+      },
+      "properties": {
+        "id": "PAR-2-F202",
+        "nome": "Sala F202 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F202 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-BANHEIROS-F",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575178, -3.766984]
+      },
+      "properties": {
+        "id": "PAR-2-BANHEIROS-F",
+        "nome": "Banheiros 2º Andar (Bloco F)",
+        "rotulo": "Banheiros F (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575269, -3.766981]
+      },
+      "properties": {
+        "id": "PAR-2-F203",
+        "nome": "Sala F203 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F203 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-LAB-INFO",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575294, -3.76704]
+      },
+      "properties": {
+        "id": "PAR-2-LAB-INFO",
+        "nome": "Laboratório de Informática 02 - F204 (Bloco F - 2º Andar)",
+        "rotulo": "Lab. Info 02 (2º Andar)",
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    }
+  ]
+}
