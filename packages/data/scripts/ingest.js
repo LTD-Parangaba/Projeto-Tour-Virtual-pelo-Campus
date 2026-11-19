@@ -21,13 +21,23 @@ const CAMADAS_ARESTAS = [
   '07_corredores_2_andar.geojson',
 ];
 
-const CAMADAS_AREAS = ['01_estruturas_blocos.geojson'];
+const CAMADAS_AREAS = ['00_base_campus.geojson', '01_estruturas_blocos.geojson'];
 
 const NOS_TRANSICAO_VERTICAL = new Set([
-  'PAR-T-ACESSO-H',
   'PAR-T-ESCADA-F',
+  'PAR-1-ESCADA-CENTRAL',
+  'PAR-2-ESCADA-CENTRAL',
   'PAR-T-RAMPA-F',
+  'PAR-1-RAMPA-F',
+  'PAR-2-RAMPA-F',
+  'PAR-T-RAMPA-PCD-1',
+  'PAR-1-RAMPA-PCD-1',
   'PAR-T-ELEVADOR-SECRETARIA',
+  'PAR-1-ELEVADOR-SEC',
+  'PAR-T-ESCADA-SECRETARIA',
+  'PAR-1-ESCADA-SEC',
+  'PAR-1-ELEVADOR-H',
+  'PAR-2-ELEVADOR-H',
 ]);
 
 // Mapa defensivo de retrocompatibilidade para nós substituídos entre versões das camadas

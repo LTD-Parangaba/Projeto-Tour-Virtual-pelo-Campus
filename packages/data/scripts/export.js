@@ -109,11 +109,11 @@ async function exportarGeojsonPorPavimento(client, outputDir, pavimento) {
           'acessivel_pcd', permite_pcd,
           'weight', ROUND(comprimento_metros, 2)::float,
           'comprimento_metros', ROUND(comprimento_metros, 2)::float,
-          'tipo_passagem', CASE WHEN id = 'PAR-CORR-RAMAL-ESTACIONAMENTO' THEN 'sob_edificacao' ELSE NULL END
+          'tipo_passagem', CASE WHEN id LIKE 'PAR-CORR-RAMAL-ESTACIONAMENTO%' THEN 'sob_edificacao' ELSE NULL END
         )
       ) AS feature
       FROM campus_arestas
-      WHERE pavimento = $1 AND id NOT LIKE 'AUTO-%'
+      WHERE pavimento = $1 AND id NOT LIKE 'AUTO-%' AND transicao_andar = false
 
       UNION ALL
 
@@ -138,7 +138,7 @@ async function exportarGeojsonPorPavimento(client, outputDir, pavimento) {
         )
       ) AS feature
       FROM campus_nos
-      WHERE pavimento = $1 OR tipo IN ('escada', 'rampa_elevador')
+      WHERE pavimento = $1
     ) f;
   `,
     [pavimento]
@@ -171,18 +171,15 @@ async function run() {
       await exportarGeojsonPorPavimento(client, outputDir, pav);
     }
 
-    // 2. Exportar Grafo do Térreo (p0) com tipos numéricos e bidirecionalidade
-    const resGrafoP0 = await client.query(
-      `${QUERY_GRAFO_BASE} WHERE pavimento = 0 ORDER BY origem, destino, metros ASC;`
-    );
-    const grafoP0Path = path.join(outputDir, 'grafo_parangaba_p0.json');
-    fs.writeFileSync(grafoP0Path, JSON.stringify(resGrafoP0.rows, null, 2));
-    console.info(`🧠 Grafo P0 gerado em: ${grafoP0Path}`);
-
-    // 3. Exportar Grafo Completo Multi-Andar (Para navegação entre pavimentos)
+    // 2. Exportar Grafo Completo Multi-Andar e derivar Grafo P0 em memória (evita query SQL duplicada)
     const resGrafoCompleto = await client.query(
       `${QUERY_GRAFO_BASE} ORDER BY pavimento, origem, destino, metros ASC;`
     );
+    const grafoP0Rows = resGrafoCompleto.rows.filter((r) => r.pavimento === 0);
+    const grafoP0Path = path.join(outputDir, 'grafo_parangaba_p0.json');
+    fs.writeFileSync(grafoP0Path, JSON.stringify(grafoP0Rows, null, 2));
+    console.info(`🧠 Grafo P0 gerado em: ${grafoP0Path}`);
+
     const grafoCompletoPath = path.join(outputDir, 'grafo_parangaba_completo.json');
     fs.writeFileSync(grafoCompletoPath, JSON.stringify(resGrafoCompleto.rows, null, 2));
     console.info(`🌐 Grafo Multi-Andar unificado gerado em: ${grafoCompletoPath}`);
