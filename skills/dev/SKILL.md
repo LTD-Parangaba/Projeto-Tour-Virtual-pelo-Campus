@@ -60,7 +60,7 @@ Antes de iniciar qualquer implementação, tome como verdade absoluta o conteúd
    - Padrão de branches semânticas (`feat/...`, `fix/...`) e abertura de Pull Requests.
 4. [`docs/`](file:///c:/Users/paulo/workspace/dev/estudos/tuor-estacio-ltd/Projeto-Tour-Virtual-pelo-Campus/docs):
    - `docs/GOVERNANCA.md`: Critérios de DoR (Definition of Ready), DoD (Definition of Done), frentes modulares e matriz de riscos.
-   - `docs/pesquisa/PESQUISA.md` e `docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf`: A formalização matemática do grafo $G = (V, E, w)$, matriz de adjacência, pesquisa com calouros e diretrizes pedagógicas institucionais.
+   - `docs/pesquisa/PESQUISA.md`: A formalização matemática do grafo $G = (V, E, w)$, matriz de adjacência, pesquisa com calouros e diretrizes pedagógicas institucionais.
 
 ---
 
