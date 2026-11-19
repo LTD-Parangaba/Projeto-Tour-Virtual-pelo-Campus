@@ -39,6 +39,7 @@ const QUERY_GRAFO_BASE = `
         COALESCE(a.nome, 'Siga pelo corredor em direção a ' || COALESCE(n_dest.rotulo, n_dest.nome, a.destino_id)) AS instrucao
       FROM campus_arestas a
       LEFT JOIN campus_nos n_dest ON n_dest.id = a.destino_id
+      WHERE a.id NOT LIKE 'AUTO-%'
 
       UNION ALL
 
@@ -52,7 +53,7 @@ const QUERY_GRAFO_BASE = `
         'Retorne pelo corredor em direção a ' || COALESCE(n_orig.rotulo, n_orig.nome, a.origem_id) AS instrucao
       FROM campus_arestas a
       LEFT JOIN campus_nos n_orig ON n_orig.id = a.origem_id
-      WHERE a.bidirecional = true
+      WHERE a.bidirecional = true AND a.id NOT LIKE 'AUTO-%'
     ) raw_edges
     ORDER BY pavimento, origem, destino, metros ASC
   ) g
@@ -183,6 +184,18 @@ async function run() {
     const grafoCompletoPath = path.join(outputDir, 'grafo_parangaba_completo.json');
     fs.writeFileSync(grafoCompletoPath, JSON.stringify(resGrafoCompleto.rows, null, 2));
     console.info(`🌐 Grafo Multi-Andar unificado gerado em: ${grafoCompletoPath}`);
+
+    // 3. Exportar camada visual dedicada de Rótulos dos Blocos (09_rotulos_blocos.geojson)
+    const rotulosOrigemPath = path.resolve(
+      import.meta.dir,
+      '../camadas-geolibre/09_rotulos_blocos.geojson'
+    );
+    if (fs.existsSync(rotulosOrigemPath)) {
+      const rotulosDestinoPath = path.join(outputDir, '09_rotulos_blocos.geojson');
+      const rotulosJson = JSON.parse(fs.readFileSync(rotulosOrigemPath, 'utf8'));
+      fs.writeFileSync(rotulosDestinoPath, JSON.stringify(rotulosJson, null, 2));
+      console.info(`🏷️  Rótulos de Blocos exportados em: ${rotulosDestinoPath}`);
+    }
 
     console.info('🎉 Exportação concluída com sucesso!');
   } finally {
