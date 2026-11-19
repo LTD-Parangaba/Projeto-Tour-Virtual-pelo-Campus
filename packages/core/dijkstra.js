@@ -142,6 +142,11 @@ function ehNoEscada(noId, mapaPontos) {
 /**
  * Executa o Algoritmo de Dijkstra para encontrar o menor caminho entre dois pontos.
  *
+ * Pré-condição de cache (WeakMap): Os arrays `dadosCampus.pontos` e `dadosCampus.conexoes`
+ * são indexados por referência em memória para evitar reconstrução O(V + E) a cada rota.
+ * Caso o consumidor precise alterar pontos ou arestas dinamicamente, deve fornecer uma
+ * nova instância de array (imutabilidade por referência) em vez de mutar in-place.
+ *
  * @param {Object} dadosCampus - Objeto contendo { pontos, conexoes }
  * @param {string} origemId - ID do ponto de partida
  * @param {string} destinoId - ID do ponto de destino

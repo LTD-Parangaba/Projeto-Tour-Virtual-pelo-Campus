@@ -10,8 +10,7 @@ Este guia estabelece os padrões de engenharia, governança no GitHub e fluxo co
 
 O projeto suporta duas formas de execução local: **via Docker** (recomendado para inicialização em 1 comando com zero configuração) ou **via Bun nativo** (para quem prefere rodar direto no sistema operacional).
 
-> 💡 **Regra de Ouro da Camada de Dados (Cenário B):** Os integrantes da equipe de Frontend/Web (Hermeson, Isabelle, Victor) e de Modelagem Geométrica (geolib - Yuri) **NÃO precisam instalar PostgreSQL nem PostGIS**. O banco de dados roda exclusivamente no ambiente isolado do Tech Lead, que exporta arquivos estáticos em formato GeoJSON canônico direto para a pasta de dados (pps/web/public/data/). A equipe precisa apenas rodar a aplicação web normalmente!
-> 💡 **Regra de Ouro da Camada de Dados (Cenário B):** Os integrantes da equipe de Frontend/Web (Hermeson, Isabelle, Victor) e de Modelagem Geométrica (geolib - Yuri) **NÃO precisam instalar PostgreSQL nem PostGIS**. O banco de dados roda exclusivamente no ambiente isolado do Tech Lead, que exporta arquivos estáticos em formato GeoJSON canônico direto para a pasta de dados (pps/web/public/data/). A equipe precisa apenas rodar a aplicação web normalmente!
+> 💡 **Regra de Ouro da Camada de Dados (Cenário B):** Os integrantes da equipe de Frontend/Web (Hermeson, Isabelle, Victor) e de Modelagem Geométrica (geolib - Yuri) **NÃO precisam instalar PostgreSQL nem PostGIS**. O banco de dados roda exclusivamente no ambiente isolado do Tech Lead (`docker-compose.db.yml`), que exporta os artefatos estáticos em formato GeoJSON/JSON canônico direto para a pasta de dados (`apps/web/public/data/`). A equipe precisa apenas rodar a aplicação web normalmente!
 
 ---
 
@@ -162,6 +161,11 @@ bun run check:fix
 bun run lint          # Apenas checagem do linter
 bun run format:check  # Apenas checagem de formatação
 bun test              # Apenas suíte de testes unitários
+
+# 🗺️ Scripts da Camada de Dados & Pipeline PostGIS (Tech Lead / Modelagem v3):
+bun run layers:generate  # Regenera deterministicamente as 10 camadas GeoLibre (00 a 09)
+bun run db:ingest        # Ingere camadas 00..08 no PostGIS local (docker-compose.db.yml)
+bun run db:export        # Exporta GeoJSONs (p0..p2, 09) e grafos JSON para apps/web/public/data/
 ```
 
 ---
@@ -182,7 +186,7 @@ bun test              # Apenas suíte de testes unitários
 4. Verifique a execução do **GitHub Actions CI (Bun)**:
    - O pipeline executará automaticamente o ESLint, Prettier e validação de testes sob o ambiente Bun.
    - Apenas PRs com status 🟢 **PASS** estão elegíveis para merge.
-5. Solicite a revisão do Tech Lead (`@paulohrodrigues`) e/ou do colega responsável pela frente de atuação.
+5. Solicite a revisão do Tech Lead (`@PauloHenrrq`) e/ou do colega responsável pela frente de atuação.
 6. Após aprovação formal, o PR será mesclado via **Squash and Merge**, mantendo o histórico da `main` conciso e linear.
 
 ---
