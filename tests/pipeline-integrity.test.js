@@ -160,11 +160,9 @@ describe('Quality Gate: Integridade Topológica e Sanidade do Pipeline (5 Gaps)'
     const nosP0 = listarNosNavegaveis(geojson, { pavimento: 0 });
     expect(nosP0.length).toBeGreaterThanOrEqual(90);
 
-    // Valida desinversão dos rótulos do Bloco A em 09_rotulos_blocos.geojson
-    const rotulosPath = path.resolve(
-      import.meta.dir,
-      '../packages/data/camadas-geolibre/09_rotulos_blocos.geojson'
-    );
+    // Valida desinversão e exportação dos rótulos do Bloco A em 09_rotulos_blocos.geojson
+    const rotulosPath = path.join(dataDir, '09_rotulos_blocos.geojson');
+    expect(fs.existsSync(rotulosPath)).toBe(true);
     const rotulosBlocos = JSON.parse(fs.readFileSync(rotulosPath, 'utf8'));
     const portariaRotulo = rotulosBlocos.features.find(
       (f) => f.id === 'PAR-ESTRUTURA-PORTARIA-RECEPCAO-ROTULO'
@@ -174,5 +172,11 @@ describe('Quality Gate: Integridade Topológica e Sanidade do Pipeline (5 Gaps)'
     );
     expect(portariaRotulo.properties.rotulo).toBe('Bloco A (Entrada)');
     expect(alaEsqRotulo.properties.rotulo).toBe('Bloco A (Secretaria)');
+
+    // Valida suporte a ROTULOS_BLOCOS em layers.js e exclusão de rótulos visuais de listarNosNavegaveis
+    expect(CAMADAS_GEOLIBRE.ROTULOS_BLOCOS).toBe('rotulos_blocos');
+    expect(separarCamadasGeoLibre(rotulosBlocos, 0).rotulos_blocos.features.length).toBe(13);
+    expect(separarCamadasGeoLibre(rotulosBlocos, 1).rotulos_blocos.features.length).toBe(5);
+    expect(listarNosNavegaveis(rotulosBlocos).length).toBe(0);
   });
 });
