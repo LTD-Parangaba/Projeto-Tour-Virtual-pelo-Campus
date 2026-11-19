@@ -4,15 +4,33 @@
   "features": [
     {
       "type": "Feature",
-      "id": "PAR-1-SECRETARIA",
+      "id": "PAR-1-SEC-ACESSO-RESTRITO",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.574543, -3.76669]
+        "coordinates": [-38.574535, -3.766663]
       },
       "properties": {
-        "id": "PAR-1-SECRETARIA",
-        "nome": "Secretaria do Aluno (1º Andar)",
-        "rotulo": "Secretaria do Aluno (1º)",
+        "id": "PAR-1-SEC-ACESSO-RESTRITO",
+        "nome": "Acesso Restrito (Ala Secretaria - 1º Andar)",
+        "rotulo": "Acesso Restrito (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "servico",
+        "bloco": "A",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CPA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574525, -3.76669]
+      },
+      "properties": {
+        "id": "PAR-1-CPA",
+        "nome": "Comissão Própria de Avaliação — CPA (1º Andar)",
+        "rotulo": "Comissão Própria de Avaliação (1º)",
         "camada": "rotulos_salas",
         "tipo": "atendimento",
         "bloco": "A",
@@ -22,17 +40,161 @@
     },
     {
       "type": "Feature",
-      "id": "PAR-1-H101",
+      "id": "PAR-1-AREA-DESCANSO",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.57468, -3.767019]
+        "coordinates": [-38.574565, -3.766679]
       },
       "properties": {
-        "id": "PAR-1-H101",
-        "nome": "Sala H101 (Bloco H - 1º Andar)",
-        "rotulo": "Sala H101 (1º)",
+        "id": "PAR-1-AREA-DESCANSO",
+        "nome": "Área de Descanso / Mesas (Ala Secretaria - 1º Andar)",
+        "rotulo": "Área de Descanso (1º)",
         "camada": "rotulos_salas",
-        "tipo": "sala",
+        "tipo": "convivencia",
+        "bloco": "A",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-MERCADO",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574534, -3.766708]
+      },
+      "properties": {
+        "id": "PAR-1-MERCADO",
+        "nome": "Mercado (Ala Secretaria - 1º Andar)",
+        "rotulo": "Mercado (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "alimentacao",
+        "bloco": "A",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-WC-MASC-SEC",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574548, -3.766736]
+      },
+      "properties": {
+        "id": "PAR-1-WC-MASC-SEC",
+        "nome": "WC Masculino (Ala Secretaria - 1º Andar)",
+        "rotulo": "WC Masc Secretaria (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "A",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-WC-FEM-SEC",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574559, -3.766757]
+      },
+      "properties": {
+        "id": "PAR-1-WC-FEM-SEC",
+        "nome": "WC Feminino (Ala Secretaria - 1º Andar)",
+        "rotulo": "WC Fem Secretaria (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "A",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-SPTI",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574585, -3.766761]
+      },
+      "properties": {
+        "id": "PAR-1-SPTI",
+        "nome": "SPTI — Sala de Professores de T.I. (1º Andar)",
+        "rotulo": "SPTI — Sala Prof. T.I. (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "coordenacao",
+        "bloco": "A",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-PE",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574571, -3.76678]
+      },
+      "properties": {
+        "id": "PAR-1-PE",
+        "nome": "P.E. — Pesquisa e Extensão (1º Andar)",
+        "rotulo": "P.E. — Pesquisa e Extensão (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "coordenacao",
+        "bloco": "A",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-COORD-EAD",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574596, -3.766782]
+      },
+      "properties": {
+        "id": "PAR-1-COORD-EAD",
+        "nome": "Coordenação Polo EAD / SPTI (1º Andar)",
+        "rotulo": "Coordenação Polo EAD / SPTI (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "coordenacao",
+        "bloco": "A",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-1H101",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57469, -3.76704]
+      },
+      "properties": {
+        "id": "PAR-1-1H101",
+        "nome": "1H101 — Análise Sensorial (Bloco H - 1º Andar)",
+        "rotulo": "1H101 — Análise Sensorial (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-2H101",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574712, -3.767082]
+      },
+      "properties": {
+        "id": "PAR-1-2H101",
+        "nome": "2H101 — Práticas Dietéticas (Bloco H - 1º Andar)",
+        "rotulo": "2H101 — Práticas Dietéticas (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
         "bloco": "H",
         "pavimento": 1,
         "acessivel_pcd": true
@@ -43,12 +205,12 @@
       "id": "PAR-1-H102",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.574752, -3.767159]
+        "coordinates": [-38.574741, -3.767138]
       },
       "properties": {
         "id": "PAR-1-H102",
-        "nome": "Laboratório de Redes H102 (Bloco H - 1º Andar)",
-        "rotulo": "Lab. Redes H102 (1º)",
+        "nome": "H102 — Laboratório de Anatomia Sintética (Bloco H - 1º Andar)",
+        "rotulo": "H102 — Lab. de Anatomia Sintética (1º)",
         "camada": "rotulos_salas",
         "tipo": "laboratorio",
         "bloco": "H",
@@ -61,7 +223,7 @@
       "id": "PAR-1-H103",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.574795, -3.767244]
+        "coordinates": [-38.57477, -3.767194]
       },
       "properties": {
         "id": "PAR-1-H103",
@@ -76,17 +238,17 @@
     },
     {
       "type": "Feature",
-      "id": "PAR-1-H104",
+      "id": "PAR-1-BEBEDOURO-H",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.574838, -3.767328]
+        "coordinates": [-38.574831, -3.767314]
       },
       "properties": {
-        "id": "PAR-1-H104",
-        "nome": "Sala H104 (Bloco H - 1º Andar)",
-        "rotulo": "Sala H104 (1º)",
+        "id": "PAR-1-BEBEDOURO-H",
+        "nome": "Bebedouro (Bloco H - 1º Andar)",
+        "rotulo": "Bebedouro H (1º)",
         "camada": "rotulos_salas",
-        "tipo": "sala",
+        "tipo": "servico",
         "bloco": "H",
         "pavimento": 1,
         "acessivel_pcd": true
@@ -94,15 +256,105 @@
     },
     {
       "type": "Feature",
-      "id": "PAR-1-BANHEIRO-H",
+      "id": "PAR-1-WC-FEM-H",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.574793, -3.766965]
+        "coordinates": [-38.574848, -3.767198]
       },
       "properties": {
-        "id": "PAR-1-BANHEIRO-H",
-        "nome": "Banheiros 1º Andar (Torre / Bloco H)",
-        "rotulo": "Banheiro 1º (Torre)",
+        "id": "PAR-1-WC-FEM-H",
+        "nome": "WC Feminino (Bloco H - 1º Andar)",
+        "rotulo": "WC Fem H (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-WC-PCD-FEM-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574862, -3.767227]
+      },
+      "properties": {
+        "id": "PAR-1-WC-PCD-FEM-H",
+        "nome": "WC PCD Feminino (Bloco H - 1º Andar)",
+        "rotulo": "WC PCD Fem H (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-WC-PCD-MASC-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574891, -3.767283]
+      },
+      "properties": {
+        "id": "PAR-1-WC-PCD-MASC-H",
+        "nome": "WC PCD Masculino (Bloco H - 1º Andar)",
+        "rotulo": "WC PCD Masc H (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-WC-MASC-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574905, -3.767311]
+      },
+      "properties": {
+        "id": "PAR-1-WC-MASC-H",
+        "nome": "WC Masculino (Bloco H - 1º Andar)",
+        "rotulo": "WC Masc H (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-WC-MASC-TORRE",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57479, -3.766958]
+      },
+      "properties": {
+        "id": "PAR-1-WC-MASC-TORRE",
+        "nome": "Banheiro Masculino & Bebedouro (Torre - 1º Andar)",
+        "rotulo": "WC Masc / Bebedouro (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-WC-FEM-TORRE",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574815, -3.767007]
+      },
+      "properties": {
+        "id": "PAR-1-WC-FEM-TORRE",
+        "nome": "Banheiro Feminino (Torre - 1º Andar)",
+        "rotulo": "WC Fem (1º)",
         "camada": "rotulos_salas",
         "tipo": "banheiro_pcd",
         "bloco": "H",
@@ -115,7 +367,7 @@
       "id": "PAR-1-E101",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.574854, -3.766893]
+        "coordinates": [-38.575072, -3.766883]
       },
       "properties": {
         "id": "PAR-1-E101",
@@ -133,7 +385,7 @@
       "id": "PAR-1-E102",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.574945, -3.766847]
+        "coordinates": [-38.574922, -3.766961]
       },
       "properties": {
         "id": "PAR-1-E102",
@@ -151,7 +403,7 @@
       "id": "PAR-1-E103",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.575031, -3.766803]
+        "coordinates": [-38.574979, -3.766851]
       },
       "properties": {
         "id": "PAR-1-E103",
@@ -169,48 +421,12 @@
       "id": "PAR-1-E104",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.574912, -3.767006]
+        "coordinates": [-38.574859, -3.766913]
       },
       "properties": {
         "id": "PAR-1-E104",
-        "nome": "Laboratório de Saúde / Enfermagem E104 (Bloco E - 1º Andar)",
-        "rotulo": "Lab. Saúde E104 (1º)",
-        "camada": "rotulos_salas",
-        "tipo": "laboratorio",
-        "bloco": "E",
-        "pavimento": 1,
-        "acessivel_pcd": true
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "PAR-1-E105",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-38.575002, -3.766959]
-      },
-      "properties": {
-        "id": "PAR-1-E105",
-        "nome": "Sala E105 (Bloco E - 1º Andar)",
-        "rotulo": "Sala E105 (1º)",
-        "camada": "rotulos_salas",
-        "tipo": "sala",
-        "bloco": "E",
-        "pavimento": 1,
-        "acessivel_pcd": true
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "PAR-1-E106",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-38.575088, -3.766915]
-      },
-      "properties": {
-        "id": "PAR-1-E106",
-        "nome": "Sala E106 (Bloco E - 1º Andar)",
-        "rotulo": "Sala E106 (1º)",
+        "nome": "Sala E104 (Bloco E - 1º Andar)",
+        "rotulo": "Sala E104 (1º)",
         "camada": "rotulos_salas",
         "tipo": "sala",
         "bloco": "E",
@@ -223,14 +439,14 @@
       "id": "PAR-1-F101",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.575201, -3.766848]
+        "coordinates": [-38.575186, -3.76682]
       },
       "properties": {
         "id": "PAR-1-F101",
-        "nome": "Sala F101 (Bloco F - 1º Andar)",
-        "rotulo": "Sala F101 (1º)",
+        "nome": "F101 — Laboratório de Informática (Bloco F - 1º Andar)",
+        "rotulo": "F101 — Laboratório de Informática (1º)",
         "camada": "rotulos_salas",
-        "tipo": "sala",
+        "tipo": "laboratorio",
         "bloco": "F",
         "pavimento": 1,
         "acessivel_pcd": true
@@ -241,32 +457,14 @@
       "id": "PAR-1-F102",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.575233, -3.766911]
+        "coordinates": [-38.575208, -3.766862]
       },
       "properties": {
         "id": "PAR-1-F102",
-        "nome": "Sala F102 (Bloco F - 1º Andar)",
-        "rotulo": "Sala F102 (1º)",
+        "nome": "F102 — Laboratório de Informática (Bloco F - 1º Andar)",
+        "rotulo": "F102 — Laboratório de Informática (1º)",
         "camada": "rotulos_salas",
-        "tipo": "sala",
-        "bloco": "F",
-        "pavimento": 1,
-        "acessivel_pcd": true
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "PAR-1-BANHEIROS-F",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-38.575178, -3.766984]
-      },
-      "properties": {
-        "id": "PAR-1-BANHEIROS-F",
-        "nome": "Banheiros 1º Andar (Bloco F)",
-        "rotulo": "Banheiros F (1º)",
-        "camada": "rotulos_salas",
-        "tipo": "banheiro_pcd",
+        "tipo": "laboratorio",
         "bloco": "F",
         "pavimento": 1,
         "acessivel_pcd": true
@@ -277,12 +475,30 @@
       "id": "PAR-1-F103",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.575269, -3.766981]
+        "coordinates": [-38.575229, -3.766904]
       },
       "properties": {
         "id": "PAR-1-F103",
-        "nome": "Sala F103 (Bloco F - 1º Andar)",
-        "rotulo": "Sala F103 (1º)",
+        "nome": "F103 — Habilidades Fisioterapêuticas (Bloco F - 1º Andar)",
+        "rotulo": "F103 — Habilidades Fisioterapêuticas (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "laboratorio",
+        "bloco": "F",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-F104",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575251, -3.766946]
+      },
+      "properties": {
+        "id": "PAR-1-F104",
+        "nome": "Sala F104 (Bloco F - 1º Andar)",
+        "rotulo": "Sala F104 (1º)",
         "camada": "rotulos_salas",
         "tipo": "sala",
         "bloco": "F",
@@ -292,17 +508,35 @@
     },
     {
       "type": "Feature",
-      "id": "PAR-1-LAB-INFO",
+      "id": "PAR-1-F105",
       "geometry": {
         "type": "Point",
-        "coordinates": [-38.575294, -3.76704]
+        "coordinates": [-38.575273, -3.766988]
       },
       "properties": {
-        "id": "PAR-1-LAB-INFO",
-        "nome": "Laboratório de Informática 01 - F104 (Bloco F - 1º Andar)",
-        "rotulo": "Lab. Info 01 (1º Andar)",
+        "id": "PAR-1-F105",
+        "nome": "Sala F105 (Bloco F - 1º Andar)",
+        "rotulo": "Sala F105 (1º)",
         "camada": "rotulos_salas",
-        "tipo": "laboratorio",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-F106",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575261, -3.767061]
+      },
+      "properties": {
+        "id": "PAR-1-F106",
+        "nome": "Sala F106 (Bloco F - 1º Andar)",
+        "rotulo": "Sala F106 (1º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
         "bloco": "F",
         "pavimento": 1,
         "acessivel_pcd": true

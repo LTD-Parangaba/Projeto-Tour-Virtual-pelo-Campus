@@ -124,8 +124,8 @@
       },
       "properties": {
         "id": "PAR-ESTRUTURA-BLOCO-H",
-        "nome": "Bloco H — Térreo, 1º e 2º Andar (3 Pavimentos)",
-        "rotulo": "Bloco H (3 Andares)",
+        "nome": "Bloco H — 1º e 2º Andar (Pilotis no Térreo)",
+        "rotulo": "Bloco H (1º/2º Andar)",
         "camada": "estruturas",
         "tipo": "bloco_edificacao",
         "bloco": "H",
@@ -360,21 +360,21 @@
         "type": "Polygon",
         "coordinates": [
           [
-            [-38.574371, -3.76645],
-            [-38.574208, -3.766534],
+            [-38.574372, -3.76646],
+            [-38.574208, -3.766549],
             [-38.574384, -3.766878],
             [-38.5746091, -3.7676044],
             [-38.574993, -3.7674049],
             [-38.574937, -3.767332],
             [-38.574844, -3.767384],
             [-38.574643, -3.767006],
-            [-38.574742, -3.766955],
-            [-38.57472, -3.766913],
+            [-38.574688, -3.766982],
+            [-38.574666, -3.76694],
             [-38.5746716, -3.7669385],
             [-38.5746281, -3.7668524],
             [-38.5745897, -3.766872],
             [-38.5744205, -3.7665415],
-            [-38.574371, -3.76645]
+            [-38.574372, -3.76646]
           ]
         ]
       },
@@ -384,7 +384,6 @@
         "rotulo": "Estacionamento 1 (P1)",
         "camada": "estruturas",
         "tipo": "estacionamento",
-        "bloco": "EXTERNO",
         "pavimento": 0,
         "andares": 1,
         "acessivel_pcd": true
@@ -416,7 +415,6 @@
         "rotulo": "Estacionamento 2 (P2)",
         "camada": "estruturas",
         "tipo": "estacionamento",
-        "bloco": "EXTERNO",
         "pavimento": 0,
         "andares": 1,
         "acessivel_pcd": true
@@ -429,11 +427,11 @@
         "type": "Polygon",
         "coordinates": [
           [
-            [-38.574742, -3.766955],
-            [-38.57472, -3.766913],
-            [-38.574739, -3.766903],
-            [-38.57476, -3.766945],
-            [-38.574742, -3.766955]
+            [-38.574688, -3.766982],
+            [-38.574666, -3.76694],
+            [-38.574685, -3.76693],
+            [-38.574706, -3.766972],
+            [-38.574688, -3.766982]
           ]
         ]
       },
@@ -445,7 +443,34 @@
         "tipo": "rampa",
         "bloco": "H",
         "pavimento": 0,
-        "andares": 1,
+        "andares": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-RAMPA-F",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575084, -3.766757],
+            [-38.575161, -3.766718],
+            [-38.575183, -3.76676],
+            [-38.575105, -3.7668],
+            [-38.575084, -3.766757]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-RAMPA-F",
+        "nome": "Rampa Acessível NTI / Bloco F (Térreo <-> 1º <-> 2º Andar)",
+        "rotulo": "Rampa NTI / Bloco F",
+        "camada": "estruturas",
+        "tipo": "rampa",
+        "bloco": "F",
+        "pavimento": 0,
+        "andares": 3,
         "acessivel_pcd": true
       }
     },
@@ -474,6 +499,60 @@
         "pavimento": 0,
         "andares": 1,
         "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-AREA-VERDE-1",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574931, -3.766553],
+            [-38.574714, -3.766668],
+            [-38.574681, -3.766605],
+            [-38.574898, -3.766491],
+            [-38.574931, -3.766553]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-AREA-VERDE-1",
+        "nome": "Área Verde 1 — Jardim (Bloco D / Coordenação)",
+        "rotulo": "Área Verde 1",
+        "camada": "estruturas",
+        "tipo": "area_verde",
+        "bloco": "D",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-AREA-VERDE-2",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575121, -3.766928],
+            [-38.575157, -3.766996],
+            [-38.574922, -3.76712],
+            [-38.574887, -3.767053],
+            [-38.575121, -3.766928]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-AREA-VERDE-2",
+        "nome": "Área Verde 2 — Jardim (Bloco E / Auditório)",
+        "rotulo": "Área Verde 2",
+        "camada": "estruturas",
+        "tipo": "area_verde",
+        "bloco": "E",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": false
       }
     }
   ]

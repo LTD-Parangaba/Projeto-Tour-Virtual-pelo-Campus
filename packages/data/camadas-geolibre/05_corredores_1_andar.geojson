@@ -4,126 +4,919 @@
   "features": [
     {
       "type": "Feature",
-      "id": "PAR-1-CORR-BLOCO-H",
+      "id": "PAR-VERT-0-1-ELEV-SEC",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.57471, -3.767003],
-          [-38.574738, -3.76706],
-          [-38.574782, -3.767144],
-          [-38.574825, -3.767228],
-          [-38.574868, -3.767312]
+          [-38.574582, -3.766701],
+          [-38.574579, -3.7667]
         ]
       },
       "properties": {
-        "id": "PAR-1-CORR-BLOCO-H",
-        "nome": "Corredor Principal 1º Andar — Bloco H",
-        "rotulo": "Corredor 1º Andar (Bloco H)",
+        "id": "PAR-VERT-0-1-ELEV-SEC",
+        "nome": "Elevador Secretaria (Térreo <-> 1º Andar)",
+        "rotulo": "Elevador Secretaria",
         "camada": "corredores",
-        "source": "PAR-T-ACESSO-H",
-        "target": "PAR-1-H104",
-        "weight": 38.6,
+        "source": "PAR-T-ELEVADOR-SECRETARIA",
+        "target": "PAR-1-ELEVADOR-SEC",
+        "weight": 4,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": true
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-CONEXAO-H-TORRE",
+      "id": "PAR-VERT-0-1-ESC-SEC",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.574713, -3.767073],
-          [-38.574738, -3.76706],
-          [-38.574824, -3.766971],
-          [-38.574824, -3.766971],
-          [-38.574815, -3.766954]
+          [-38.574573, -3.766737],
+          [-38.57457, -3.766736]
         ]
       },
       "properties": {
-        "id": "PAR-1-CONEXAO-H-TORRE",
-        "nome": "Passarela 1º Andar — Bloco H <-> Torre Central / Bloco E",
-        "rotulo": "Passarela Bloco H <-> E",
+        "id": "PAR-VERT-0-1-ESC-SEC",
+        "nome": "Escada Secretaria (Térreo <-> 1º Andar)",
+        "rotulo": "Escada Secretaria",
         "camada": "corredores",
-        "source": "PAR-T-ACESSO-H",
-        "target": "PAR-T-ESCADA-F",
-        "weight": 19,
+        "source": "PAR-T-ESCADA-SECRETARIA",
+        "target": "PAR-1-ESCADA-SEC",
+        "weight": 4,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": false,
+        "transicao_andar": true
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-CORR-BLOCO-E",
+      "id": "PAR-VERT-0-1-RAMPA-PCD-1",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.574824, -3.766971],
-          [-38.57488, -3.766942],
-          [-38.57497, -3.766896],
-          [-38.575056, -3.766852],
-          [-38.575133, -3.766812]
+          [-38.574681, -3.766947],
+          [-38.574684, -3.766946]
         ]
       },
       "properties": {
-        "id": "PAR-1-CORR-BLOCO-E",
-        "nome": "Corredor Central 1º Andar — Bloco E (Escada Central <-> Acesso PCD)",
-        "rotulo": "Corredor 1º Andar (Bloco E)",
+        "id": "PAR-VERT-0-1-RAMPA-PCD-1",
+        "nome": "Rampa da Cantina (Térreo <-> 1º Andar Bloco H)",
+        "rotulo": "Rampa PCD 1",
+        "camada": "corredores",
+        "source": "PAR-T-RAMPA-PCD-1",
+        "target": "PAR-1-RAMPA-PCD-1",
+        "weight": 4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-VERT-0-1-ESC-CENTRAL",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574802, -3.766982],
+          [-38.574799, -3.766981]
+        ]
+      },
+      "properties": {
+        "id": "PAR-VERT-0-1-ESC-CENTRAL",
+        "nome": "Escada Central (Térreo <-> 1º Andar)",
+        "rotulo": "Escada Central",
         "camada": "corredores",
         "source": "PAR-T-ESCADA-F",
-        "target": "PAR-T-RAMPA-F",
-        "weight": 38.6,
+        "target": "PAR-1-ESCADA-CENTRAL",
+        "weight": 4,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": false,
+        "transicao_andar": true
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-CORR-BLOCO-F",
+      "id": "PAR-VERT-0-1-RAMPA-F",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.575104, -3.766756],
-          [-38.575133, -3.766812],
-          [-38.575162, -3.766868],
-          [-38.575194, -3.766931],
-          [-38.575212, -3.766966],
-          [-38.57523, -3.767001],
-          [-38.575259, -3.767057]
+          [-38.575143, -3.766736],
+          [-38.575146, -3.766735]
         ]
       },
       "properties": {
-        "id": "PAR-1-CORR-BLOCO-F",
-        "nome": "Corredor Principal Direito 1º Andar — Bloco F",
-        "rotulo": "Corredor 1º Andar (Bloco F)",
+        "id": "PAR-VERT-0-1-RAMPA-F",
+        "nome": "Rampa NTI / Bloco F (Térreo <-> 1º Andar)",
+        "rotulo": "Rampa NTI",
         "camada": "corredores",
         "source": "PAR-T-RAMPA-F",
-        "target": "PAR-1-LAB-INFO",
-        "weight": 37.6,
+        "target": "PAR-1-RAMPA-F",
+        "weight": 4,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": true
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-RAMAL-H101",
+      "id": "PAR-1-CORR-SEC-1",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.57471, -3.767003],
-          [-38.57468, -3.767019]
+          [-38.574535, -3.766663],
+          [-38.574544, -3.76668]
         ]
       },
       "properties": {
-        "id": "PAR-1-RAMAL-H101",
-        "nome": "Acesso Sala H101 (1º Andar)",
+        "id": "PAR-1-CORR-SEC-1",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-SEC-ACESSO-RESTRITO <-> PAR-1-JUNC-SEC-CPA)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-SEC-ACESSO-RESTRITO",
+        "target": "PAR-1-JUNC-SEC-CPA",
+        "weight": 2.1,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-SEC-2",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574544, -3.76668],
+          [-38.574548, -3.766687]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-SEC-2",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-JUNC-SEC-CPA <-> PAR-1-JUNC-SEC-DESCANSO)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-CPA",
+        "target": "PAR-1-JUNC-SEC-DESCANSO",
+        "weight": 0.9,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-SEC-3",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574548, -3.766687],
+          [-38.574553, -3.766698]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-SEC-3",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-JUNC-SEC-DESCANSO <-> PAR-1-JUNC-SEC-MERCADO)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-DESCANSO",
+        "target": "PAR-1-JUNC-SEC-MERCADO",
+        "weight": 1.3,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-SEC-4",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574553, -3.766698],
+          [-38.57456, -3.766712]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-SEC-4",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-JUNC-SEC-MERCADO <-> PAR-1-JUNC-SEC-ELEV)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-MERCADO",
+        "target": "PAR-1-JUNC-SEC-ELEV",
+        "weight": 1.7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-SEC-5",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57456, -3.766712],
+          [-38.574567, -3.766726]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-SEC-5",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-JUNC-SEC-ELEV <-> PAR-1-JUNC-SEC-WC-MASC)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-ELEV",
+        "target": "PAR-1-JUNC-SEC-WC-MASC",
+        "weight": 1.7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-SEC-6",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574567, -3.766726],
+          [-38.574573, -3.766737]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-SEC-6",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-JUNC-SEC-WC-MASC <-> PAR-1-JUNC-SEC-ESCADA)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-WC-MASC",
+        "target": "PAR-1-JUNC-SEC-ESCADA",
+        "weight": 1.4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-SEC-7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574573, -3.766737],
+          [-38.574578, -3.766747]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-SEC-7",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-JUNC-SEC-ESCADA <-> PAR-1-JUNC-SEC-WC-FEM)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-ESCADA",
+        "target": "PAR-1-JUNC-SEC-WC-FEM",
+        "weight": 1.2,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-SEC-8",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574578, -3.766747],
+          [-38.574585, -3.766761]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-SEC-8",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-JUNC-SEC-WC-FEM <-> PAR-1-SPTI)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-WC-FEM",
+        "target": "PAR-1-SPTI",
+        "weight": 1.7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-SEC-9",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574585, -3.766761],
+          [-38.57459, -3.76677]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-SEC-9",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-SPTI <-> PAR-1-JUNC-SEC-PE)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-SPTI",
+        "target": "PAR-1-JUNC-SEC-PE",
+        "weight": 1.1,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-SEC-10",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57459, -3.76677],
+          [-38.574596, -3.766782]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-SEC-10",
+        "nome": "Corredor 1º (Secretaria) (PAR-1-JUNC-SEC-PE <-> PAR-1-COORD-EAD)",
+        "rotulo": "Corredor 1º (Secretaria)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-PE",
+        "target": "PAR-1-COORD-EAD",
+        "weight": 1.5,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "A"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-SEC-CPA",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574544, -3.76668],
+          [-38.574525, -3.76669]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-SEC-CPA",
+        "nome": "Acesso CPA (1º)",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-ACESSO-H",
-        "target": "PAR-1-H101",
+        "source": "PAR-1-JUNC-SEC-CPA",
+        "target": "PAR-1-CPA",
+        "weight": 2.4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-SEC-DESCANSO",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574548, -3.766687],
+          [-38.574565, -3.766679]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-SEC-DESCANSO",
+        "nome": "Acesso Área de Descanso (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-DESCANSO",
+        "target": "PAR-1-AREA-DESCANSO",
+        "weight": 2.1,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-SEC-MERCADO",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574553, -3.766698],
+          [-38.574534, -3.766708]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-SEC-MERCADO",
+        "nome": "Acesso Mercado (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-MERCADO",
+        "target": "PAR-1-MERCADO",
+        "weight": 2.4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-SEC-ELEV",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57456, -3.766712],
+          [-38.574579, -3.7667]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-SEC-ELEV",
+        "nome": "Acesso Elevador Secretaria (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-ELEV",
+        "target": "PAR-1-ELEVADOR-SEC",
+        "weight": 2.5,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-SEC-WC-MASC",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574567, -3.766726],
+          [-38.574548, -3.766736]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-SEC-WC-MASC",
+        "nome": "Acesso WC Masc Secretaria (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-WC-MASC",
+        "target": "PAR-1-WC-MASC-SEC",
+        "weight": 2.4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-SEC-ESCADA",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574573, -3.766737],
+          [-38.57457, -3.766736]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-SEC-ESCADA",
+        "nome": "Acesso Escada Secretaria (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-ESCADA",
+        "target": "PAR-1-ESCADA-SEC",
+        "weight": 0.3,
+        "pavimento": 1,
+        "acessivel_pcd": false,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-SEC-WC-FEM",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574578, -3.766747],
+          [-38.574559, -3.766757]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-SEC-WC-FEM",
+        "nome": "Acesso WC Fem Secretaria (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-WC-FEM",
+        "target": "PAR-1-WC-FEM-SEC",
+        "weight": 2.4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-SEC-PE",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57459, -3.76677],
+          [-38.574571, -3.76678]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-SEC-PE",
+        "nome": "Acesso Polo EAD (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-SEC-PE",
+        "target": "PAR-1-PE",
+        "weight": 2.4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-H-1",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57472, -3.767024],
+          [-38.574742, -3.767067]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-H-1",
+        "nome": "Corredor 1º Andar (Bloco H) (PAR-1-JUNC-1H101 <-> PAR-1-JUNC-2H101)",
+        "rotulo": "Corredor 1º Andar (Bloco H)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-1H101",
+        "target": "PAR-1-JUNC-2H101",
+        "weight": 5.4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-H-2",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574742, -3.767067],
+          [-38.574771, -3.767123]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-H-2",
+        "nome": "Corredor 1º Andar (Bloco H) (PAR-1-JUNC-2H101 <-> PAR-1-JUNC-H102)",
+        "rotulo": "Corredor 1º Andar (Bloco H)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-2H101",
+        "target": "PAR-1-JUNC-H102",
+        "weight": 7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-H-3",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574771, -3.767123],
+          [-38.5748, -3.767179]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-H-3",
+        "nome": "Corredor 1º Andar (Bloco H) (PAR-1-JUNC-H102 <-> PAR-1-JUNC-H103)",
+        "rotulo": "Corredor 1º Andar (Bloco H)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-H102",
+        "target": "PAR-1-JUNC-H103",
+        "weight": 7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-H-4",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.5748, -3.767179],
+          [-38.574818, -3.767214]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-H-4",
+        "nome": "Corredor 1º Andar (Bloco H) (PAR-1-JUNC-H103 <-> PAR-1-JUNC-WC-FEM-H)",
+        "rotulo": "Corredor 1º Andar (Bloco H)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-H103",
+        "target": "PAR-1-JUNC-WC-FEM-H",
+        "weight": 4.4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-H-5",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574818, -3.767214],
+          [-38.574832, -3.767242]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-H-5",
+        "nome": "Corredor 1º Andar (Bloco H) (PAR-1-JUNC-WC-FEM-H <-> PAR-1-JUNC-WC-PCD-FEM-H)",
+        "rotulo": "Corredor 1º Andar (Bloco H)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-WC-FEM-H",
+        "target": "PAR-1-JUNC-WC-PCD-FEM-H",
+        "weight": 3.5,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-H-6",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574832, -3.767242],
+          [-38.574846, -3.76727]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-H-6",
+        "nome": "Corredor 1º Andar (Bloco H) (PAR-1-JUNC-WC-PCD-FEM-H <-> PAR-1-JUNC-ELEV-H)",
+        "rotulo": "Corredor 1º Andar (Bloco H)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-WC-PCD-FEM-H",
+        "target": "PAR-1-JUNC-ELEV-H",
+        "weight": 3.5,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-H-7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574846, -3.76727],
+          [-38.574861, -3.767298]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-H-7",
+        "nome": "Corredor 1º Andar (Bloco H) (PAR-1-JUNC-ELEV-H <-> PAR-1-JUNC-BEB-WC-PCD-MASC-H)",
+        "rotulo": "Corredor 1º Andar (Bloco H)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-ELEV-H",
+        "target": "PAR-1-JUNC-BEB-WC-PCD-MASC-H",
+        "weight": 3.5,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-H-8",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574861, -3.767298],
+          [-38.574875, -3.767326]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-H-8",
+        "nome": "Corredor 1º Andar (Bloco H) (PAR-1-JUNC-BEB-WC-PCD-MASC-H <-> PAR-1-JUNC-WC-MASC-H)",
+        "rotulo": "Corredor 1º Andar (Bloco H)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-BEB-WC-PCD-MASC-H",
+        "target": "PAR-1-JUNC-WC-MASC-H",
+        "weight": 3.5,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-RAMPA-PCD-1",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574684, -3.766946],
+          [-38.57472, -3.767024]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-RAMPA-PCD-1",
+        "nome": "Chegada Rampa PCD 1 -> Bloco H (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-RAMPA-PCD-1",
+        "target": "PAR-1-JUNC-1H101",
+        "weight": 9.6,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CONEXAO-H-TORRE-1",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57472, -3.767024],
+          [-38.574802, -3.766982]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CONEXAO-H-TORRE-1",
+        "nome": "Passarela Bloco H <-> E (1º) (PAR-1-JUNC-1H101 <-> PAR-1-JUNC-TORRE-WC)",
+        "rotulo": "Passarela Bloco H <-> E (1º)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-1H101",
+        "target": "PAR-1-JUNC-TORRE-WC",
+        "weight": 10.2,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CONEXAO-H-TORRE-2",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574802, -3.766982],
+          [-38.574824, -3.766971]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CONEXAO-H-TORRE-2",
+        "nome": "Passarela Bloco H <-> E (1º) (PAR-1-JUNC-TORRE-WC <-> PAR-1-TORRE-CENTRAL)",
+        "rotulo": "Passarela Bloco H <-> E (1º)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-TORRE-WC",
+        "target": "PAR-1-TORRE-CENTRAL",
+        "weight": 2.7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "H"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-ESCADA-CENTRAL",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574802, -3.766982],
+          [-38.574799, -3.766981]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-ESCADA-CENTRAL",
+        "nome": "Acesso Escada Central (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-TORRE-WC",
+        "target": "PAR-1-ESCADA-CENTRAL",
+        "weight": 0.3,
+        "pavimento": 1,
+        "acessivel_pcd": false,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-WC-MASC-TORRE",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574802, -3.766982],
+          [-38.57479, -3.766958]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-WC-MASC-TORRE",
+        "nome": "Acesso WC Masc Torre (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-TORRE-WC",
+        "target": "PAR-1-WC-MASC-TORRE",
+        "weight": 3,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-WC-FEM-TORRE",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574802, -3.766982],
+          [-38.574815, -3.767007]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-WC-FEM-TORRE",
+        "nome": "Acesso WC Fem Torre (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-TORRE-WC",
+        "target": "PAR-1-WC-FEM-TORRE",
+        "weight": 3.1,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-1H101",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.57472, -3.767024],
+          [-38.57469, -3.76704]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-1H101",
+        "nome": "Acesso 1H101",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-1H101",
+        "target": "PAR-1-1H101",
         "weight": 3.8,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-2H101",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574742, -3.767067],
+          [-38.574712, -3.767082]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-2H101",
+        "nome": "Acesso 2H101",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-2H101",
+        "target": "PAR-1-2H101",
+        "weight": 3.7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
@@ -132,20 +925,21 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.574782, -3.767144],
-          [-38.574752, -3.767159]
+          [-38.574771, -3.767123],
+          [-38.574741, -3.767138]
         ]
       },
       "properties": {
         "id": "PAR-1-RAMAL-H102",
-        "nome": "Acesso Lab. H102 (1º Andar)",
+        "nome": "Acesso H102",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-ACESSO-H",
+        "source": "PAR-1-JUNC-H102",
         "target": "PAR-1-H102",
         "weight": 3.7,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
@@ -154,130 +948,279 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.574825, -3.767228],
-          [-38.574795, -3.767244]
+          [-38.5748, -3.767179],
+          [-38.57477, -3.767194]
         ]
       },
       "properties": {
         "id": "PAR-1-RAMAL-H103",
-        "nome": "Acesso Sala H103 (1º Andar)",
+        "nome": "Acesso H103",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-ACESSO-H",
+        "source": "PAR-1-JUNC-H103",
         "target": "PAR-1-H103",
+        "weight": 3.7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-BEBEDOURO-H",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574861, -3.767298],
+          [-38.574831, -3.767314]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-BEBEDOURO-H",
+        "nome": "Acesso Bebedouro H (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-BEB-WC-PCD-MASC-H",
+        "target": "PAR-1-BEBEDOURO-H",
         "weight": 3.8,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-RAMAL-H104",
+      "id": "PAR-1-RAMAL-WC-FEM-H",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.574868, -3.767312],
-          [-38.574838, -3.767328]
+          [-38.574818, -3.767214],
+          [-38.574848, -3.767198]
         ]
       },
       "properties": {
-        "id": "PAR-1-RAMAL-H104",
-        "nome": "Acesso Sala H104 (1º Andar)",
+        "id": "PAR-1-RAMAL-WC-FEM-H",
+        "nome": "Acesso WC Fem H (1º)",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-ACESSO-H",
-        "target": "PAR-1-H104",
+        "source": "PAR-1-JUNC-WC-FEM-H",
+        "target": "PAR-1-WC-FEM-H",
         "weight": 3.8,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-RAMAL-WC-TORRE",
+      "id": "PAR-1-RAMAL-WC-PCD-FEM-H",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.574815, -3.766954],
-          [-38.574793, -3.766965]
+          [-38.574832, -3.767242],
+          [-38.574862, -3.767227]
         ]
       },
       "properties": {
-        "id": "PAR-1-RAMAL-WC-TORRE",
-        "nome": "Acesso Banheiro 1º Andar (Torre)",
+        "id": "PAR-1-RAMAL-WC-PCD-FEM-H",
+        "nome": "Acesso WC PCD Fem H (1º)",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-ESCADA-F",
-        "target": "PAR-1-BANHEIRO-H",
-        "weight": 2.7,
+        "source": "PAR-1-JUNC-WC-PCD-FEM-H",
+        "target": "PAR-1-WC-PCD-FEM-H",
+        "weight": 3.7,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-RAMAL-E101",
+      "id": "PAR-1-RAMAL-ELEV-H",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.57488, -3.766942],
-          [-38.574854, -3.766893]
+          [-38.574846, -3.76727],
+          [-38.574877, -3.767255]
         ]
       },
       "properties": {
-        "id": "PAR-1-RAMAL-E101",
-        "nome": "Acesso Sala E101 (1º Andar)",
+        "id": "PAR-1-RAMAL-ELEV-H",
+        "nome": "Acesso Elevador H (1º)",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-ESCADA-F",
-        "target": "PAR-1-E101",
-        "weight": 6.2,
+        "source": "PAR-1-JUNC-ELEV-H",
+        "target": "PAR-1-ELEVADOR-H",
+        "weight": 3.8,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-RAMAL-E102",
+      "id": "PAR-1-RAMAL-WC-PCD-MASC-H",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.57497, -3.766896],
-          [-38.574945, -3.766847]
+          [-38.574861, -3.767298],
+          [-38.574891, -3.767283]
         ]
       },
       "properties": {
-        "id": "PAR-1-RAMAL-E102",
-        "nome": "Acesso Sala E102 (1º Andar)",
+        "id": "PAR-1-RAMAL-WC-PCD-MASC-H",
+        "nome": "Acesso WC PCD Masc H (1º)",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-ESCADA-F",
-        "target": "PAR-1-E102",
-        "weight": 6.1,
+        "source": "PAR-1-JUNC-BEB-WC-PCD-MASC-H",
+        "target": "PAR-1-WC-PCD-MASC-H",
+        "weight": 3.7,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-RAMAL-E103",
+      "id": "PAR-1-RAMAL-WC-MASC-H",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574875, -3.767326],
+          [-38.574905, -3.767311]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-WC-MASC-H",
+        "nome": "Acesso WC Masc H (1º)",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-WC-MASC-H",
+        "target": "PAR-1-WC-MASC-H",
+        "weight": 3.7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-E-1",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574824, -3.766971],
+          [-38.574875, -3.766945]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-E-1",
+        "nome": "Corredor 1º Andar (Bloco E) (PAR-1-TORRE-CENTRAL <-> PAR-1-JUNC-E104)",
+        "rotulo": "Corredor 1º Andar (Bloco E)",
+        "camada": "corredores",
+        "source": "PAR-1-TORRE-CENTRAL",
+        "target": "PAR-1-JUNC-E104",
+        "weight": 6.3,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "E"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-E-2",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574875, -3.766945],
+          [-38.574905, -3.766929]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-E-2",
+        "nome": "Corredor 1º Andar (Bloco E) (PAR-1-JUNC-E104 <-> PAR-1-JUNC-E102)",
+        "rotulo": "Corredor 1º Andar (Bloco E)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-E104",
+        "target": "PAR-1-JUNC-E102",
+        "weight": 3.8,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "E"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-E-3",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574905, -3.766929],
+          [-38.574996, -3.766883]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-E-3",
+        "nome": "Corredor 1º Andar (Bloco E) (PAR-1-JUNC-E102 <-> PAR-1-JUNC-E103)",
+        "rotulo": "Corredor 1º Andar (Bloco E)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-E102",
+        "target": "PAR-1-JUNC-E103",
+        "weight": 11.3,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "E"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-E-4",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574996, -3.766883],
+          [-38.575056, -3.766852]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-E-4",
+        "nome": "Corredor 1º Andar (Bloco E) (PAR-1-JUNC-E103 <-> PAR-1-JUNC-E101)",
+        "rotulo": "Corredor 1º Andar (Bloco E)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-E103",
+        "target": "PAR-1-JUNC-E101",
+        "weight": 7.5,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "E"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-E-5",
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [-38.575056, -3.766852],
-          [-38.575031, -3.766803]
+          [-38.575133, -3.766812]
         ]
       },
       "properties": {
-        "id": "PAR-1-RAMAL-E103",
-        "nome": "Acesso Sala E103 (1º Andar)",
-        "rotulo": "",
+        "id": "PAR-1-CORR-E-5",
+        "nome": "Corredor 1º Andar (Bloco E) (PAR-1-JUNC-E101 <-> PAR-1-JUNC-E-LESTE)",
+        "rotulo": "Corredor 1º Andar (Bloco E)",
         "camada": "corredores",
-        "source": "PAR-T-RAMPA-F",
-        "target": "PAR-1-E103",
-        "weight": 6.1,
+        "source": "PAR-1-JUNC-E101",
+        "target": "PAR-1-JUNC-E-LESTE",
+        "weight": 9.6,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "E"
       }
     },
     {
@@ -286,64 +1229,258 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.57488, -3.766942],
-          [-38.574912, -3.767006]
+          [-38.574875, -3.766945],
+          [-38.574859, -3.766913]
         ]
       },
       "properties": {
         "id": "PAR-1-RAMAL-E104",
-        "nome": "Acesso Lab. Saúde E104 (1º Andar)",
+        "nome": "Acesso Sala E104",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-ESCADA-F",
+        "source": "PAR-1-JUNC-E104",
         "target": "PAR-1-E104",
-        "weight": 8,
+        "weight": 4,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-RAMAL-E105",
+      "id": "PAR-1-RAMAL-E102",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.57497, -3.766896],
-          [-38.575002, -3.766959]
+          [-38.574905, -3.766929],
+          [-38.574922, -3.766961]
         ]
       },
       "properties": {
-        "id": "PAR-1-RAMAL-E105",
-        "nome": "Acesso Sala E105 (1º Andar)",
+        "id": "PAR-1-RAMAL-E102",
+        "nome": "Acesso Sala E102",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-ESCADA-F",
-        "target": "PAR-1-E105",
-        "weight": 7.8,
+        "source": "PAR-1-JUNC-E102",
+        "target": "PAR-1-E102",
+        "weight": 4,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-RAMAL-E106",
+      "id": "PAR-1-RAMAL-E103",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.574996, -3.766883],
+          [-38.574979, -3.766851]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-E103",
+        "nome": "Acesso Sala E103",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-E103",
+        "target": "PAR-1-E103",
+        "weight": 4,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-E101",
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [-38.575056, -3.766852],
-          [-38.575088, -3.766915]
+          [-38.575072, -3.766883]
         ]
       },
       "properties": {
-        "id": "PAR-1-RAMAL-E106",
-        "nome": "Acesso Sala E106 (1º Andar)",
+        "id": "PAR-1-RAMAL-E101",
+        "nome": "Acesso Sala E101",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-RAMPA-F",
-        "target": "PAR-1-E106",
-        "weight": 7.8,
+        "source": "PAR-1-JUNC-E101",
+        "target": "PAR-1-E101",
+        "weight": 3.9,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-F-1",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575104, -3.766756],
+          [-38.575133, -3.766812]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-F-1",
+        "nome": "Corredor 1º Andar (Bloco F) (PAR-1-JUNC-RAMPA-F <-> PAR-1-JUNC-E-LESTE)",
+        "rotulo": "Corredor 1º Andar (Bloco F)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-RAMPA-F",
+        "target": "PAR-1-JUNC-E-LESTE",
+        "weight": 7,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "F"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-F-2",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575133, -3.766812],
+          [-38.575148, -3.76684]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-F-2",
+        "nome": "Corredor 1º Andar (Bloco F) (PAR-1-JUNC-E-LESTE <-> PAR-1-JUNC-F101)",
+        "rotulo": "Corredor 1º Andar (Bloco F)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-E-LESTE",
+        "target": "PAR-1-JUNC-F101",
+        "weight": 3.5,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "F"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-F-3",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575148, -3.76684],
+          [-38.575169, -3.766882]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-F-3",
+        "nome": "Corredor 1º Andar (Bloco F) (PAR-1-JUNC-F101 <-> PAR-1-JUNC-F102)",
+        "rotulo": "Corredor 1º Andar (Bloco F)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-F101",
+        "target": "PAR-1-JUNC-F102",
+        "weight": 5.2,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "F"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-F-4",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575169, -3.766882],
+          [-38.575191, -3.766924]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-F-4",
+        "nome": "Corredor 1º Andar (Bloco F) (PAR-1-JUNC-F102 <-> PAR-1-JUNC-F103)",
+        "rotulo": "Corredor 1º Andar (Bloco F)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-F102",
+        "target": "PAR-1-JUNC-F103",
+        "weight": 5.3,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "F"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-F-5",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575191, -3.766924],
+          [-38.575212, -3.766966]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-F-5",
+        "nome": "Corredor 1º Andar (Bloco F) (PAR-1-JUNC-F103 <-> PAR-1-JUNC-F104)",
+        "rotulo": "Corredor 1º Andar (Bloco F)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-F103",
+        "target": "PAR-1-JUNC-F104",
+        "weight": 5.2,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "F"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-F-6",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575212, -3.766966],
+          [-38.575234, -3.767008]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-F-6",
+        "nome": "Corredor 1º Andar (Bloco F) (PAR-1-JUNC-F104 <-> PAR-1-JUNC-F105)",
+        "rotulo": "Corredor 1º Andar (Bloco F)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-F104",
+        "target": "PAR-1-JUNC-F105",
+        "weight": 5.3,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "F"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-CORR-F-7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575234, -3.767008],
+          [-38.575261, -3.767061]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-CORR-F-7",
+        "nome": "Corredor 1º Andar (Bloco F) (PAR-1-JUNC-F105 <-> PAR-1-F106)",
+        "rotulo": "Corredor 1º Andar (Bloco F)",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-F105",
+        "target": "PAR-1-F106",
+        "weight": 6.6,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false,
+        "bloco": "F"
       }
     },
     {
@@ -352,20 +1489,21 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.575143, -3.766736],
+          [-38.575146, -3.766735],
           [-38.575104, -3.766756]
         ]
       },
       "properties": {
         "id": "PAR-1-RAMAL-PCD",
-        "nome": "Conexão Rampa/Elevador PCD (1º Andar)",
+        "nome": "Conexão Rampa NTI / Bloco F (1º)",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-RAMPA-F",
-        "target": "PAR-1-F101",
-        "weight": 4.9,
+        "source": "PAR-1-RAMPA-F",
+        "target": "PAR-1-JUNC-RAMPA-F",
+        "weight": 5.2,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
@@ -374,20 +1512,21 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.575162, -3.766868],
-          [-38.575201, -3.766848]
+          [-38.575148, -3.76684],
+          [-38.575186, -3.76682]
         ]
       },
       "properties": {
         "id": "PAR-1-RAMAL-F101",
-        "nome": "Acesso Sala F101 (1º Andar)",
+        "nome": "Acesso Sala F101",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-RAMPA-F",
+        "source": "PAR-1-JUNC-F101",
         "target": "PAR-1-F101",
-        "weight": 4.9,
+        "weight": 4.8,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
@@ -396,42 +1535,21 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.575194, -3.766931],
-          [-38.575233, -3.766911]
+          [-38.575169, -3.766882],
+          [-38.575208, -3.766862]
         ]
       },
       "properties": {
         "id": "PAR-1-RAMAL-F102",
-        "nome": "Acesso Sala F102 (1º Andar)",
+        "nome": "Acesso Sala F102",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-RAMPA-F",
+        "source": "PAR-1-JUNC-F102",
         "target": "PAR-1-F102",
         "weight": 4.9,
         "pavimento": 1,
-        "acessivel_pcd": true
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "PAR-1-RAMAL-WC-F",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [-38.575212, -3.766966],
-          [-38.575178, -3.766984]
-        ]
-      },
-      "properties": {
-        "id": "PAR-1-RAMAL-WC-F",
-        "nome": "Acesso Banheiros 1º Andar (Bloco F)",
-        "rotulo": "",
-        "camada": "corredores",
-        "source": "PAR-T-RAMPA-F",
-        "target": "PAR-1-BANHEIROS-F",
-        "weight": 4.3,
-        "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
@@ -440,65 +1558,67 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.57523, -3.767001],
-          [-38.575269, -3.766981]
+          [-38.575191, -3.766924],
+          [-38.575229, -3.766904]
         ]
       },
       "properties": {
         "id": "PAR-1-RAMAL-F103",
-        "nome": "Acesso Sala F103 (1º Andar)",
+        "nome": "Acesso Sala F103",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-RAMPA-F",
+        "source": "PAR-1-JUNC-F103",
         "target": "PAR-1-F103",
+        "weight": 4.8,
+        "pavimento": 1,
+        "acessivel_pcd": true,
+        "transicao_andar": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-1-RAMAL-F104",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-38.575212, -3.766966],
+          [-38.575251, -3.766946]
+        ]
+      },
+      "properties": {
+        "id": "PAR-1-RAMAL-F104",
+        "nome": "Acesso Sala F104",
+        "rotulo": "",
+        "camada": "corredores",
+        "source": "PAR-1-JUNC-F104",
+        "target": "PAR-1-F104",
         "weight": 4.9,
         "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     },
     {
       "type": "Feature",
-      "id": "PAR-1-RAMAL-LAB-INFO",
+      "id": "PAR-1-RAMAL-F105",
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-38.575259, -3.767057],
-          [-38.575294, -3.76704]
+          [-38.575234, -3.767008],
+          [-38.575273, -3.766988]
         ]
       },
       "properties": {
-        "id": "PAR-1-RAMAL-LAB-INFO",
-        "nome": "Acesso Lab. Informática 01 (1º Andar)",
+        "id": "PAR-1-RAMAL-F105",
+        "nome": "Acesso Sala F105",
         "rotulo": "",
         "camada": "corredores",
-        "source": "PAR-T-RAMPA-F",
-        "target": "PAR-1-LAB-INFO",
-        "weight": 4.3,
+        "source": "PAR-1-JUNC-F105",
+        "target": "PAR-1-F105",
+        "weight": 4.9,
         "pavimento": 1,
-        "acessivel_pcd": true
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "PAR-1-CORR-SECRETARIA",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [-38.574565, -3.766732],
-          [-38.574556, -3.766714],
-          [-38.574543, -3.76669]
-        ]
-      },
-      "properties": {
-        "id": "PAR-1-CORR-SECRETARIA",
-        "nome": "Corredor 1º Andar — Secretaria do Aluno (Entrada / Elevador PCD <-> Secretaria)",
-        "rotulo": "Corredor 1º (Secretaria)",
-        "camada": "corredores",
-        "source": "PAR-T-ELEVADOR-SECRETARIA",
-        "target": "PAR-1-SECRETARIA",
-        "weight": 5.3,
-        "pavimento": 1,
-        "acessivel_pcd": true
+        "acessivel_pcd": true,
+        "transicao_andar": false
       }
     }
   ]

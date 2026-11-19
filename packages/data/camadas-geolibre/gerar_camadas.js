@@ -3,711 +3,1846 @@ import path from 'path';
 import { getDistance } from '../../core/snapping.js';
 
 const DIR_CAMADAS = import.meta.dir;
-// Caminho opcional para sincronizar o arquivo de projeto do GeoLibre (.geolibre) se especificado via ambiente
 const GEOLIBRE_PROJ = process.env.GEOLIBRE_PROJ_PATH || null;
 
-// Base ortogonal EXATA extraída das paredes dos blocos da Estácio Parangaba:
+// Base ortogonal EXATA extraída das paredes dos blocos da Estácio Parangaba (v3):
 const ORIGEM_ESQ = [-38.574525, -3.766495];
 const VETOR_VERT = [-0.00036, -0.000702];
 const VETOR_HORIZ = [-0.00043, 0.0002215];
 
-// Ponto na grade ortogonal (t = vertical de baixo p/ cima, s = horizontal da esq p/ dir)
 const grid = (t, s = 0) => [
   Number((ORIGEM_ESQ[0] + VETOR_VERT[0] * t + VETOR_HORIZ[0] * s).toFixed(6)),
   Number((ORIGEM_ESQ[1] + VETOR_VERT[1] * t + VETOR_HORIZ[1] * s).toFixed(6)),
 ];
 
-const S_ESQ = -0.0139;
-const S_DIR = 0.82;
-const S_RAMPA2 = 0.1009;
+const criarEstrutura = (id, nome, rotulo, tipo, bloco, pavimento, andares, acessivelPcd, ring) => ({
+  type: 'Feature',
+  id,
+  geometry: {
+    type: 'Polygon',
+    coordinates: [ring],
+  },
+  properties: {
+    id,
+    nome,
+    rotulo,
+    camada: 'estruturas',
+    tipo,
+    ...(bloco ? { bloco } : {}),
+    pavimento,
+    andares,
+    acessivel_pcd: acessivelPcd,
+  },
+});
+
+const criarRotuloBloco = (id, estruturaId, nome, rotulo, bloco, andares, coord) => ({
+  type: 'Feature',
+  id,
+  geometry: {
+    type: 'Point',
+    coordinates: coord,
+  },
+  properties: {
+    id,
+    estrutura_id: estruturaId,
+    nome,
+    rotulo,
+    bloco,
+    tipo: 'rotulo_bloco',
+    camada: 'rotulos_blocos',
+    andares,
+  },
+});
+
+const criarNo = ({
+  id,
+  nome,
+  rotulo,
+  coord,
+  camada,
+  tipo,
+  bloco,
+  pavimento,
+  pcd = true,
+  slug = null,
+}) => ({
+  type: 'Feature',
+  id,
+  geometry: {
+    type: 'Point',
+    coordinates: coord,
+  },
+  properties: {
+    id,
+    nome,
+    rotulo,
+    camada,
+    tipo,
+    bloco,
+    pavimento,
+    acessivel_pcd: pcd,
+    ...(slug ? { slug_qrcode: slug } : {}),
+  },
+});
 
 // ============================================================================
-// PAVIMENTO 0 (TÉRREO)
+// 0. CAMADA 00: PERÍMETRO DO CAMPUS (estacio .modelagem.v3)
 // ============================================================================
-
-// Pontos da Espinha Esquerda — Térreo (alinhado ao centro da Rampa PCD 1: s = -0.0139)
-const pEntrada = grid(0.0, S_ESQ);
-const pL_Matricula = grid(0.06, S_ESQ);
-const pL_Hub = grid(0.07, S_ESQ);
-const pL_Banheiros1 = grid(0.13, S_ESQ);
-const pL_LabGestao = grid(0.14, S_ESQ);
-const pL_TransSul = grid(0.2, S_ESQ);
-const pL_LTD = grid(0.2, S_ESQ);
-const pL_Elevador = grid(0.265, S_ESQ);
-const pL_Secretaria = grid(0.29, S_ESQ);
-const pL_Cantina = grid(0.42, S_ESQ);
-const pL_Praca = grid(0.52, S_ESQ);
-const pL_Rampa1 = [-38.57474, -3.766929];
-const pL_RamalH = grid(0.66, S_ESQ);
-const pL_Banheiro2 = grid(0.685, S_RAMPA2);
-const pL_Acesso1 = grid(0.71, S_RAMPA2);
-const pL_BlocoE = grid(0.71, S_ESQ);
-
-// Pontos do Caminho da Rampa PCD 2 e Torre Central (s = 0.1009)
-const pRampa2_Base = grid(0.42, S_RAMPA2);
-const pPraca_Rampa2 = grid(0.52, S_RAMPA2);
-const pRampa2_Meio = [-38.574766, -3.766858];
-const pRampa2_Topo = grid(0.71, S_RAMPA2);
-const pEstac_Conexao = grid(0.805, S_RAMPA2);
-const pAuditorio_Esq = grid(0.945, S_RAMPA2);
-
-// Pontos da Espinha Direita — Térreo (s = 0.82)
-const pR_Coord = grid(0.2, S_DIR);
-const pR_Refeitorio = grid(0.34, S_DIR);
-const pR_BlocoD = grid(0.37, S_DIR);
-const pR_BlocoC = grid(0.46, S_DIR);
-const pR_Praca = grid(0.52, S_DIR);
-const pR_Biblioteca = grid(0.54, S_DIR);
-const pR_Acesso1 = grid(0.63, S_DIR);
-const pR_BlocoE = grid(0.71, S_DIR);
-const pR_BanheirosF = grid(0.71, S_DIR);
-const pR_Auditorio = grid(0.945, S_DIR);
-const pR_Topo = grid(1.03, S_DIR);
-
-// Salas e Acessos do Térreo (pavimento = 0):
-// Par 1 (Entrada): Sala de Matrícula (esq) e Hub de Carreiras (dir)
-const sMatricula = grid(0.06, -0.15);
-const sHubCarreiras = grid(0.07, 0.08);
-// Par 2 (Logo ao lado): Banheiros (esq) e Lab. Práticas de Gestão (dir)
-const sBanheiros1 = grid(0.13, -0.15);
-const sLabGestao = grid(0.14, 0.08);
-
-const sLTD = grid(0.2, -0.15);
-const sElevadorSecretaria = grid(0.265, -0.15);
-const sSecretaria = grid(0.29, -0.15);
-const sSAP = grid(0.29, 0.08);
-const sCantina = grid(0.42, -0.15);
-
-// Corredor Transversal Sul (t = 0.20): LTD -> Escritório de Assistência Jurídica -> Coordenação
-const pMeioAssist = grid(0.2, 0.46);
-const sAssistencia = grid(0.15, 0.46);
-const sCoordenacao = grid(0.15, 0.82);
-
-const S_BLOCO_H = -0.14;
-const pH_Base = grid(0.66, S_BLOCO_H);
-const pH_Acesso = grid(0.76, S_BLOCO_H);
-const pH_Topo = grid(1.04, S_BLOCO_H);
-const sAcessoH = grid(0.76, -0.2);
-const sBlocoH = grid(1.04, -0.2);
-
-const sBanheiro2 = grid(0.685, 0.05);
-const sAcessoEsq = grid(0.71, 0.05);
-
-const sBlocoD = grid(0.37, 0.5);
-
-const sRefeitorio = grid(0.34, 0.92);
-const sBlocoC = grid(0.46, 0.92);
-const sBiblioteca = grid(0.54, 0.92);
-
-const sMesas = grid(0.52, -0.1);
-const sPraca = grid(0.52, 0.46);
-
-const sBlocoE = grid(0.71, 0.5);
-const sAcessoDir = grid(0.63, 0.91);
-
-const sBanheirosF = grid(0.71, 0.91);
-
-const pTopoAuditorio = grid(0.945, 0.15);
-const sAuditorio = grid(1.03, 0.15);
-
-const sEstacionamento = grid(0.805, -0.52);
-const pPassagemH = grid(0.805, -0.065);
+const camada00 = {
+  type: 'FeatureCollection',
+  name: '00_base_campus',
+  features: [
+    criarEstrutura(
+      'PAR-ESTRUTURA-PERIMETRO-CAMPUS',
+      'Perímetro Total do Campus — Estácio Parangaba',
+      'Campus Estácio Parangaba',
+      'perimetro_campus',
+      'CAMPUS',
+      0,
+      3,
+      true,
+      [
+        [-38.574607, -3.767605],
+        [-38.5744, -3.767079],
+        [-38.57433, -3.766906],
+        [-38.57416, -3.766575],
+        [-38.574372, -3.76646],
+        [-38.574385, -3.766471],
+        [-38.574582, -3.766362],
+        [-38.574885, -3.766209],
+        [-38.574939, -3.766213],
+        [-38.57516, -3.766645],
+        [-38.575373, -3.767078],
+        [-38.574939, -3.767293],
+        [-38.574996, -3.767405],
+        [-38.574607, -3.767605],
+      ]
+    ),
+  ],
+};
 
 // ============================================================================
-// PAVIMENTO 1 (1º ANDAR — ALA ESQUERDA, BLOCOS E, F e H)
-// ============================================================================
-
-const p1_H_Sul = grid(0.68, S_BLOCO_H);
-const p1_H_Acesso = grid(0.76, S_BLOCO_H);
-const p1_H_Meio = grid(0.88, S_BLOCO_H);
-const p1_H_Norte = grid(1.0, S_BLOCO_H);
-const p1_H_Topo = grid(1.12, S_BLOCO_H);
-
-const s1_H101 = grid(0.68, -0.21);
-const s1_H102 = grid(0.88, -0.21);
-const s1_H103 = grid(1.0, -0.21);
-const s1_H104 = grid(1.12, -0.21);
-
-const p1_Torre_Banheiro = grid(0.685, S_RAMPA2);
-const s1_BanheiroTorre = grid(0.685, 0.05);
-const p1_Torre_Escada = grid(0.71, S_RAMPA2);
-
-const p1_E_Esq = grid(0.71, S_RAMPA2);
-const p1_E_Col1 = grid(0.71, 0.23);
-const p1_E_Col2 = grid(0.71, 0.44);
-const p1_E_Col3 = grid(0.71, 0.64);
-const p1_E_Dir = grid(0.71, S_DIR);
-
-const s1_E101 = grid(0.64, 0.23);
-const s1_E102 = grid(0.64, 0.44);
-const s1_E103 = grid(0.64, 0.64);
-const s1_E104 = grid(0.8, 0.23);
-const s1_E105 = grid(0.8, 0.44);
-const s1_E106 = grid(0.8, 0.64);
-
-const p1_C_Rampa = grid(0.63, S_DIR);
-
-const p1_F101 = grid(0.79, S_DIR);
-const p1_F102 = grid(0.88, S_DIR);
-const p1_BanheirosF = grid(0.93, S_DIR);
-const p1_F103 = grid(0.98, S_DIR);
-const p1_LabInfo = grid(1.06, S_DIR);
-
-const s1_F101 = grid(0.79, 0.91);
-const s1_F102 = grid(0.88, 0.91);
-const s1_BanheirosF = grid(0.93, 0.74);
-const s1_F103 = grid(0.98, 0.91);
-const s1_LabInfo = grid(1.06, 0.9);
-const s1_Secretaria = grid(0.23, -0.15);
-
-// ============================================================================
-// PAVIMENTO 2 (2º ANDAR — BLOCOS E, F e H)
-// Baseado na planta oficial INC_ESTACIO_PARANGABA_PL04-Model.pdf
-// ============================================================================
-
-// 1. Bloco H & Torre Central (2º Andar)
-const p2_H_Sul = grid(0.68, S_BLOCO_H);
-const p2_H_Acesso = grid(0.76, S_BLOCO_H);
-const p2_H_Meio = grid(0.88, S_BLOCO_H);
-const p2_H_Norte = grid(1.0, S_BLOCO_H);
-const p2_H_Topo = grid(1.12, S_BLOCO_H);
-
-const s2_H201 = grid(0.68, -0.21);
-const s2_H202 = grid(0.88, -0.21);
-const s2_H203 = grid(1.0, -0.21);
-const s2_H204 = grid(1.12, -0.21);
-
-const p2_Torre_Banheiro = grid(0.685, S_RAMPA2);
-const s2_BanheiroTorre = grid(0.685, 0.05);
-const p2_Torre_Escada = grid(0.71, S_RAMPA2);
-
-// 2. Bloco E (2º Andar — Corredor Central)
-const p2_E_Esq = grid(0.71, S_RAMPA2);
-const p2_E_Col1 = grid(0.71, 0.23);
-const p2_E_Col2 = grid(0.71, 0.44);
-const p2_E_Col3 = grid(0.71, 0.64);
-const p2_E_Dir = grid(0.71, S_DIR);
-
-const s2_E201 = grid(0.64, 0.23);
-const s2_E202 = grid(0.64, 0.44);
-const s2_E203 = grid(0.64, 0.64);
-const s2_E204 = grid(0.8, 0.23);
-const s2_E205 = grid(0.8, 0.44);
-const s2_E206 = grid(0.8, 0.64);
-
-// 3. Conexão Rampa/Elevador PCD & Bloco F (2º Andar — Eixo Direito Norte)
-const p2_C_Rampa = grid(0.63, S_DIR);
-const p2_F201 = grid(0.79, S_DIR);
-const p2_F202 = grid(0.88, S_DIR);
-const p2_BanheirosF = grid(0.93, S_DIR);
-const p2_F203 = grid(0.98, S_DIR);
-const p2_LabInfo = grid(1.06, S_DIR);
-
-const s2_F201 = grid(0.79, 0.91);
-const s2_F202 = grid(0.88, 0.91);
-const s2_BanheirosF = grid(0.93, 0.74);
-const s2_F203 = grid(0.98, 0.91);
-const s2_LabInfo = grid(1.06, 0.9);
-
-// ============================================================================
-// 1. CAMADA 01: ESTRUTURAS E BLOCOS (15 Polígonos Físicos)
+// 1. CAMADA 01: ESTRUTURAS E BLOCOS (17 Polígonos Físicos — estacio .modelagem.v3)
 // ============================================================================
 const camada01 = {
   type: 'FeatureCollection',
   name: '01_estruturas_blocos',
   features: [
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-PORTARIA-RECEPCAO',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.574614, -3.7664881],
-            [-38.5746365, -3.7665321],
-            [-38.5746448, -3.7665278],
-            [-38.5746522, -3.7665424],
-            [-38.5746439, -3.7665466],
-            [-38.5746744, -3.7666063],
-            [-38.5749002, -3.76649],
-            [-38.5749335, -3.7665553],
-            [-38.5750635, -3.7664883],
-            [-38.57508, -3.7664799],
-            [-38.5749978, -3.7663181],
-            [-38.5749965, -3.7663188],
-            [-38.5749948, -3.7663197],
-            [-38.5749565, -3.7663394],
-            [-38.5749453, -3.7663174],
-            [-38.574614, -3.7664881],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-PORTARIA-RECEPCAO',
-        nome: 'Ala Frontal — Entrada, Matrícula, Hub de Carreiras & Coordenação',
-        rotulo: 'Ala Frontal / Entrada',
-        camada: 'estruturas',
-        tipo: 'bloco_edificacao',
-        bloco: 'A',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-ALA-ESQUERDA',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.5744131, -3.7665277],
-            [-38.5745848, -3.7668669],
-            [-38.5746227, -3.7668473],
-            [-38.5747212, -3.7667966],
-            [-38.5747348, -3.7667896],
-            [-38.5747611, -3.7667761],
-            [-38.5746744, -3.7666063],
-            [-38.5746439, -3.7665466],
-            [-38.5746365, -3.7665321],
-            [-38.574614, -3.7664881],
-            [-38.5745882, -3.7664375],
-            [-38.5745607, -3.7664517],
-            [-38.5744131, -3.7665277],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-ALA-ESQUERDA',
-        nome: 'Ala Principal Esquerda — LTD, Secretaria do Aluno (Térreo e 1º Andar) & Cantina',
-        rotulo: 'Ala LTD & Secretaria',
-        camada: 'estruturas',
-        tipo: 'bloco_edificacao',
-        bloco: 'A',
-        pavimento: 0,
-        andares: 2,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-AREA-MESAS',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.5746716, -3.7669385],
-            [-38.5747682, -3.7668887],
-            [-38.5747212, -3.7667966],
-            [-38.5746227, -3.7668473],
-            [-38.5746684, -3.7669405],
-            [-38.5746716, -3.7669385],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-AREA-MESAS',
-        nome: 'Área de Mesas (Anexo Cantina)',
-        rotulo: 'Área de Mesas',
-        camada: 'estruturas',
-        tipo: 'patio_coberto',
-        bloco: 'A',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-BLOCO-H',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.574844, -3.767384],
-            [-38.574643, -3.767006],
-            [-38.574742, -3.766955],
-            [-38.57476, -3.766945],
-            [-38.574813, -3.767048],
-            [-38.574806, -3.767072],
-            [-38.574914, -3.76728],
-            [-38.574937, -3.767332],
-            [-38.574844, -3.767384],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-BLOCO-H',
-        nome: 'Bloco H — Térreo, 1º e 2º Andar (3 Pavimentos)',
-        rotulo: 'Bloco H (3 Andares)',
-        camada: 'estruturas',
-        tipo: 'bloco_edificacao',
-        bloco: 'H',
-        pavimento: 0,
-        andares: 3,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-TORRE-CENTRAL',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.57476, -3.766945],
-            [-38.574813, -3.767048],
-            [-38.5748667, -3.7670198],
-            [-38.5748143, -3.7669172],
-            [-38.57476, -3.766945],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-TORRE-CENTRAL',
-        nome: 'Torre Central — Banheiros & Escada (3 Pavimentos)',
-        rotulo: 'Torre Central',
-        camada: 'estruturas',
-        tipo: 'bloco_edificacao',
-        bloco: 'H',
-        pavimento: 0,
-        andares: 3,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-BLOCO-D',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.5749335, -3.7665553],
-            [-38.5747565, -3.7666465],
-            [-38.5748046, -3.7667407],
-            [-38.5749816, -3.7666495],
-            [-38.5749754, -3.7666374],
-            [-38.5749335, -3.7665553],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-BLOCO-D',
-        nome: 'Bloco D — Salas de Aula (Térreo)',
-        rotulo: 'Bloco D',
-        camada: 'estruturas',
-        tipo: 'bloco_edificacao',
-        bloco: 'D',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-PRACA-CENTRAL',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.5748, -3.766881],
-            [-38.57475, -3.766785],
-            [-38.57477, -3.766761],
-            [-38.57498, -3.766651],
-            [-38.575005, -3.7667],
-            [-38.575037, -3.766763],
-            [-38.5748, -3.766881],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-PRACA-CENTRAL',
-        nome: 'Praça Principal — Área de Convivência & Mesas',
-        rotulo: 'Praça Principal',
-        camada: 'estruturas',
-        tipo: 'patio_coberto',
-        bloco: 'CENTRAL',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-ALA-DIREITA-C',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.5749335, -3.7665553],
-            [-38.5749754, -3.7666374],
-            [-38.5749816, -3.7666495],
-            [-38.5750391, -3.7667621],
-            [-38.5750413, -3.7667609],
-            [-38.5750565, -3.7667906],
-            [-38.5751959, -3.7667188],
-            [-38.575171, -3.7666701],
-            [-38.5751594, -3.7666761],
-            [-38.5751054, -3.7665704],
-            [-38.5750635, -3.7664883],
-            [-38.5749335, -3.7665553],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-ALA-DIREITA-C',
-        nome: 'Bloco C — Salas de Aula, Refeitório dos Professores & Biblioteca (Térreo)',
-        rotulo: 'Bloco C (Térreo)',
-        camada: 'estruturas',
-        tipo: 'bloco_edificacao',
-        bloco: 'C',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-BLOCO-E',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.5751959, -3.7667188],
-            [-38.5750565, -3.7667906],
-            [-38.5750413, -3.7667609],
-            [-38.5750391, -3.7667621],
-            [-38.5747984, -3.7668861],
-            [-38.5748143, -3.7669172],
-            [-38.5748667, -3.7670198],
-            [-38.5748825, -3.7670507],
-            [-38.5751227, -3.7669265],
-            [-38.5750731, -3.7668303],
-            [-38.5751871, -3.7667715],
-            [-38.5752154, -3.766757],
-            [-38.5751959, -3.7667188],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-BLOCO-E',
-        nome: 'Bloco E — Térreo, 1º e 2º Andar (3 Pavimentos)',
-        rotulo: 'Bloco E (3 Andares)',
-        camada: 'estruturas',
-        tipo: 'bloco_edificacao',
-        bloco: 'E',
-        pavimento: 0,
-        andares: 3,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-BLOCO-F',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.5753331, -3.7670565],
-            [-38.5753069, -3.7670052],
-            [-38.5751871, -3.7667715],
-            [-38.5750731, -3.7668303],
-            [-38.5751227, -3.7669265],
-            [-38.57516, -3.7669987],
-            [-38.5751704, -3.767019],
-            [-38.5752196, -3.7671151],
-            [-38.5753331, -3.7670565],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-BLOCO-F',
-        nome: 'Bloco F — Salas de Aula & Laboratórios — Térreo, 1º e 2º Andar (3 Pavimentos)',
-        rotulo: 'Bloco F (3 Andares)',
-        camada: 'estruturas',
-        tipo: 'bloco_edificacao',
-        bloco: 'F',
-        pavimento: 0,
-        andares: 3,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-AUDITORIO',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.5749198, -3.7671486],
-            [-38.5749139, -3.7671516],
-            [-38.5749126, -3.767149],
-            [-38.5748946, -3.7671583],
-            [-38.5749476, -3.7672618],
-            [-38.5749717, -3.7672493],
-            [-38.575222, -3.7671199],
-            [-38.5752196, -3.7671151],
-            [-38.5751704, -3.767019],
-            [-38.5751464, -3.7670314],
-            [-38.5749745, -3.7671203],
-            [-38.5749507, -3.7671326],
-            [-38.5749198, -3.7671486],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-AUDITORIO',
-        nome: 'Bloco do Auditório Principal (Fundo / Rua Doutor Suliano)',
-        rotulo: 'Bloco Auditório',
-        camada: 'estruturas',
-        tipo: 'bloco_edificacao',
-        bloco: 'E',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-ESTACIONAMENTO-1',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.574371, -3.76645],
-            [-38.574208, -3.766534],
-            [-38.574384, -3.766878],
-            [-38.5746091, -3.7676044],
-            [-38.574993, -3.7674049],
-            [-38.574937, -3.767332],
-            [-38.574844, -3.767384],
-            [-38.574643, -3.767006],
-            [-38.574742, -3.766955],
-            [-38.57472, -3.766913],
-            [-38.5746716, -3.7669385],
-            [-38.5746281, -3.7668524],
-            [-38.5745897, -3.766872],
-            [-38.5744205, -3.7665415],
-            [-38.574371, -3.76645],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-ESTACIONAMENTO-1',
-        nome: 'Estacionamento 1 — Principal / Acesso Lateral (P1)',
-        rotulo: 'Estacionamento 1 (P1)',
-        camada: 'estruturas',
-        tipo: 'estacionamento',
-        bloco: 'EXTERNO',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-ESTACIONAMENTO-2',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.574615, -3.766486],
-            [-38.574595, -3.766447],
-            [-38.574585, -3.766427],
-            [-38.57458, -3.766407],
-            [-38.574584, -3.766364],
-            [-38.574885, -3.76621],
-            [-38.574939, -3.766215],
-            [-38.574978, -3.766294],
-            [-38.574939, -3.766319],
-            [-38.574615, -3.766486],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-ESTACIONAMENTO-2',
-        nome: 'Estacionamento 2 — Frontal (P2)',
-        rotulo: 'Estacionamento 2 (P2)',
-        camada: 'estruturas',
-        tipo: 'estacionamento',
-        bloco: 'EXTERNO',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-RAMPA-1',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.574742, -3.766955],
-            [-38.57472, -3.766913],
-            [-38.574739, -3.766903],
-            [-38.57476, -3.766945],
-            [-38.574742, -3.766955],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-RAMPA-1',
-        nome: 'Rampa Acessível PCD 1 — Corredor Principal / Pátio Bloco H',
-        rotulo: 'Rampa PCD (Corredor)',
-        camada: 'estruturas',
-        tipo: 'rampa',
-        bloco: 'H',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-ESTRUTURA-RAMPA-2',
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-38.574792, -3.766929],
-            [-38.574721, -3.766797],
-            [-38.57474, -3.766787],
-            [-38.574811, -3.766919],
-            [-38.574792, -3.766929],
-          ],
-        ],
-      },
-      properties: {
-        id: 'PAR-ESTRUTURA-RAMPA-2',
-        nome: 'Rampa Acessível PCD 2 — Praça Central / Pátio Elevado',
-        rotulo: 'Rampa PCD (Praça)',
-        camada: 'estruturas',
-        tipo: 'rampa',
-        bloco: 'CENTRAL',
-        pavimento: 0,
-        andares: 1,
-        acessivel_pcd: true,
-      },
-    },
+    criarEstrutura(
+      'PAR-ESTRUTURA-PORTARIA-RECEPCAO',
+      'Ala Frontal — Entrada, Matrícula, Hub de Carreiras & Coordenação',
+      'Ala Frontal / Entrada',
+      'bloco_edificacao',
+      'A',
+      0,
+      1,
+      true,
+      [
+        [-38.574614, -3.7664881],
+        [-38.5746365, -3.7665321],
+        [-38.5746448, -3.7665278],
+        [-38.5746522, -3.7665424],
+        [-38.5746439, -3.7665466],
+        [-38.5746744, -3.7666063],
+        [-38.5749002, -3.76649],
+        [-38.5749335, -3.7665553],
+        [-38.5750635, -3.7664883],
+        [-38.57508, -3.7664799],
+        [-38.5749978, -3.7663181],
+        [-38.5749965, -3.7663188],
+        [-38.5749948, -3.7663197],
+        [-38.5749565, -3.7663394],
+        [-38.5749453, -3.7663174],
+        [-38.574614, -3.7664881],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-ALA-ESQUERDA',
+      'Ala Principal Esquerda — LTD, Secretaria do Aluno (Térreo e 1º Andar) & Cantina',
+      'Ala LTD & Secretaria',
+      'bloco_edificacao',
+      'A',
+      0,
+      2,
+      true,
+      [
+        [-38.5744131, -3.7665277],
+        [-38.5745848, -3.7668669],
+        [-38.5746227, -3.7668473],
+        [-38.5747212, -3.7667966],
+        [-38.5747348, -3.7667896],
+        [-38.5747611, -3.7667761],
+        [-38.5746744, -3.7666063],
+        [-38.5746439, -3.7665466],
+        [-38.5746365, -3.7665321],
+        [-38.574614, -3.7664881],
+        [-38.5745882, -3.7664375],
+        [-38.5745607, -3.7664517],
+        [-38.5744131, -3.7665277],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-AREA-MESAS',
+      'Área de Mesas (Anexo Cantina)',
+      'Área de Mesas',
+      'patio_coberto',
+      'A',
+      0,
+      1,
+      true,
+      [
+        [-38.5746716, -3.7669385],
+        [-38.5747682, -3.7668887],
+        [-38.5747212, -3.7667966],
+        [-38.5746227, -3.7668473],
+        [-38.5746684, -3.7669405],
+        [-38.5746716, -3.7669385],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-BLOCO-H',
+      'Bloco H — 1º e 2º Andar (Pilotis no Térreo)',
+      'Bloco H (1º/2º Andar)',
+      'bloco_edificacao',
+      'H',
+      0,
+      3,
+      true,
+      [
+        [-38.574844, -3.767384],
+        [-38.574643, -3.767006],
+        [-38.574742, -3.766955],
+        [-38.57476, -3.766945],
+        [-38.574813, -3.767048],
+        [-38.574806, -3.767072],
+        [-38.574914, -3.76728],
+        [-38.574937, -3.767332],
+        [-38.574844, -3.767384],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-TORRE-CENTRAL',
+      'Torre Central — Banheiros & Escada (3 Pavimentos)',
+      'Torre Central',
+      'bloco_edificacao',
+      'H',
+      0,
+      3,
+      true,
+      [
+        [-38.57476, -3.766945],
+        [-38.574813, -3.767048],
+        [-38.5748667, -3.7670198],
+        [-38.5748143, -3.7669172],
+        [-38.57476, -3.766945],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-BLOCO-D',
+      'Bloco D — Salas de Aula (Térreo)',
+      'Bloco D',
+      'bloco_edificacao',
+      'D',
+      0,
+      1,
+      true,
+      [
+        [-38.5749335, -3.7665553],
+        [-38.5747565, -3.7666465],
+        [-38.5748046, -3.7667407],
+        [-38.5749816, -3.7666495],
+        [-38.5749754, -3.7666374],
+        [-38.5749335, -3.7665553],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-PRACA-CENTRAL',
+      'Praça Principal — Área de Convivência & Mesas',
+      'Praça Principal',
+      'patio_coberto',
+      'CENTRAL',
+      0,
+      1,
+      true,
+      [
+        [-38.5748, -3.766881],
+        [-38.57475, -3.766785],
+        [-38.57477, -3.766761],
+        [-38.57498, -3.766651],
+        [-38.575005, -3.7667],
+        [-38.575037, -3.766763],
+        [-38.5748, -3.766881],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-ALA-DIREITA-C',
+      'Bloco C — Salas de Aula, Refeitório dos Professores & Biblioteca (Térreo)',
+      'Bloco C (Térreo)',
+      'bloco_edificacao',
+      'C',
+      0,
+      1,
+      true,
+      [
+        [-38.5749335, -3.7665553],
+        [-38.5749754, -3.7666374],
+        [-38.5749816, -3.7666495],
+        [-38.5750391, -3.7667621],
+        [-38.5750413, -3.7667609],
+        [-38.5750565, -3.7667906],
+        [-38.5751959, -3.7667188],
+        [-38.575171, -3.7666701],
+        [-38.5751594, -3.7666761],
+        [-38.5751054, -3.7665704],
+        [-38.5750635, -3.7664883],
+        [-38.5749335, -3.7665553],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-BLOCO-E',
+      'Bloco E — Térreo, 1º e 2º Andar (3 Pavimentos)',
+      'Bloco E (3 Andares)',
+      'bloco_edificacao',
+      'E',
+      0,
+      3,
+      true,
+      [
+        [-38.5751959, -3.7667188],
+        [-38.5750565, -3.7667906],
+        [-38.5750413, -3.7667609],
+        [-38.5750391, -3.7667621],
+        [-38.5747984, -3.7668861],
+        [-38.5748143, -3.7669172],
+        [-38.5748667, -3.7670198],
+        [-38.5748825, -3.7670507],
+        [-38.5751227, -3.7669265],
+        [-38.5750731, -3.7668303],
+        [-38.5751871, -3.7667715],
+        [-38.5752154, -3.766757],
+        [-38.5751959, -3.7667188],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-BLOCO-F',
+      'Bloco F — Salas de Aula & Laboratórios — Térreo, 1º e 2º Andar (3 Pavimentos)',
+      'Bloco F (3 Andares)',
+      'bloco_edificacao',
+      'F',
+      0,
+      3,
+      true,
+      [
+        [-38.5753331, -3.7670565],
+        [-38.5753069, -3.7670052],
+        [-38.5751871, -3.7667715],
+        [-38.5750731, -3.7668303],
+        [-38.5751227, -3.7669265],
+        [-38.57516, -3.7669987],
+        [-38.5751704, -3.767019],
+        [-38.5752196, -3.7671151],
+        [-38.5753331, -3.7670565],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-AUDITORIO',
+      'Bloco do Auditório Principal (Fundo / Rua Doutor Suliano)',
+      'Bloco Auditório',
+      'bloco_edificacao',
+      'E',
+      0,
+      1,
+      true,
+      [
+        [-38.5749198, -3.7671486],
+        [-38.5749139, -3.7671516],
+        [-38.5749126, -3.767149],
+        [-38.5748946, -3.7671583],
+        [-38.5749476, -3.7672618],
+        [-38.5749717, -3.7672493],
+        [-38.575222, -3.7671199],
+        [-38.5752196, -3.7671151],
+        [-38.5751704, -3.767019],
+        [-38.5751464, -3.7670314],
+        [-38.5749745, -3.7671203],
+        [-38.5749507, -3.7671326],
+        [-38.5749198, -3.7671486],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-ESTACIONAMENTO-1',
+      'Estacionamento 1 — Principal / Acesso Lateral (P1)',
+      'Estacionamento 1 (P1)',
+      'estacionamento',
+      null,
+      0,
+      1,
+      true,
+      [
+        [-38.574372, -3.76646],
+        [-38.574208, -3.766549],
+        [-38.574384, -3.766878],
+        [-38.5746091, -3.7676044],
+        [-38.574993, -3.7674049],
+        [-38.574937, -3.767332],
+        [-38.574844, -3.767384],
+        [-38.574643, -3.767006],
+        [-38.574688, -3.766982],
+        [-38.574666, -3.76694],
+        [-38.5746716, -3.7669385],
+        [-38.5746281, -3.7668524],
+        [-38.5745897, -3.766872],
+        [-38.5744205, -3.7665415],
+        [-38.574372, -3.76646],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-ESTACIONAMENTO-2',
+      'Estacionamento 2 — Frontal (P2)',
+      'Estacionamento 2 (P2)',
+      'estacionamento',
+      null,
+      0,
+      1,
+      true,
+      [
+        [-38.574615, -3.766486],
+        [-38.574595, -3.766447],
+        [-38.574585, -3.766427],
+        [-38.57458, -3.766407],
+        [-38.574584, -3.766364],
+        [-38.574885, -3.76621],
+        [-38.574939, -3.766215],
+        [-38.574978, -3.766294],
+        [-38.574939, -3.766319],
+        [-38.574615, -3.766486],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-RAMPA-1',
+      'Rampa Acessível PCD 1 — Corredor Principal / Pátio Bloco H',
+      'Rampa PCD (Corredor)',
+      'rampa',
+      'H',
+      0,
+      2,
+      true,
+      [
+        [-38.574688, -3.766982],
+        [-38.574666, -3.76694],
+        [-38.574685, -3.76693],
+        [-38.574706, -3.766972],
+        [-38.574688, -3.766982],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-RAMPA-F',
+      'Rampa Acessível NTI / Bloco F (Térreo <-> 1º <-> 2º Andar)',
+      'Rampa NTI / Bloco F',
+      'rampa',
+      'F',
+      0,
+      3,
+      true,
+      [grid(0.62, 0.78), grid(0.62, 0.96), grid(0.68, 0.96), grid(0.68, 0.78), grid(0.62, 0.78)]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-RAMPA-2',
+      'Rampa Acessível PCD 2 — Praça Central / Pátio Elevado',
+      'Rampa PCD (Praça)',
+      'rampa',
+      'CENTRAL',
+      0,
+      1,
+      true,
+      [
+        [-38.574792, -3.766929],
+        [-38.574721, -3.766797],
+        [-38.57474, -3.766787],
+        [-38.574811, -3.766919],
+        [-38.574792, -3.766929],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-AREA-VERDE-1',
+      'Área Verde 1 — Jardim (Bloco D / Coordenação)',
+      'Área Verde 1',
+      'area_verde',
+      'D',
+      0,
+      1,
+      false,
+      [
+        [-38.574931, -3.766553],
+        [-38.574714, -3.766668],
+        [-38.574681, -3.766605],
+        [-38.574898, -3.766491],
+        [-38.574931, -3.766553],
+      ]
+    ),
+    criarEstrutura(
+      'PAR-ESTRUTURA-AREA-VERDE-2',
+      'Área Verde 2 — Jardim (Bloco E / Auditório)',
+      'Área Verde 2',
+      'area_verde',
+      'E',
+      0,
+      1,
+      false,
+      [
+        [-38.575121, -3.766928],
+        [-38.575157, -3.766996],
+        [-38.574922, -3.76712],
+        [-38.574887, -3.767053],
+        [-38.575121, -3.766928],
+      ]
+    ),
   ],
 };
 
-function criarCorredor(
+// ============================================================================
+// 2. NÓS DE ENTRADAS, QR CODES, CONECTORES VERTICAIS E JUNÇÕES (CAMADA 03)
+// ============================================================================
+const nosEntradasEJuncao = [
+  // Entradas, QR Codes e Passagens (Pavimento 0)
+  {
+    id: 'PAR-T-PORTARIA',
+    nome: 'ENTRADA PRINCIPAL — Av. Senador Fernandes Távora (QR Code)',
+    rotulo: 'ENTRADA (QR Code)',
+    coord: [-38.574519, -3.766498],
+    camada: 'entradas',
+    tipo: 'qrcode',
+    bloco: 'A',
+    pavimento: 0,
+    pcd: true,
+    slug: 'portaria_principal',
+  },
+  {
+    id: 'PAR-T-ESTAC1-ENTRADA',
+    nome: 'Entrada de Veículos — Estacionamento 1',
+    rotulo: 'Entrada Estac. 1',
+    coord: [-38.574357, -3.766489],
+    camada: 'entradas',
+    tipo: 'qrcode',
+    bloco: 'EXTERNO',
+    pavimento: 0,
+    pcd: true,
+    slug: 'estacionamento1_entrada',
+  },
+  {
+    id: 'PAR-T-ESTAC1-SAIDA',
+    nome: 'Saída de Veículos — Estacionamento 1',
+    rotulo: 'Saída Estac. 1',
+    coord: [-38.574248, -3.766546],
+    camada: 'entradas',
+    tipo: 'qrcode',
+    bloco: 'EXTERNO',
+    pavimento: 0,
+    pcd: true,
+    slug: 'estacionamento1_saida',
+  },
+  {
+    id: 'PAR-T-ESTAC2-ACESSO',
+    nome: 'Acesso Estacionamento 2 Frontal (QR Code)',
+    rotulo: 'Estacionamento 2 (QR)',
+    coord: [-38.574744, -3.766352],
+    camada: 'entradas',
+    tipo: 'qrcode',
+    bloco: 'EXTERNO',
+    pavimento: 0,
+    pcd: true,
+    slug: 'estacionamento2_frontal',
+  },
+  {
+    id: 'PAR-T-ENTRADA-ESTACIONAMENTO',
+    nome: 'ESTACIONAMENTO — Acesso Lateral de Veículos e Pedestres (QR Code)',
+    rotulo: 'ESTACIONAMENTO (QR)',
+    coord: [-38.574591, -3.767175],
+    camada: 'entradas',
+    tipo: 'qrcode',
+    bloco: 'EXTERNO',
+    pavimento: 0,
+    pcd: true,
+    slug: 'entrada_estacionamento',
+  },
+  {
+    id: 'PAR-T-PRACA-CENTRAL',
+    nome: 'PRAÇA PRINCIPAL — Pátio de Convivência (QR Code)',
+    rotulo: 'PRAÇA (QR)',
+    coord: [-38.57491, -3.766758],
+    camada: 'entradas',
+    tipo: 'intersecao',
+    bloco: 'CENTRAL',
+    pavimento: 0,
+    pcd: true,
+    slug: 'praca_central',
+  },
+  {
+    id: 'PAR-T-PILAR-F',
+    nome: 'Pilar de Acesso ao Bloco F (QR Code)',
+    rotulo: 'Pilar Bloco F (QR)',
+    coord: [-38.575248, -3.767036],
+    camada: 'entradas',
+    tipo: 'intersecao',
+    bloco: 'F',
+    pavimento: 0,
+    pcd: true,
+    slug: 'pilar_bloco_f',
+  },
+  {
+    id: 'PAR-T-PASSAGEM-BLOCO-H',
+    nome: 'Passagem Inferior sob o Bloco H (Pilotis — Acesso ao Estacionamento)',
+    rotulo: 'Passagem sob Bloco H',
+    coord: [-38.574787, -3.767075],
+    camada: 'entradas',
+    tipo: 'passagem_inferior',
+    bloco: 'H',
+    pavimento: 0,
+    pcd: true,
+    slug: 'passagem_bloco_h',
+  },
+  {
+    id: 'PAR-T-RAMPA-PCD-2',
+    nome: 'Rampa Acessível PCD 2 — Praça Central / Pátio Elevado',
+    rotulo: 'Rampa PCD 2',
+    coord: [-38.574766, -3.766858],
+    camada: 'entradas',
+    tipo: 'rampa',
+    bloco: 'CENTRAL',
+    pavimento: 0,
+    pcd: true,
+    slug: 'rampa_pcd_2',
+  },
+
+  // Conectores Verticais — Térreo (0)
+  {
+    id: 'PAR-T-ESCADA-F',
+    nome: 'Acesso Andares Superiores — Escada Central Torre/Bloco E/Bloco H (Térreo <-> 1º <-> 2º)',
+    rotulo: 'Escada Central (Térreo)',
+    coord: [-38.574802, -3.766982],
+    camada: 'entradas',
+    tipo: 'escada',
+    bloco: 'E',
+    pavimento: 0,
+    pcd: false,
+  },
+  {
+    id: 'PAR-T-RAMPA-F',
+    nome: 'Acesso Andares Superiores — Rampa / NTI Acessível PCD (Térreo <-> 1º <-> 2º)',
+    rotulo: 'Rampa NTI 1º/2º (PCD)',
+    coord: [-38.575143, -3.766736],
+    camada: 'entradas',
+    tipo: 'rampa_elevador',
+    bloco: 'F',
+    pavimento: 0,
+    pcd: true,
+  },
+  {
+    id: 'PAR-T-RAMPA-PCD-1',
+    nome: 'Rampa Acessível PCD 1 — Cantina / Bloco H (Térreo -> 1º Andar)',
+    rotulo: 'Rampa PCD 1 (Térreo)',
+    coord: [-38.574681, -3.766947],
+    camada: 'entradas',
+    tipo: 'rampa',
+    bloco: 'H',
+    pavimento: 0,
+    pcd: true,
+    slug: 'rampa_pcd_1',
+  },
+  {
+    id: 'PAR-T-ELEVADOR-SECRETARIA',
+    nome: 'Elevador Acessível PCD — Secretaria do Aluno / LTD (Térreo <-> 1º)',
+    rotulo: 'Elevador Secretaria (Térreo)',
+    coord: [-38.574582, -3.766701],
+    camada: 'entradas',
+    tipo: 'rampa_elevador',
+    bloco: 'A',
+    pavimento: 0,
+    pcd: true,
+    slug: 'elevador_secretaria',
+  },
+  {
+    id: 'PAR-T-ESCADA-SECRETARIA',
+    nome: 'Escada de Acesso — Secretaria do Aluno / Polo EAD (Térreo <-> 1º)',
+    rotulo: 'Escada Secretaria (Térreo)',
+    coord: [-38.574573, -3.766737],
+    camada: 'entradas',
+    tipo: 'escada',
+    bloco: 'A',
+    pavimento: 0,
+    pcd: false,
+    slug: 'escada_secretaria',
+  },
+
+  // Conectores Verticais — 1º Andar (1)
+  {
+    id: 'PAR-1-ELEVADOR-SEC',
+    nome: 'Chegada Elevador Acessível PCD — Ala Secretaria (1º Andar)',
+    rotulo: 'Elevador Secretaria (1º)',
+    coord: [-38.574579, -3.7667],
+    camada: 'entradas',
+    tipo: 'rampa_elevador',
+    bloco: 'A',
+    pavimento: 1,
+    pcd: true,
+  },
+  {
+    id: 'PAR-1-ESCADA-SEC',
+    nome: 'Chegada Escada — Ala Secretaria / Polo EAD (1º Andar)',
+    rotulo: 'Escada Secretaria (1º)',
+    coord: [-38.57457, -3.766736],
+    camada: 'entradas',
+    tipo: 'escada',
+    bloco: 'A',
+    pavimento: 1,
+    pcd: false,
+  },
+  {
+    id: 'PAR-1-RAMPA-PCD-1',
+    nome: 'Chegada Rampa PCD 1 (Cantina <-> Bloco H 1º Andar)',
+    rotulo: 'Rampa PCD 1 (1º)',
+    coord: [-38.574684, -3.766946],
+    camada: 'entradas',
+    tipo: 'rampa',
+    bloco: 'H',
+    pavimento: 1,
+    pcd: true,
+  },
+  {
+    id: 'PAR-1-ESCADA-CENTRAL',
+    nome: 'Escada Central — Torre / Bloco E / H (1º Andar)',
+    rotulo: 'Escada Central (1º)',
+    coord: [-38.574799, -3.766981],
+    camada: 'entradas',
+    tipo: 'escada',
+    bloco: 'E',
+    pavimento: 1,
+    pcd: false,
+  },
+  {
+    id: 'PAR-1-RAMPA-F',
+    nome: 'Passagem Rampa NTI / Bloco F PCD (1º Andar)',
+    rotulo: 'Rampa NTI / Bloco F (1º)',
+    coord: [-38.575146, -3.766735],
+    camada: 'entradas',
+    tipo: 'rampa_elevador',
+    bloco: 'F',
+    pavimento: 1,
+    pcd: true,
+  },
+  {
+    id: 'PAR-1-ELEVADOR-H',
+    nome: 'Elevador Acessível PCD (Bloco H - 1º Andar <-> 2º Andar)',
+    rotulo: 'Elevador H (1º)',
+    coord: [-38.574877, -3.767255],
+    camada: 'entradas',
+    tipo: 'rampa_elevador',
+    bloco: 'H',
+    pavimento: 1,
+    pcd: true,
+  },
+
+  // Conectores Verticais — 2º Andar (2)
+  {
+    id: 'PAR-2-ESCADA-CENTRAL',
+    nome: 'Escada Central — Torre / Bloco E / H (2º Andar)',
+    rotulo: 'Escada Central (2º)',
+    coord: [-38.574796, -3.76698],
+    camada: 'entradas',
+    tipo: 'escada',
+    bloco: 'E',
+    pavimento: 2,
+    pcd: false,
+  },
+  {
+    id: 'PAR-2-RAMPA-F',
+    nome: 'Chegada Rampa NTI / Bloco F PCD (2º Andar)',
+    rotulo: 'Rampa NTI / Bloco F (2º)',
+    coord: [-38.575149, -3.766734],
+    camada: 'entradas',
+    tipo: 'rampa_elevador',
+    bloco: 'F',
+    pavimento: 2,
+    pcd: true,
+  },
+  {
+    id: 'PAR-2-ELEVADOR-H',
+    nome: 'Elevador Acessível PCD (Bloco H - 2º Andar <-> 1º Andar)',
+    rotulo: 'Elevador H (2º)',
+    coord: [-38.57488, -3.767254],
+    camada: 'entradas',
+    tipo: 'rampa_elevador',
+    bloco: 'H',
+    pavimento: 2,
+    pcd: true,
+  },
+
+  // Junções de Corredor — Térreo (0)
+  ...[
+    ['PAR-T-JUNC-MATRICULA', 'Junção Corredor / Matrícula', [-38.574541, -3.76654], 'A'],
+    ['PAR-T-JUNC-HUB', 'Junção Corredor / Hub de Carreiras', [-38.574544, -3.766547], 'A'],
+    [
+      'PAR-T-JUNC-BANHEIRO-FAMILIA',
+      'Junção Corredor / Banheiro Família',
+      [-38.574555, -3.766568],
+      'A',
+    ],
+    [
+      'PAR-T-JUNC-BANHEIROS-ENTRADA',
+      'Junção Corredor / Banheiros Entrada',
+      [-38.574566, -3.766589],
+      'A',
+    ],
+    ['PAR-T-JUNC-LAB-GESTAO', 'Junção Corredor / LPG', [-38.574569, -3.766596], 'A'],
+    [
+      'PAR-T-JUNC-LTD',
+      'Junção Corredor Esquerdo / Transversal Sul / LTD',
+      [-38.574591, -3.766638],
+      'A',
+    ],
+    ['PAR-T-JUNC-ASSISTENCIA', 'Junção Transversal Sul / NPJ', [-38.574795, -3.766534], 'A'],
+    [
+      'PAR-T-JUNC-COORDENACAO',
+      'Junção Transversal Sul / Corredor Direito / Coordenação',
+      [-38.57495, -3.766454],
+      'C',
+    ],
+    [
+      'PAR-T-JUNC-ELEVADOR-SEC',
+      'Junção Corredor / Elevador Secretaria',
+      [-38.574614, -3.766684],
+      'A',
+    ],
+    ['PAR-T-JUNC-SECRETARIA', 'Junção Corredor / Secretaria & SEP', [-38.574623, -3.766702], 'A'],
+    ['PAR-T-JUNC-ESCADA-SEC', 'Junção Corredor / Escada Secretaria', [-38.574627, -3.766709], 'A'],
+    ['PAR-T-JUNC-NAE', 'Junção Corredor / NAE (Térreo)', grid(0.35, -0.0139), 'A'],
+    ['PAR-T-JUNC-CANTINA', 'Junção Corredor / Cantina / Rampa PCD 2', [-38.57467, -3.766793], 'A'],
+    [
+      'PAR-T-JUNC-CANTINA-R2',
+      'Curva Acesso Rampa PCD 2 (Cantina)',
+      [-38.57472, -3.766767],
+      'CENTRAL',
+    ],
+    [
+      'PAR-T-JUNC-PRACA-R2',
+      'Junção Rampa PCD 2 / Praça Principal',
+      [-38.574756, -3.766838],
+      'CENTRAL',
+    ],
+    ['PAR-T-JUNC-MESAS', 'Junção Corredor / Área de Mesas', [-38.574706, -3.766863], 'A'],
+    [
+      'PAR-T-JUNC-ESQ-SUL-H',
+      'Curva Corredor Esquerdo / Mesas -> Bloco H',
+      [-38.574724, -3.766898],
+      'H',
+    ],
+    ['PAR-T-JUNC-ESQ-CURVA-H', 'Curva Pré-Rampa PCD 1', [-38.57467, -3.766926], 'H'],
+    ['PAR-T-JUNC-PILOTIS-SO', 'Pilar Sudoeste Bloco H (Térreo)', [-38.57472, -3.767024], 'H'],
+    ['PAR-T-JUNC-E-OESTE', 'Junção Esquerda do Bloco E', [-38.574775, -3.766996], 'E'],
+    [
+      'PAR-T-JUNC-BANHEIRO-PATIO',
+      'Junção Torre / Banheiros do Pátio',
+      [-38.574815, -3.766954],
+      'H',
+    ],
+    [
+      'PAR-T-TORRE-CENTRAL',
+      'Junção Central Torre / Bloco E (Térreo)',
+      [-38.574824, -3.766971],
+      'E',
+    ],
+    ['PAR-T-JUNC-PASSAGEM-H', 'Junção Passagem Bloco H / Auditório', [-38.574858, -3.767038], 'H'],
+    ['PAR-T-JUNC-AUDITORIO-SUL', 'Esquina Sul Auditório', [-38.574909, -3.767136], 'E'],
+    ['PAR-T-JUNC-AUDITORIO', 'Junção Porta Auditório Principal', [-38.57493, -3.767125], 'E'],
+    ['PAR-T-JUNC-REFEITORIO', 'Junção Corredor Direito / Refeitório', [-38.574968, -3.766489], 'C'],
+    [
+      'PAR-T-JUNC-BLOCO-D-DIR',
+      'Junção Corredor Direito / Bloco D / C02',
+      [-38.575009, -3.76657],
+      'D',
+    ],
+    ['PAR-T-JUNC-D12', 'Junção Bloco D (D01 / D02)', [-38.574923, -3.766614], 'D'],
+    ['PAR-T-JUNC-D34', 'Junção Bloco D (D03 / D04)', [-38.574828, -3.766663], 'D'],
+    ['PAR-T-JUNC-C01', 'Junção Corredor Direito / C01', [-38.57505, -3.76665], 'C'],
+    [
+      'PAR-T-JUNC-BIBLIOTECA-PRACA',
+      'Junção Praça / Corredor Direito (Biblioteca)',
+      [-38.575065, -3.766678],
+      'E',
+    ],
+    ['PAR-T-JUNC-BIBLIOTECA', 'Junção Porta Biblioteca', [-38.575072, -3.766692], 'E'],
+    ['PAR-T-JUNC-NTI', 'Junção Corredor Direito / NTI', [-38.57509, -3.766728], 'E'],
+    [
+      'PAR-T-JUNC-RAMPA-F',
+      'Junção Corredor Direito / Rampa NTI (Bloco F)',
+      [-38.575104, -3.766756],
+      'F',
+    ],
+    ['PAR-T-JUNC-E49', 'Junção Bloco E (E04 / E09)', [-38.574858, -3.766954], 'E'],
+    ['PAR-T-JUNC-ESAUDE8', 'Junção Bloco E (Lab. Saúde / E08)', [-38.574894, -3.766935], 'E'],
+    ['PAR-T-JUNC-E37', 'Junção Bloco E (E03 / E07)', [-38.57493, -3.766916], 'E'],
+    ['PAR-T-JUNC-E2V', 'Junção Bloco E (1E02 / Vestiário)', [-38.574966, -3.766898], 'E'],
+    ['PAR-T-JUNC-E26', 'Junção Bloco E (2E02 / E06)', [-38.575002, -3.766879], 'E'],
+    ['PAR-T-JUNC-E15', 'Junção Bloco E (E01 / E05)', [-38.575039, -3.766861], 'E'],
+    [
+      'PAR-T-JUNC-E-LESTE',
+      'Junção Corredor Direito / Bloco E / Banheiros F',
+      [-38.575133, -3.766812],
+      'F',
+    ],
+    ['PAR-T-JUNC-F01', 'Junção Bloco F / F01', [-38.575162, -3.766868], 'F'],
+    ['PAR-T-JUNC-F02', 'Junção Bloco F / F02', [-38.575191, -3.766924], 'F'],
+    [
+      'PAR-T-JUNC-F03-TOP',
+      'Junção Corredor Topo Auditório / Bloco F',
+      [-38.575218, -3.766977],
+      'F',
+    ],
+    ['PAR-T-JUNC-F03', 'Junção Bloco F / F03', [-38.57522, -3.76698], 'F'],
+  ].map(([id, nome, coord, bloco]) => ({
+    id,
+    nome,
+    rotulo: nome,
+    coord,
+    camada: 'entradas',
+    tipo: 'intersecao',
+    bloco,
+    pavimento: 0,
+    pcd: true,
+  })),
+
+  // Junções de Corredor — 1º Andar (1)
+  ...[
+    // Ala Secretaria (1º)
+    ['PAR-1-JUNC-SEC-CPA', 'Junção Secretaria / CPA (1º)', [-38.574544, -3.76668], 'A'],
+    [
+      'PAR-1-JUNC-SEC-DESCANSO',
+      'Junção Secretaria / Área de Descanso (1º)',
+      [-38.574548, -3.766687],
+      'A',
+    ],
+    ['PAR-1-JUNC-SEC-MERCADO', 'Junção Secretaria / Mercado (1º)', [-38.574553, -3.766698], 'A'],
+    ['PAR-1-JUNC-SEC-ELEV', 'Junção Secretaria / Elevador PCD (1º)', [-38.57456, -3.766712], 'A'],
+    ['PAR-1-JUNC-SEC-WC-MASC', 'Junção Secretaria / WC Masc (1º)', [-38.574567, -3.766726], 'A'],
+    ['PAR-1-JUNC-SEC-ESCADA', 'Junção Secretaria / Escada (1º)', [-38.574573, -3.766737], 'A'],
+    ['PAR-1-JUNC-SEC-WC-FEM', 'Junção Secretaria / WC Fem (1º)', [-38.574578, -3.766747], 'A'],
+    ['PAR-1-JUNC-SEC-PE', 'Junção Secretaria / Polo EAD (1º)', [-38.57459, -3.76677], 'A'],
+    // Bloco H + Torre + E + F (1º)
+    ['PAR-1-JUNC-1H101', 'Junção Bloco H / 1H101 / Rampa PCD 1 (1º)', [-38.57472, -3.767024], 'H'],
+    ['PAR-1-JUNC-2H101', 'Junção Bloco H / 2H101 (1º)', [-38.574742, -3.767067], 'H'],
+    ['PAR-1-JUNC-H102', 'Junção Bloco H / H102 (1º)', [-38.574771, -3.767123], 'H'],
+    ['PAR-1-JUNC-H103', 'Junção Bloco H / H103 (1º)', [-38.5748, -3.767179], 'H'],
+    ['PAR-1-JUNC-WC-FEM-H', 'Junção Bloco H / WC Fem H (1º)', [-38.574818, -3.767214], 'H'],
+    ['PAR-1-JUNC-WC-PCD-FEM-H', 'Junção Bloco H / WC PCD Fem H (1º)', [-38.574832, -3.767242], 'H'],
+    ['PAR-1-JUNC-ELEV-H', 'Junção Bloco H / Elevador H (1º)', [-38.574846, -3.76727], 'H'],
+    [
+      'PAR-1-JUNC-BEB-WC-PCD-MASC-H',
+      'Junção Bloco H / Bebedouro & WC PCD Masc (1º)',
+      [-38.574861, -3.767298],
+      'H',
+    ],
+    ['PAR-1-JUNC-WC-MASC-H', 'Junção Bloco H / WC Masc H (1º)', [-38.574875, -3.767326], 'H'],
+    ['PAR-1-JUNC-TORRE-WC', 'Junção Torre / Banheiros / Escada (1º)', [-38.574802, -3.766982], 'H'],
+    ['PAR-1-TORRE-CENTRAL', 'Junção Central Torre / Bloco E (1º)', [-38.574824, -3.766971], 'E'],
+    ['PAR-1-JUNC-E104', 'Junção Bloco E / E104 (1º)', [-38.574875, -3.766945], 'E'],
+    ['PAR-1-JUNC-E102', 'Junção Bloco E / E102 (1º)', [-38.574905, -3.766929], 'E'],
+    ['PAR-1-JUNC-E103', 'Junção Bloco E / E103 (1º)', [-38.574996, -3.766883], 'E'],
+    ['PAR-1-JUNC-E101', 'Junção Bloco E / E101 (1º)', [-38.575056, -3.766852], 'E'],
+    ['PAR-1-JUNC-E-LESTE', 'Junção Bloco E / Bloco F (1º)', [-38.575133, -3.766812], 'F'],
+    ['PAR-1-JUNC-RAMPA-F', 'Junção Rampa NTI / Bloco F (1º)', [-38.575104, -3.766756], 'F'],
+    ['PAR-1-JUNC-F101', 'Junção Bloco F / F101 (1º)', [-38.575148, -3.76684], 'F'],
+    ['PAR-1-JUNC-F102', 'Junção Bloco F / F102 (1º)', [-38.575169, -3.766882], 'F'],
+    ['PAR-1-JUNC-F103', 'Junção Bloco F / F103 (1º)', [-38.575191, -3.766924], 'F'],
+    ['PAR-1-JUNC-F104', 'Junção Bloco F / F104 (1º)', [-38.575212, -3.766966], 'F'],
+    ['PAR-1-JUNC-F105', 'Junção Bloco F / F105 (1º)', [-38.575234, -3.767008], 'F'],
+  ].map(([id, nome, coord, bloco]) => ({
+    id,
+    nome,
+    rotulo: nome,
+    coord,
+    camada: 'entradas',
+    tipo: 'intersecao',
+    bloco,
+    pavimento: 1,
+    pcd: true,
+  })),
+
+  // Junções de Corredor — 2º Andar (2)
+  ...[
+    ['PAR-2-JUNC-H201', 'Junção Bloco H / H201 / Passarela (2º)', [-38.57472, -3.767024], 'H'],
+    ['PAR-2-JUNC-H202', 'Junção Bloco H / H202 (2º)', [-38.574746, -3.767074], 'H'],
+    ['PAR-2-JUNC-H203', 'Junção Bloco H / H203 (2º)', [-38.574771, -3.767123], 'H'],
+    ['PAR-2-JUNC-H204', 'Junção Bloco H / H204 (2º)', [-38.574796, -3.767172], 'H'],
+    ['PAR-2-JUNC-WC-FEM-H', 'Junção Bloco H / WC Fem H (2º)', [-38.574818, -3.767214], 'H'],
+    ['PAR-2-JUNC-H205', 'Junção Bloco H / H205 (2º)', [-38.574821, -3.767221], 'H'],
+    ['PAR-2-JUNC-WC-PCD-FEM-H', 'Junção Bloco H / WC PCD Fem H (2º)', [-38.574832, -3.767242], 'H'],
+    ['PAR-2-JUNC-ELEV-H', 'Junção Bloco H / Elevador H (2º)', [-38.574846, -3.76727], 'H'],
+    [
+      'PAR-2-JUNC-BEB-WC-PCD-MASC-H',
+      'Junção Bloco H / Bebedouro & WC PCD Masc (2º)',
+      [-38.574861, -3.767298],
+      'H',
+    ],
+    ['PAR-2-JUNC-WC-MASC-H', 'Junção Bloco H / WC Masc H (2º)', [-38.574875, -3.767326], 'H'],
+    ['PAR-2-JUNC-TORRE-WC', 'Junção Torre / Banheiros / Escada (2º)', [-38.574802, -3.766982], 'H'],
+    ['PAR-2-TORRE-CENTRAL', 'Junção Central Torre / Bloco E (2º)', [-38.574824, -3.766971], 'E'],
+    ['PAR-2-JUNC-E207-I', 'Junção Bloco E / 1E207 (2º)', [-38.574854, -3.766956], 'E'],
+    ['PAR-2-JUNC-E204-207II', 'Junção Bloco E / E204 & 2E207 (2º)', [-38.574901, -3.766931], 'E'],
+    ['PAR-2-JUNC-E203', 'Junção Bloco E / E203 (2º)', [-38.574953, -3.766905], 'E'],
+    ['PAR-2-JUNC-E206', 'Junção Bloco E / E206 (2º)', [-38.574963, -3.766899], 'E'],
+    ['PAR-2-JUNC-E202', 'Junção Bloco E / E202 (2º)', [-38.575004, -3.766878], 'E'],
+    ['PAR-2-JUNC-E205', 'Junção Bloco E / E205 (2º)', [-38.575021, -3.766869], 'E'],
+    ['PAR-2-JUNC-E201', 'Junção Bloco E / E201 (2º)', [-38.575056, -3.766852], 'E'],
+    ['PAR-2-JUNC-E-LESTE', 'Junção Bloco E / Bloco F (2º)', [-38.575133, -3.766812], 'F'],
+    ['PAR-2-JUNC-RAMPA-F', 'Junção Rampa NTI / Bloco F (2º)', [-38.575104, -3.766756], 'F'],
+    ['PAR-2-JUNC-F201', 'Junção Bloco F / F201 (2º)', [-38.575148, -3.76684], 'F'],
+    ['PAR-2-JUNC-F202', 'Junção Bloco F / F202 (2º)', [-38.575169, -3.766882], 'F'],
+    ['PAR-2-JUNC-F203', 'Junção Bloco F / F203 (2º)', [-38.575191, -3.766924], 'F'],
+    ['PAR-2-JUNC-F204', 'Junção Bloco F / F204 (2º)', [-38.575212, -3.766966], 'F'],
+    ['PAR-2-JUNC-F205', 'Junção Bloco F / F205 (2º)', [-38.575234, -3.767008], 'F'],
+  ].map(([id, nome, coord, bloco]) => ({
+    id,
+    nome,
+    rotulo: nome,
+    coord,
+    camada: 'entradas',
+    tipo: 'intersecao',
+    bloco,
+    pavimento: 2,
+    pcd: true,
+  })),
+];
+
+// ============================================================================
+// 3. SALAS, LABORATÓRIOS, BANHEIROS E SERVIÇOS POR PAVIMENTO (CAMADAS 04, 06, 08)
+// ============================================================================
+const salasTerreo = [
+  [
+    'PAR-T-MATRICULA',
+    'Sala de Matrícula',
+    'Sala de Matrícula',
+    [-38.574482, -3.76657],
+    'atendimento',
+    'A',
+  ],
+  [
+    'PAR-T-HUB-CARREIRAS',
+    'Hub de Carreiras',
+    'Hub de Carreiras',
+    [-38.574585, -3.766526],
+    'atendimento',
+    'A',
+  ],
+  [
+    'PAR-T-BANHEIRO-FAMILIA',
+    'Banheiro Família (Corredor de Entrada)',
+    'Banheiro Família',
+    [-38.574497, -3.766598],
+    'banheiro_pcd',
+    'A',
+  ],
+  [
+    'PAR-T-BANHEIROS-ENTRADA',
+    'Banheiros (Corredor de Entrada — Masc / Fem)',
+    'Banheiros',
+    [-38.574507, -3.766619],
+    'banheiro_pcd',
+    'A',
+  ],
+  [
+    'PAR-T-LAB-GESTAO',
+    'LPG — Laboratório de Práticas de Gestão',
+    'LPG — Lab. de Práticas de Gestão',
+    [-38.57461, -3.766576],
+    'laboratorio',
+    'A',
+  ],
+  [
+    'PAR-T-LTD',
+    'LTD — Laboratório de Transformação Digital',
+    'LTD',
+    [-38.574533, -3.766669],
+    'laboratorio',
+    'A',
+  ],
+  [
+    'PAR-T-ASSISTENCIA',
+    'NPJ — Escritório de Assistência Jurídica',
+    'NPJ — Escritório de Assistência Jurídica',
+    [-38.574777, -3.766498],
+    'atendimento',
+    'A',
+  ],
+  [
+    'PAR-T-COORDENACAO',
+    'Coordenação de Cursos',
+    'Coordenação',
+    [-38.574932, -3.766419],
+    'coordenacao',
+    'C',
+  ],
+  [
+    'PAR-T-SECRETARIA',
+    'Entrada Secretaria do Aluno (Térreo)',
+    'Entrada Secretaria do Aluno',
+    [-38.574565, -3.766732],
+    'atendimento',
+    'A',
+  ],
+  ['PAR-T-SEP', 'SEP (Térreo)', 'SEP', [-38.574664, -3.766681], 'atendimento', 'A'],
+  [
+    'PAR-T-NAE',
+    'NAE — Núcleo de Apoio Estudantil (Térreo)',
+    'NAE — Núcleo de Apoio Estudantil',
+    grid(0.35, -0.15),
+    'atendimento',
+    'A',
+  ],
+  ['PAR-T-CANTINA', 'Cantina', 'Cantina', [-38.574612, -3.766823], 'alimentacao', 'A'],
+  [
+    'PAR-T-D01',
+    'D01 — Laboratório de Informática',
+    'D01 — Laboratório de Informática',
+    [-38.574936, -3.766638],
+    'laboratorio',
+    'D',
+  ],
+  [
+    'PAR-T-D02',
+    'D02 — Laboratório de Informática',
+    'D02 — Laboratório de Informática',
+    [-38.57491, -3.766589],
+    'laboratorio',
+    'D',
+  ],
+  [
+    'PAR-T-D03',
+    'D03 — Laboratório de Informática',
+    'D03 — Laboratório de Informática',
+    [-38.574841, -3.766687],
+    'laboratorio',
+    'D',
+  ],
+  [
+    'PAR-T-D04',
+    'D04 — Laboratório de Radiologia',
+    'D04 — Laboratório de Radiologia',
+    [-38.574816, -3.766638],
+    'laboratorio',
+    'D',
+  ],
+  ['PAR-T-DHL', 'DHL (Bloco D - Térreo)', 'DHL', [-38.574781, -3.766687], 'sala', 'D'],
+  [
+    'PAR-T-REFEITORIO',
+    'Acesso Restrito / Refeitório dos Professores',
+    'Refeitório dos Professores',
+    [-38.575011, -3.766467],
+    'alimentacao',
+    'C',
+  ],
+  [
+    'PAR-T-C02',
+    'C02 — Saúde / Estética — Laboratório de Fisioterapia',
+    'C02 — Saúde / Estética — Lab. de Fisioterapia',
+    [-38.575052, -3.766547],
+    'laboratorio',
+    'C',
+  ],
+  [
+    'PAR-T-C01',
+    'C01 — LEPE / LPSS — Laboratório de Informática',
+    'C01 — LEPE / LPSS — Lab. de Informática',
+    [-38.575093, -3.766628],
+    'laboratorio',
+    'C',
+  ],
+  [
+    'PAR-T-MESAS',
+    'Mesas de Convivência (Praça Principal)',
+    'Mesas',
+    [-38.574669, -3.766882],
+    'convivencia',
+    'CENTRAL',
+  ],
+  [
+    'PAR-T-BIBLIOTECA',
+    'Biblioteca Central',
+    'Biblioteca',
+    [-38.575115, -3.76667],
+    'biblioteca',
+    'E',
+  ],
+  [
+    'PAR-T-NTI',
+    'NTI — Núcleo de Tecnologia da Informação',
+    'NTI — Núcleo de Tecnologia da Informação',
+    [-38.575129, -3.766708],
+    'atendimento',
+    'E',
+  ],
+  [
+    'PAR-T-BANHEIRO-PATIO',
+    'Banheiros (Pátio Central — WC Masc / WC Fem)',
+    'Banheiro (Pátio)',
+    [-38.574793, -3.766965],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-T-E01',
+    'E01 — Habilidades Fisioterapêuticas',
+    'E01 — Habilidades Fisioterapêuticas',
+    [-38.575055, -3.766892],
+    'laboratorio',
+    'E',
+  ],
+  [
+    'PAR-T-E02-II',
+    '2E02 — Laboratório de Avaliação e Medidas em Psicologia',
+    '2E02 — Lab. Avaliação e Medidas em Psicologia',
+    [-38.575019, -3.766911],
+    'laboratorio',
+    'E',
+  ],
+  [
+    'PAR-T-E02-I',
+    '1E02 — Laboratório de Observação',
+    '1E02 — Laboratório de Observação',
+    [-38.574983, -3.766929],
+    'laboratorio',
+    'E',
+  ],
+  [
+    'PAR-T-E03',
+    'E03 — Microscopia',
+    'E03 — Microscopia',
+    [-38.574946, -3.766948],
+    'laboratorio',
+    'E',
+  ],
+  [
+    'PAR-T-LAB-SAUDE',
+    'Laboratório de Saúde (Bloco E - Térreo)',
+    'Lab. Saúde',
+    [-38.57491, -3.766967],
+    'laboratorio',
+    'E',
+  ],
+  ['PAR-T-E04', 'Sala E04 (Bloco E - Térreo)', 'Sala E04', [-38.574874, -3.766985], 'sala', 'E'],
+  [
+    'PAR-T-E05',
+    'E05 — Clínica — Núcleo Integrado de Saúde',
+    'E05 — Clínica — Núcleo Integrado de Saúde',
+    [-38.575022, -3.766829],
+    'laboratorio',
+    'E',
+  ],
+  [
+    'PAR-T-E06',
+    'E06 — Técnicas de Enfermagem — Semiologia',
+    'E06 — Técnicas de Enfermagem — Semiologia',
+    [-38.574986, -3.766848],
+    'laboratorio',
+    'E',
+  ],
+  [
+    'PAR-T-VESTIARIO',
+    'Vestiário (Bloco E - Térreo)',
+    'Vestiário',
+    [-38.57495, -3.766866],
+    'servico',
+    'E',
+  ],
+  [
+    'PAR-T-E07',
+    'E07 — Área Técnica Laboratorial',
+    'E07 — Área Técnica Laboratorial',
+    [-38.574914, -3.766885],
+    'laboratorio',
+    'E',
+  ],
+  [
+    'PAR-T-E08',
+    'E08 — Sala Multidisciplinar — Química, Saúde e Análises Clínicas',
+    'E08 — Sala Multidisciplinar (Química/Saúde)',
+    [-38.574878, -3.766903],
+    'laboratorio',
+    'E',
+  ],
+  ['PAR-T-E09', 'Sala E09 (Bloco E - Térreo)', 'Sala E09', [-38.574842, -3.766922], 'sala', 'E'],
+  [
+    'PAR-T-BEBEDOURO-E',
+    'Bebedouro (Bloco E - Térreo)',
+    'Bebedouro (Bloco E)',
+    grid(0.71, 0.64),
+    'servico',
+    'E',
+  ],
+  [
+    'PAR-T-BANHEIROS-F',
+    'Banheiros (Bloco F - Térreo — WC Masc / PCD / Fem)',
+    'Banheiros / PCD (Bloco F)',
+    [-38.575172, -3.766792],
+    'banheiro_pcd',
+    'F',
+  ],
+  [
+    'PAR-T-F01',
+    'F01 — Laboratório de Informática',
+    'F01 — Laboratório de Informática',
+    [-38.575201, -3.766848],
+    'laboratorio',
+    'F',
+  ],
+  [
+    'PAR-T-F02',
+    'F02 — Ginástica Artística — Sala de Lutas',
+    'F02 — Ginástica Artística — Sala de Lutas',
+    [-38.575229, -3.766904],
+    'laboratorio',
+    'F',
+  ],
+  [
+    'PAR-T-F03',
+    'F03 — Tecnologia Farmacêutica',
+    'F03 — Tecnologia Farmacêutica',
+    [-38.575258, -3.76696],
+    'laboratorio',
+    'F',
+  ],
+  [
+    'PAR-T-F04',
+    'F04 — Laboratório de Informática',
+    'F04 — Laboratório de Informática',
+    [-38.575261, -3.767061],
+    'laboratorio',
+    'F',
+  ],
+  ['PAR-T-AUDITORIO', 'Auditório Principal', 'Auditório', [-38.57496, -3.767185], 'auditorio', 'E'],
+  [
+    'PAR-T-ESTACIONAMENTO-1',
+    'Estacionamento 1 — Principal / Acesso Lateral',
+    'Estacionamento 1',
+    [-38.574342, -3.766598],
+    'estacionamento',
+    'EXTERNO',
+  ],
+  [
+    'PAR-T-ESTACIONAMENTO-2',
+    'Estacionamento 2 — Frontal',
+    'Estacionamento 2',
+    [-38.574769, -3.766339],
+    'estacionamento',
+    'EXTERNO',
+  ],
+].map(([id, nome, rotulo, coord, tipo, bloco]) => ({
   id,
   nome,
   rotulo,
-  source,
-  target,
-  coords,
-  pavimento = 0,
-  pcd = true,
-  extras = {}
-) {
-  let pesoTotal = 0;
-  for (let i = 0; i < coords.length - 1; i++) {
-    pesoTotal += getDistance(coords[i], coords[i + 1]);
+  coord,
+  camada: 'rotulos_salas',
+  tipo,
+  bloco,
+  pavimento: 0,
+  pcd: true,
+}));
+
+const salasPrimeiroAndar = [
+  [
+    'PAR-1-SEC-ACESSO-RESTRITO',
+    'Acesso Restrito (Ala Secretaria - 1º Andar)',
+    'Acesso Restrito (1º)',
+    [-38.574535, -3.766663],
+    'servico',
+    'A',
+  ],
+  [
+    'PAR-1-CPA',
+    'Comissão Própria de Avaliação — CPA (1º Andar)',
+    'Comissão Própria de Avaliação (1º)',
+    [-38.574525, -3.76669],
+    'atendimento',
+    'A',
+  ],
+  [
+    'PAR-1-AREA-DESCANSO',
+    'Área de Descanso / Mesas (Ala Secretaria - 1º Andar)',
+    'Área de Descanso (1º)',
+    [-38.574565, -3.766679],
+    'convivencia',
+    'A',
+  ],
+  [
+    'PAR-1-MERCADO',
+    'Mercado (Ala Secretaria - 1º Andar)',
+    'Mercado (1º)',
+    [-38.574534, -3.766708],
+    'alimentacao',
+    'A',
+  ],
+  [
+    'PAR-1-WC-MASC-SEC',
+    'WC Masculino (Ala Secretaria - 1º Andar)',
+    'WC Masc Secretaria (1º)',
+    [-38.574548, -3.766736],
+    'banheiro_pcd',
+    'A',
+  ],
+  [
+    'PAR-1-WC-FEM-SEC',
+    'WC Feminino (Ala Secretaria - 1º Andar)',
+    'WC Fem Secretaria (1º)',
+    [-38.574559, -3.766757],
+    'banheiro_pcd',
+    'A',
+  ],
+  [
+    'PAR-1-SPTI',
+    'SPTI — Sala de Professores de T.I. (1º Andar)',
+    'SPTI — Sala Prof. T.I. (1º)',
+    [-38.574585, -3.766761],
+    'coordenacao',
+    'A',
+  ],
+  [
+    'PAR-1-PE',
+    'P.E. — Pesquisa e Extensão (1º Andar)',
+    'P.E. — Pesquisa e Extensão (1º)',
+    [-38.574571, -3.76678],
+    'coordenacao',
+    'A',
+  ],
+  [
+    'PAR-1-COORD-EAD',
+    'Coordenação Polo EAD / SPTI (1º Andar)',
+    'Coordenação Polo EAD / SPTI (1º)',
+    [-38.574596, -3.766782],
+    'coordenacao',
+    'A',
+  ],
+  [
+    'PAR-1-1H101',
+    '1H101 — Análise Sensorial (Bloco H - 1º Andar)',
+    '1H101 — Análise Sensorial (1º)',
+    [-38.57469, -3.76704],
+    'laboratorio',
+    'H',
+  ],
+  [
+    'PAR-1-2H101',
+    '2H101 — Práticas Dietéticas (Bloco H - 1º Andar)',
+    '2H101 — Práticas Dietéticas (1º)',
+    [-38.574712, -3.767082],
+    'laboratorio',
+    'H',
+  ],
+  [
+    'PAR-1-H102',
+    'H102 — Laboratório de Anatomia Sintética (Bloco H - 1º Andar)',
+    'H102 — Lab. de Anatomia Sintética (1º)',
+    [-38.574741, -3.767138],
+    'laboratorio',
+    'H',
+  ],
+  [
+    'PAR-1-H103',
+    'Sala H103 (Bloco H - 1º Andar)',
+    'Sala H103 (1º)',
+    [-38.57477, -3.767194],
+    'sala',
+    'H',
+  ],
+  [
+    'PAR-1-BEBEDOURO-H',
+    'Bebedouro (Bloco H - 1º Andar)',
+    'Bebedouro H (1º)',
+    [-38.574831, -3.767314],
+    'servico',
+    'H',
+  ],
+  [
+    'PAR-1-WC-FEM-H',
+    'WC Feminino (Bloco H - 1º Andar)',
+    'WC Fem H (1º)',
+    [-38.574848, -3.767198],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-1-WC-PCD-FEM-H',
+    'WC PCD Feminino (Bloco H - 1º Andar)',
+    'WC PCD Fem H (1º)',
+    [-38.574862, -3.767227],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-1-WC-PCD-MASC-H',
+    'WC PCD Masculino (Bloco H - 1º Andar)',
+    'WC PCD Masc H (1º)',
+    [-38.574891, -3.767283],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-1-WC-MASC-H',
+    'WC Masculino (Bloco H - 1º Andar)',
+    'WC Masc H (1º)',
+    [-38.574905, -3.767311],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-1-WC-MASC-TORRE',
+    'Banheiro Masculino & Bebedouro (Torre - 1º Andar)',
+    'WC Masc / Bebedouro (1º)',
+    [-38.57479, -3.766958],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-1-WC-FEM-TORRE',
+    'Banheiro Feminino (Torre - 1º Andar)',
+    'WC Fem (1º)',
+    [-38.574815, -3.767007],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-1-E101',
+    'Sala E101 (Bloco E - 1º Andar)',
+    'Sala E101 (1º)',
+    [-38.575072, -3.766883],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-1-E102',
+    'Sala E102 (Bloco E - 1º Andar)',
+    'Sala E102 (1º)',
+    [-38.574922, -3.766961],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-1-E103',
+    'Sala E103 (Bloco E - 1º Andar)',
+    'Sala E103 (1º)',
+    [-38.574979, -3.766851],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-1-E104',
+    'Sala E104 (Bloco E - 1º Andar)',
+    'Sala E104 (1º)',
+    [-38.574859, -3.766913],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-1-F101',
+    'F101 — Laboratório de Informática (Bloco F - 1º Andar)',
+    'F101 — Laboratório de Informática (1º)',
+    [-38.575186, -3.76682],
+    'laboratorio',
+    'F',
+  ],
+  [
+    'PAR-1-F102',
+    'F102 — Laboratório de Informática (Bloco F - 1º Andar)',
+    'F102 — Laboratório de Informática (1º)',
+    [-38.575208, -3.766862],
+    'laboratorio',
+    'F',
+  ],
+  [
+    'PAR-1-F103',
+    'F103 — Habilidades Fisioterapêuticas (Bloco F - 1º Andar)',
+    'F103 — Habilidades Fisioterapêuticas (1º)',
+    [-38.575229, -3.766904],
+    'laboratorio',
+    'F',
+  ],
+  [
+    'PAR-1-F104',
+    'Sala F104 (Bloco F - 1º Andar)',
+    'Sala F104 (1º)',
+    [-38.575251, -3.766946],
+    'sala',
+    'F',
+  ],
+  [
+    'PAR-1-F105',
+    'Sala F105 (Bloco F - 1º Andar)',
+    'Sala F105 (1º)',
+    [-38.575273, -3.766988],
+    'sala',
+    'F',
+  ],
+  [
+    'PAR-1-F106',
+    'Sala F106 (Bloco F - 1º Andar)',
+    'Sala F106 (1º)',
+    [-38.575261, -3.767061],
+    'sala',
+    'F',
+  ],
+].map(([id, nome, rotulo, coord, tipo, bloco]) => ({
+  id,
+  nome,
+  rotulo,
+  coord,
+  camada: 'rotulos_salas',
+  tipo,
+  bloco,
+  pavimento: 1,
+  pcd: true,
+}));
+
+const salasSegundoAndar = [
+  [
+    'PAR-2-H201',
+    'Sala H201 (Bloco H - 2º Andar)',
+    'Sala H201 (2º)',
+    [-38.57469, -3.76704],
+    'sala',
+    'H',
+  ],
+  [
+    'PAR-2-H202',
+    'Sala H202 (Bloco H - 2º Andar)',
+    'Sala H202 (2º)',
+    [-38.574716, -3.767089],
+    'sala',
+    'H',
+  ],
+  [
+    'PAR-2-H203',
+    'Sala H203 (Bloco H - 2º Andar)',
+    'Sala H203 (2º)',
+    [-38.574741, -3.767138],
+    'sala',
+    'H',
+  ],
+  [
+    'PAR-2-H204',
+    'Sala H204 (Bloco H - 2º Andar)',
+    'Sala H204 (2º)',
+    [-38.574766, -3.767187],
+    'sala',
+    'H',
+  ],
+  [
+    'PAR-2-H205',
+    'Sala H205 (Bloco H - 2º Andar)',
+    'Sala H205 (2º)',
+    [-38.574791, -3.767236],
+    'sala',
+    'H',
+  ],
+  [
+    'PAR-2-BEBEDOURO-H',
+    'Bebedouro (Bloco H - 2º Andar)',
+    'Bebedouro H (2º)',
+    [-38.574831, -3.767314],
+    'servico',
+    'H',
+  ],
+  [
+    'PAR-2-WC-FEM-H',
+    'WC Feminino (Bloco H - 2º Andar)',
+    'WC Fem H (2º)',
+    [-38.574848, -3.767198],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-2-WC-PCD-FEM-H',
+    'WC PCD Feminino (Bloco H - 2º Andar)',
+    'WC PCD Fem H (2º)',
+    [-38.574862, -3.767227],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-2-WC-PCD-MASC-H',
+    'WC PCD Masculino (Bloco H - 2º Andar)',
+    'WC PCD Masc H (2º)',
+    [-38.574891, -3.767283],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-2-WC-MASC-H',
+    'WC Masculino (Bloco H - 2º Andar)',
+    'WC Masc H (2º)',
+    [-38.574905, -3.767311],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-2-WC-MASC-TORRE',
+    'Banheiro Masculino & Bebedouro (Torre - 2º Andar)',
+    'WC Masc / Bebedouro (2º)',
+    [-38.57479, -3.766958],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-2-WC-FEM-TORRE',
+    'Banheiro Feminino (Torre - 2º Andar)',
+    'WC Fem (2º)',
+    [-38.574815, -3.767007],
+    'banheiro_pcd',
+    'H',
+  ],
+  [
+    'PAR-2-E201',
+    'Sala E201 (Bloco E - 2º Andar)',
+    'Sala E201 (2º)',
+    [-38.575072, -3.766883],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-2-E202',
+    'Sala E202 (Bloco E - 2º Andar)',
+    'Sala E202 (2º)',
+    [-38.57502, -3.76691],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-2-E203',
+    'Sala E203 (Bloco E - 2º Andar)',
+    'Sala E203 (2º)',
+    [-38.574969, -3.766936],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-2-E204',
+    'Sala E204 (Bloco E - 2º Andar)',
+    'Sala E204 (2º)',
+    [-38.574917, -3.766963],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-2-E205',
+    'Sala E205 (Bloco E - 2º Andar)',
+    'Sala E205 (2º)',
+    [-38.575005, -3.766838],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-2-E206',
+    'Sala E206 (Bloco E - 2º Andar)',
+    'Sala E206 (2º)',
+    [-38.574947, -3.766868],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-2-E207-II',
+    'Sala E207-II (Bloco E - 2º Andar)',
+    'Sala E207 (II) (2º)',
+    [-38.574885, -3.7669],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-2-E207-I',
+    'Sala E207-I (Bloco E - 2º Andar)',
+    'Sala E207 (I) (2º)',
+    [-38.574838, -3.766924],
+    'sala',
+    'E',
+  ],
+  [
+    'PAR-2-F201',
+    'Sala F201 (Bloco F - 2º Andar)',
+    'Sala F201 (2º)',
+    [-38.575186, -3.76682],
+    'sala',
+    'F',
+  ],
+  [
+    'PAR-2-F202',
+    'Sala F202 (Bloco F - 2º Andar)',
+    'Sala F202 (2º)',
+    [-38.575208, -3.766862],
+    'sala',
+    'F',
+  ],
+  [
+    'PAR-2-F203',
+    'Sala F203 (Bloco F - 2º Andar)',
+    'Sala F203 (2º)',
+    [-38.575229, -3.766904],
+    'sala',
+    'F',
+  ],
+  [
+    'PAR-2-F204',
+    'Sala F204 (Bloco F - 2º Andar)',
+    'Sala F204 (2º)',
+    [-38.575251, -3.766946],
+    'sala',
+    'F',
+  ],
+  [
+    'PAR-2-F205',
+    'Sala F205 (Bloco F - 2º Andar)',
+    'Sala F205 (2º)',
+    [-38.575273, -3.766988],
+    'sala',
+    'F',
+  ],
+  [
+    'PAR-2-F206',
+    'Sala F206 (Bloco F - 2º Andar)',
+    'Sala F206 (2º)',
+    [-38.575261, -3.767061],
+    'sala',
+    'F',
+  ],
+].map(([id, nome, rotulo, coord, tipo, bloco]) => ({
+  id,
+  nome,
+  rotulo,
+  coord,
+  camada: 'rotulos_salas',
+  tipo,
+  bloco,
+  pavimento: 2,
+  pcd: true,
+}));
+
+// Índice rápido de coordenadas para garantir encaixe exato entre nós e arestas
+const coordsPorId = new Map();
+for (const no of [
+  ...nosEntradasEJuncao,
+  ...salasTerreo,
+  ...salasPrimeiroAndar,
+  ...salasSegundoAndar,
+]) {
+  coordsPorId.set(no.id, no.coord);
+}
+
+function criarCorredor(id, nome, rotulo, source, target, pavimento = 0, pcd = true, extras = {}) {
+  const c1 = coordsPorId.get(source);
+  const c2 = coordsPorId.get(target);
+  if (!c1 || !c2) {
+    throw new Error(`Nó inexistente ao criar corredor ${id}: ${source} -> ${target}`);
   }
+  const coords = [c1, c2];
+  const dist = getDistance(c1, c2);
+  const weight = extras.transicao_andar
+    ? Math.max(4.0, Number(dist.toFixed(1)))
+    : Math.max(0.1, Number(dist.toFixed(1)));
   return {
     type: 'Feature',
     id,
@@ -722,138 +1857,197 @@ function criarCorredor(
       camada: 'corredores',
       source,
       target,
-      weight: Number(pesoTotal.toFixed(1)),
+      weight,
       pavimento,
       acessivel_pcd: pcd,
+      transicao_andar: Boolean(extras.transicao_andar),
       ...extras,
     },
   };
 }
 
+function conectarCadeia(prefixo, rotulo, bloco, pavimento, nodeIds, pcd = true, extras = {}) {
+  const segmentos = [];
+  for (let i = 0; i < nodeIds.length - 1; i += 1) {
+    const src = nodeIds[i];
+    const tgt = nodeIds[i + 1];
+    segmentos.push(
+      criarCorredor(
+        `${prefixo}-${i + 1}`,
+        `${rotulo} (${src} <-> ${tgt})`,
+        rotulo,
+        src,
+        tgt,
+        pavimento,
+        pcd,
+        {
+          bloco,
+          ...extras,
+        }
+      )
+    );
+  }
+  return segmentos;
+}
+
 // ============================================================================
-// 2. CAMADA 02: CORREDORES DO TÉRREO (pavimento = 0)
+// 4. CORREDORES E RAMAIS POR PAVIMENTO (100% SEGMENTADOS NÓ-A-NÓ)
 // ============================================================================
 const camada02 = {
   type: 'FeatureCollection',
   name: '02_corredores_centerlines',
   features: [
-    criarCorredor(
-      'PAR-CORR-EIXO-ESQUERDO',
-      'Corredor Principal Esquerdo (Entrada -> LTD -> Secretaria -> Cantina -> Topo)',
-      'Corredor Principal',
+    // Eixo Esquerdo Principal
+    ...conectarCadeia('PAR-CORR-EIXO-ESQ', 'Corredor Principal', 'A', 0, [
       'PAR-T-PORTARIA',
-      'PAR-T-AUDITORIO',
-      [
-        pEntrada,
-        pL_Matricula,
-        pL_Hub,
-        pL_Banheiros1,
-        pL_LabGestao,
-        pL_TransSul,
-        pL_Elevador,
-        pL_Secretaria,
-        pL_Cantina,
-        pL_Praca,
-        pL_Rampa1,
-        pL_RamalH,
-        pL_BlocoE,
-      ],
-      0,
-      true
-    ),
-    criarCorredor(
-      'PAR-CORR-EIXO-DIREITO',
-      'Corredor Principal Direito (Coordenação -> Refeitório -> Biblioteca -> Bloco F)',
-      'Corredor Direito',
-      'PAR-T-COORDENACAO',
+      'PAR-T-JUNC-MATRICULA',
+      'PAR-T-JUNC-HUB',
+      'PAR-T-JUNC-BANHEIRO-FAMILIA',
+      'PAR-T-JUNC-BANHEIROS-ENTRADA',
+      'PAR-T-JUNC-LAB-GESTAO',
+      'PAR-T-JUNC-LTD',
+      'PAR-T-JUNC-ELEVADOR-SEC',
+      'PAR-T-JUNC-SECRETARIA',
+      'PAR-T-JUNC-ESCADA-SEC',
+      'PAR-T-JUNC-NAE',
+      'PAR-T-JUNC-CANTINA',
+      'PAR-T-JUNC-MESAS',
+      'PAR-T-JUNC-ESQ-SUL-H',
+      'PAR-T-JUNC-ESQ-CURVA-H',
+      'PAR-T-RAMPA-PCD-1',
+      'PAR-T-JUNC-PILOTIS-SO',
+      'PAR-T-JUNC-E-OESTE',
+      'PAR-T-TORRE-CENTRAL',
+    ]),
+    // Rampa PCD 2 (Cantina <-> Praça <-> Torre Central)
+    ...conectarCadeia('PAR-CORR-RAMPA-PCD-2', 'Rampa PCD 2', 'CENTRAL', 0, [
+      'PAR-T-JUNC-CANTINA',
+      'PAR-T-JUNC-CANTINA-R2',
+      'PAR-T-JUNC-PRACA-R2',
+      'PAR-T-RAMPA-PCD-2',
+      'PAR-T-JUNC-BANHEIRO-PATIO',
+      'PAR-T-TORRE-CENTRAL',
+    ]),
+    // Transversal Sul (LTD -> NPJ -> Coordenação)
+    ...conectarCadeia('PAR-CORR-TRANSV-SUL', 'Transversal Coordenação', 'A', 0, [
+      'PAR-T-JUNC-LTD',
+      'PAR-T-JUNC-ASSISTENCIA',
+      'PAR-T-JUNC-COORDENACAO',
+    ]),
+    // Praça Central -> Biblioteca
+    ...conectarCadeia('PAR-CORR-PRACA-BIB', 'Rampa PCD 2 <-> Praça <-> Biblioteca', 'CENTRAL', 0, [
+      'PAR-T-JUNC-PRACA-R2',
+      'PAR-T-PRACA-CENTRAL',
+      'PAR-T-JUNC-BIBLIOTECA-PRACA',
+    ]),
+    // Eixo Direito Principal
+    ...conectarCadeia('PAR-CORR-EIXO-DIR', 'Corredor Direito', 'C', 0, [
+      'PAR-T-JUNC-COORDENACAO',
+      'PAR-T-JUNC-REFEITORIO',
+      'PAR-T-JUNC-BLOCO-D-DIR',
+      'PAR-T-JUNC-C01',
+      'PAR-T-JUNC-BIBLIOTECA-PRACA',
+      'PAR-T-JUNC-BIBLIOTECA',
+      'PAR-T-JUNC-NTI',
+      'PAR-T-JUNC-RAMPA-F',
+      'PAR-T-JUNC-E-LESTE',
+      'PAR-T-JUNC-F01',
+      'PAR-T-JUNC-F02',
+      'PAR-T-JUNC-F03-TOP',
+      'PAR-T-JUNC-F03',
       'PAR-T-PILAR-F',
-      [
-        pR_Coord,
-        pR_Refeitorio,
-        pR_BlocoD,
-        pR_BlocoC,
-        pR_Praca,
-        pR_Biblioteca,
-        pR_Acesso1,
-        pR_BlocoE,
-        pR_Auditorio,
-        pR_Topo,
-      ],
-      0,
-      true
-    ),
-    criarCorredor(
-      'PAR-CORR-TRANSVERSAL-SUL',
-      'Corredor Transversal Sul (Entrada/LTD -> Escritório de Assistência Jurídica -> Coordenação)',
-      'Transversal Coordenação',
-      'PAR-T-LTD',
-      'PAR-T-COORDENACAO',
-      [pL_TransSul, pMeioAssist, pR_Coord],
-      0,
-      true
-    ),
-    criarCorredor(
-      'PAR-CORR-TRANSVERSAL-PRACA',
-      'Travessia da Praça Principal (Corredor Esquerdo -> Praça -> Corredor Direito)',
-      'Travessia Praça',
-      'PAR-T-MESAS',
-      'PAR-T-BIBLIOTECA',
-      [pL_Praca, pPraca_Rampa2, sPraca, pR_Praca],
-      0,
-      true
-    ),
-    criarCorredor(
-      'PAR-CORR-TRANSVERSAL-BLOCO-E',
-      'Corredor do Bloco E — Térreo',
-      'Corredor Bloco E',
-      'PAR-T-BLOCO-E',
-      'PAR-T-PILAR-F',
-      [pL_BlocoE, pRampa2_Topo, sBlocoE, pR_BlocoE],
-      0,
-      true
-    ),
-    criarCorredor(
-      'PAR-CORR-TOPO-AUDITORIO-BLOCO-F',
-      'Corredor Frontal do Auditório (Torre Central <-> Auditório <-> Bloco F)',
-      'Acesso Auditório',
-      'PAR-T-AUDITORIO',
-      'PAR-T-PILAR-F',
-      [pRampa2_Topo, pEstac_Conexao, pAuditorio_Esq, pTopoAuditorio, pR_Auditorio],
-      0,
-      true
-    ),
-    criarCorredor(
-      'PAR-CORR-RAMAL-BLOCO-H',
-      'Corredor Interno do Bloco H — Térreo',
-      'Corredor Bloco H',
-      'PAR-T-CANTINA',
-      'PAR-T-BLOCO-H',
-      [pL_RamalH, pH_Base, pH_Acesso, pH_Topo],
-      0,
-      true
-    ),
-    criarCorredor(
+      'PAR-T-F04',
+    ]),
+    // Bloco D
+    ...conectarCadeia('PAR-CORR-BLOCO-D', 'Corredor Bloco D', 'D', 0, [
+      'PAR-T-JUNC-BLOCO-D-DIR',
+      'PAR-T-JUNC-D12',
+      'PAR-T-JUNC-D34',
+      'PAR-T-DHL',
+    ]),
+    // Bloco E (inclui Bebedouro Bloco E na cabeceira leste)
+    ...conectarCadeia('PAR-CORR-BLOCO-E', 'Corredor Bloco E', 'E', 0, [
+      'PAR-T-TORRE-CENTRAL',
+      'PAR-T-JUNC-E49',
+      'PAR-T-JUNC-ESAUDE8',
+      'PAR-T-JUNC-E37',
+      'PAR-T-JUNC-E2V',
+      'PAR-T-JUNC-E26',
+      'PAR-T-JUNC-E15',
+      'PAR-T-BEBEDOURO-E',
+      'PAR-T-JUNC-E-LESTE',
+    ]),
+    // Topo Auditório -> Bloco F
+    ...conectarCadeia('PAR-CORR-TOPO-AUD', 'Acesso Auditório', 'E', 0, [
+      'PAR-T-TORRE-CENTRAL',
+      'PAR-T-JUNC-PASSAGEM-H',
+      'PAR-T-JUNC-AUDITORIO-SUL',
+      'PAR-T-JUNC-AUDITORIO',
+      'PAR-T-JUNC-F03-TOP',
+    ]),
+    // Passagem sob Pilotis Bloco H -> Estacionamento 1
+    ...conectarCadeia(
       'PAR-CORR-RAMAL-ESTACIONAMENTO',
-      'Passarela de Acesso ao Estacionamento (Passagem Inferior sob o Bloco H)',
       'Passagem sob Bloco H',
-      'PAR-T-ENTRADA-ESTACIONAMENTO',
-      'PAR-T-PASSAGEM-BLOCO-H',
-      [sEstacionamento, pPassagemH, pEstac_Conexao],
+      'H',
       0,
+      ['PAR-T-JUNC-PASSAGEM-H', 'PAR-T-PASSAGEM-BLOCO-H', 'PAR-T-ENTRADA-ESTACIONAMENTO'],
       true,
-      {
-        tipo_passagem: 'sob_edificacao',
-        observacao:
-          'Passa por baixo do Bloco H (pilotis), sem conexão direta com o corredor interno do Bloco H',
-      }
+      { tipo_passagem: 'sob_edificacao' }
     ),
+    // Acessos Externos / Estacionamentos
+    criarCorredor(
+      'PAR-RAMAL-ESTAC1-PORTARIA',
+      'Estac. 1 <-> Portaria',
+      '',
+      'PAR-T-PORTARIA',
+      'PAR-T-ESTAC1-ENTRADA',
+      0,
+      true
+    ),
+    criarCorredor(
+      'PAR-RAMAL-ESTAC1-SAIDA',
+      'Estac. 1 Entrada <-> Saída',
+      '',
+      'PAR-T-ESTAC1-ENTRADA',
+      'PAR-T-ESTAC1-SAIDA',
+      0,
+      true
+    ),
+    criarCorredor(
+      'PAR-RAMAL-ESTAC1-PATIO',
+      'Estac. 1 Entrada <-> Pátio',
+      '',
+      'PAR-T-ESTAC1-ENTRADA',
+      'PAR-T-ESTACIONAMENTO-1',
+      0,
+      true
+    ),
+    criarCorredor(
+      'PAR-RAMAL-ESTAC2-PORTARIA',
+      'Estac. 2 <-> Portaria',
+      '',
+      'PAR-T-PORTARIA',
+      'PAR-T-ESTAC2-ACESSO',
+      0,
+      true
+    ),
+    criarCorredor(
+      'PAR-RAMAL-ESTAC2-PATIO',
+      'Estac. 2 QR <-> Pátio',
+      '',
+      'PAR-T-ESTAC2-ACESSO',
+      'PAR-T-ESTACIONAMENTO-2',
+      0,
+      true
+    ),
+    // Ramais de Portas — Térreo
     criarCorredor(
       'PAR-RAMAL-MATRICULA',
       'Acesso Sala de Matrícula',
       '',
-      'PAR-T-PORTARIA',
+      'PAR-T-JUNC-MATRICULA',
       'PAR-T-MATRICULA',
-      [pL_Matricula, sMatricula],
       0,
       true
     ),
@@ -861,9 +2055,17 @@ const camada02 = {
       'PAR-RAMAL-HUB',
       'Acesso Hub de Carreiras',
       '',
-      'PAR-T-PORTARIA',
+      'PAR-T-JUNC-HUB',
       'PAR-T-HUB-CARREIRAS',
-      [pL_Hub, sHubCarreiras],
+      0,
+      true
+    ),
+    criarCorredor(
+      'PAR-RAMAL-BANHEIRO-FAMILIA',
+      'Acesso Banheiro Família',
+      '',
+      'PAR-T-JUNC-BANHEIRO-FAMILIA',
+      'PAR-T-BANHEIRO-FAMILIA',
       0,
       true
     ),
@@ -871,69 +2073,64 @@ const camada02 = {
       'PAR-RAMAL-BANHEIROS1',
       'Acesso Banheiros Entrada',
       '',
-      'PAR-T-PORTARIA',
+      'PAR-T-JUNC-BANHEIROS-ENTRADA',
       'PAR-T-BANHEIROS-ENTRADA',
-      [pL_Banheiros1, sBanheiros1],
       0,
       true
     ),
     criarCorredor(
       'PAR-RAMAL-LAB-GESTAO',
-      'Acesso Lab. Práticas de Gestão',
+      'Acesso LPG',
       '',
-      'PAR-T-PORTARIA',
+      'PAR-T-JUNC-LAB-GESTAO',
       'PAR-T-LAB-GESTAO',
-      [pL_LabGestao, sLabGestao],
       0,
       true
     ),
-    criarCorredor(
-      'PAR-RAMAL-LTD',
-      'Acesso Laboratório LTD',
-      '',
-      'PAR-T-PORTARIA',
-      'PAR-T-LTD',
-      [pL_LTD, sLTD],
-      0,
-      true
-    ),
+    criarCorredor('PAR-RAMAL-LTD', 'Acesso LTD', '', 'PAR-T-JUNC-LTD', 'PAR-T-LTD', 0, true),
     criarCorredor(
       'PAR-RAMAL-ASSISTENCIA',
-      'Acesso Escritório de Assistência Jurídica',
+      'Acesso NPJ',
       '',
-      'PAR-T-LTD',
+      'PAR-T-JUNC-ASSISTENCIA',
       'PAR-T-ASSISTENCIA',
-      [pMeioAssist, sAssistencia],
       0,
       true
     ),
     criarCorredor(
       'PAR-RAMAL-ELEVADOR-SECRETARIA',
-      'Acesso Elevador Acessível PCD (Secretaria / LTD)',
+      'Acesso Elevador Secretaria',
       '',
-      'PAR-T-LTD',
+      'PAR-T-JUNC-ELEVADOR-SEC',
       'PAR-T-ELEVADOR-SECRETARIA',
-      [pL_Elevador, sElevadorSecretaria],
       0,
       true
     ),
     criarCorredor(
       'PAR-RAMAL-SECRETARIA',
-      'Acesso Secretaria do Aluno',
+      'Acesso Secretaria (Térreo)',
       '',
-      'PAR-T-LTD',
+      'PAR-T-JUNC-SECRETARIA',
       'PAR-T-SECRETARIA',
-      [pL_Secretaria, sSecretaria],
       0,
       true
     ),
+    criarCorredor('PAR-RAMAL-SEP', 'Acesso SEP', '', 'PAR-T-JUNC-SECRETARIA', 'PAR-T-SEP', 0, true),
     criarCorredor(
-      'PAR-RAMAL-SAP',
-      'Acesso SAP — Serviço de Apoio Psicopedagógico',
+      'PAR-RAMAL-ESCADA-SECRETARIA',
+      'Acesso Escada Secretaria',
       '',
-      'PAR-T-LTD',
-      'PAR-T-SAP',
-      [pL_Secretaria, sSAP],
+      'PAR-T-JUNC-ESCADA-SEC',
+      'PAR-T-ESCADA-SECRETARIA',
+      0,
+      false
+    ),
+    criarCorredor(
+      'PAR-RAMAL-NAE',
+      'Acesso NAE (Térreo)',
+      '',
+      'PAR-T-JUNC-NAE',
+      'PAR-T-NAE',
       0,
       true
     ),
@@ -941,79 +2138,53 @@ const camada02 = {
       'PAR-RAMAL-CANTINA',
       'Acesso Cantina',
       '',
-      'PAR-T-SECRETARIA',
+      'PAR-T-JUNC-CANTINA',
       'PAR-T-CANTINA',
-      [pL_Cantina, sCantina],
-      0,
-      true
-    ),
-    criarCorredor(
-      'PAR-RAMAL-ACESSO-H',
-      'Acesso 1º Andar (Bloco H)',
-      '',
-      'PAR-T-BLOCO-H',
-      'PAR-T-ACESSO-H',
-      [pH_Acesso, sAcessoH],
-      0,
-      false
-    ),
-    criarCorredor(
-      'PAR-RAMAL-BLOCO-H-SALA',
-      'Acesso Salas Bloco H (Térreo)',
-      '',
-      'PAR-T-CANTINA',
-      'PAR-T-BLOCO-H',
-      [grid(1.04, S_BLOCO_H), sBlocoH],
       0,
       true
     ),
     criarCorredor(
       'PAR-RAMAL-MESAS',
-      'Acesso Área de Mesas (Cantina)',
+      'Acesso Área de Mesas',
       '',
-      'PAR-T-CANTINA',
+      'PAR-T-JUNC-MESAS',
       'PAR-T-MESAS',
-      [pL_Praca, sMesas],
       0,
       true
     ),
     criarCorredor(
       'PAR-RAMAL-BANHEIRO2',
-      'Acesso Banheiro Pátio',
+      'Acesso Banheiros Pátio',
       '',
-      'PAR-T-MESAS',
+      'PAR-T-JUNC-BANHEIRO-PATIO',
       'PAR-T-BANHEIRO-PATIO',
-      [pL_Banheiro2, sBanheiro2],
       0,
       true
     ),
     criarCorredor(
       'PAR-RAMAL-ACESSO-ESQ',
-      'Acesso 1º Andar (Escada Central)',
+      'Acesso Escada Central (Térreo)',
       '',
-      'PAR-T-MESAS',
+      'PAR-T-TORRE-CENTRAL',
       'PAR-T-ESCADA-F',
-      [pL_Acesso1, sAcessoEsq],
       0,
       false
     ),
     criarCorredor(
       'PAR-RAMAL-AUDITORIO',
-      'Entrada do Auditório',
+      'Acesso Auditório Principal',
       '',
-      'PAR-T-BLOCO-E',
+      'PAR-T-JUNC-AUDITORIO',
       'PAR-T-AUDITORIO',
-      [pTopoAuditorio, sAuditorio],
       0,
       true
     ),
     criarCorredor(
       'PAR-RAMAL-COORDENACAO',
-      'Entrada Coordenação',
+      'Acesso Coordenação',
       '',
-      'PAR-T-ASSISTENCIA',
+      'PAR-T-JUNC-COORDENACAO',
       'PAR-T-COORDENACAO',
-      [pR_Coord, sCoordenacao],
       0,
       true
     ),
@@ -1021,1167 +2192,824 @@ const camada02 = {
       'PAR-RAMAL-REFEITORIO',
       'Acesso Refeitório dos Professores',
       '',
-      'PAR-T-COORDENACAO',
+      'PAR-T-JUNC-REFEITORIO',
       'PAR-T-REFEITORIO',
-      [pR_Refeitorio, sRefeitorio],
       0,
       true
     ),
     criarCorredor(
-      'PAR-RAMAL-BLOCO-D',
-      'Acesso Bloco D',
+      'PAR-RAMAL-C02',
+      'Acesso Sala C02',
       '',
-      'PAR-T-COORDENACAO',
-      'PAR-T-BLOCO-D',
-      [pR_BlocoD, sBlocoD],
+      'PAR-T-JUNC-BLOCO-D-DIR',
+      'PAR-T-C02',
       0,
       true
     ),
-    criarCorredor(
-      'PAR-RAMAL-BLOCO-C',
-      'Acesso Bloco C (Térreo)',
-      '',
-      'PAR-T-BLOCO-D',
-      'PAR-T-BLOCO-C',
-      [pR_BlocoC, sBlocoC],
-      0,
-      true
-    ),
+    criarCorredor('PAR-RAMAL-D01', 'Acesso Sala D01', '', 'PAR-T-JUNC-D12', 'PAR-T-D01', 0, true),
+    criarCorredor('PAR-RAMAL-D02', 'Acesso Sala D02', '', 'PAR-T-JUNC-D12', 'PAR-T-D02', 0, true),
+    criarCorredor('PAR-RAMAL-D03', 'Acesso Sala D03', '', 'PAR-T-JUNC-D34', 'PAR-T-D03', 0, true),
+    criarCorredor('PAR-RAMAL-D04', 'Acesso Sala D04', '', 'PAR-T-JUNC-D34', 'PAR-T-D04', 0, true),
+    criarCorredor('PAR-RAMAL-C01', 'Acesso Sala C01', '', 'PAR-T-JUNC-C01', 'PAR-T-C01', 0, true),
     criarCorredor(
       'PAR-RAMAL-BIBLIOTECA',
-      'Entrada Biblioteca',
+      'Acesso Biblioteca',
       '',
-      'PAR-T-BLOCO-C',
+      'PAR-T-JUNC-BIBLIOTECA',
       'PAR-T-BIBLIOTECA',
-      [pR_Biblioteca, sBiblioteca],
       0,
       true
     ),
+    criarCorredor('PAR-RAMAL-NTI', 'Acesso NTI', '', 'PAR-T-JUNC-NTI', 'PAR-T-NTI', 0, true),
     criarCorredor(
       'PAR-RAMAL-ACESSO-DIR',
-      'Acesso 1º Andar (Rampa / Elevador Acessível PCD)',
+      'Acesso Rampa NTI / Bloco F',
       '',
-      'PAR-T-BIBLIOTECA',
+      'PAR-T-JUNC-RAMPA-F',
       'PAR-T-RAMPA-F',
-      [pR_Acesso1, sAcessoDir],
       0,
       true
     ),
+    criarCorredor('PAR-RAMAL-E04', 'Acesso Sala E04', '', 'PAR-T-JUNC-E49', 'PAR-T-E04', 0, true),
+    criarCorredor('PAR-RAMAL-E09', 'Acesso Sala E09', '', 'PAR-T-JUNC-E49', 'PAR-T-E09', 0, true),
+    criarCorredor(
+      'PAR-RAMAL-LAB-SAUDE',
+      'Acesso Lab. Saúde',
+      '',
+      'PAR-T-JUNC-ESAUDE8',
+      'PAR-T-LAB-SAUDE',
+      0,
+      true
+    ),
+    criarCorredor(
+      'PAR-RAMAL-E08',
+      'Acesso Sala E08',
+      '',
+      'PAR-T-JUNC-ESAUDE8',
+      'PAR-T-E08',
+      0,
+      true
+    ),
+    criarCorredor('PAR-RAMAL-E03', 'Acesso Sala E03', '', 'PAR-T-JUNC-E37', 'PAR-T-E03', 0, true),
+    criarCorredor('PAR-RAMAL-E07', 'Acesso Sala E07', '', 'PAR-T-JUNC-E37', 'PAR-T-E07', 0, true),
+    criarCorredor(
+      'PAR-RAMAL-E02-I',
+      'Acesso Sala 1E02',
+      '',
+      'PAR-T-JUNC-E2V',
+      'PAR-T-E02-I',
+      0,
+      true
+    ),
+    criarCorredor(
+      'PAR-RAMAL-VESTIARIO',
+      'Acesso Vestiário',
+      '',
+      'PAR-T-JUNC-E2V',
+      'PAR-T-VESTIARIO',
+      0,
+      true
+    ),
+    criarCorredor(
+      'PAR-RAMAL-E02-II',
+      'Acesso Sala 2E02',
+      '',
+      'PAR-T-JUNC-E26',
+      'PAR-T-E02-II',
+      0,
+      true
+    ),
+    criarCorredor('PAR-RAMAL-E06', 'Acesso Sala E06', '', 'PAR-T-JUNC-E26', 'PAR-T-E06', 0, true),
+    criarCorredor('PAR-RAMAL-E01', 'Acesso Sala E01', '', 'PAR-T-JUNC-E15', 'PAR-T-E01', 0, true),
+    criarCorredor('PAR-RAMAL-E05', 'Acesso Sala E05', '', 'PAR-T-JUNC-E15', 'PAR-T-E05', 0, true),
     criarCorredor(
       'PAR-RAMAL-BANHEIROS-F',
-      'Acesso Banheiros Bloco F (Térreo)',
+      'Acesso Banheiros Bloco F',
       '',
-      'PAR-T-PILAR-F',
+      'PAR-T-JUNC-E-LESTE',
       'PAR-T-BANHEIROS-F',
-      [pR_BanheirosF, sBanheirosF],
       0,
       true
     ),
-    criarCorredor(
-      'PAR-CORR-RAMPA-PCD-2',
-      'Caminho Rampa Acessível PCD 2 (Cantina / Praça <-> Bloco E)',
-      'Rampa PCD 2',
-      'PAR-T-CANTINA',
-      'PAR-T-BLOCO-E',
-      [pL_Cantina, pRampa2_Base, pPraca_Rampa2, pRampa2_Meio, pL_Banheiro2, pRampa2_Topo],
-      0,
-      true
-    ),
+    criarCorredor('PAR-RAMAL-F01', 'Acesso Sala F01', '', 'PAR-T-JUNC-F01', 'PAR-T-F01', 0, true),
+    criarCorredor('PAR-RAMAL-F02', 'Acesso Sala F02', '', 'PAR-T-JUNC-F02', 'PAR-T-F02', 0, true),
+    criarCorredor('PAR-RAMAL-F03', 'Acesso Sala F03', '', 'PAR-T-JUNC-F03', 'PAR-T-F03', 0, true),
   ],
 };
 
-// ============================================================================
-// 3. CAMADA 03: ENTRADAS, QR CODES E ACESSOS VERTICAIS (Térreo <-> 1º <-> 2º)
-// ============================================================================
-const camada03 = {
-  type: 'FeatureCollection',
-  name: '03_entradas_acessos',
-  features: [
-    {
-      type: 'Feature',
-      id: 'PAR-T-PORTARIA',
-      geometry: { type: 'Point', coordinates: pEntrada },
-      properties: {
-        id: 'PAR-T-PORTARIA',
-        nome: 'ENTRADA PRINCIPAL — Av. Senador Fernandes Távora (QR Code)',
-        rotulo: 'ENTRADA (QR Code)',
-        slug_qrcode: 'portaria_principal',
-        camada: 'entradas',
-        tipo: 'qrcode',
-        bloco: 'A',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-ESTAC1-ENTRADA',
-      geometry: { type: 'Point', coordinates: [-38.574357, -3.766489] },
-      properties: {
-        id: 'PAR-T-ESTAC1-ENTRADA',
-        nome: 'Entrada de Veículos — Estacionamento 1',
-        rotulo: 'Entrada Estac. 1',
-        slug_qrcode: 'estacionamento1_entrada',
-        camada: 'entradas',
-        tipo: 'qrcode',
-        bloco: 'EXTERNO',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-ESTAC1-SAIDA',
-      geometry: { type: 'Point', coordinates: [-38.574248, -3.766546] },
-      properties: {
-        id: 'PAR-T-ESTAC1-SAIDA',
-        nome: 'Saída de Veículos — Estacionamento 1',
-        rotulo: 'Saída Estac. 1',
-        slug_qrcode: 'estacionamento1_saida',
-        camada: 'entradas',
-        tipo: 'qrcode',
-        bloco: 'EXTERNO',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-ESTAC2-ACESSO',
-      geometry: { type: 'Point', coordinates: [-38.574744, -3.766352] },
-      properties: {
-        id: 'PAR-T-ESTAC2-ACESSO',
-        nome: 'Acesso Estacionamento 2 Frontal (QR Code)',
-        rotulo: 'Estacionamento 2 (QR)',
-        slug_qrcode: 'estacionamento2_frontal',
-        camada: 'entradas',
-        tipo: 'qrcode',
-        bloco: 'EXTERNO',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-ENTRADA-ESTACIONAMENTO',
-      geometry: { type: 'Point', coordinates: sEstacionamento },
-      properties: {
-        id: 'PAR-T-ENTRADA-ESTACIONAMENTO',
-        nome: 'ESTACIONAMENTO — Acesso Lateral de Veículos e Pedestres (QR Code)',
-        rotulo: 'ESTACIONAMENTO (QR)',
-        slug_qrcode: 'entrada_estacionamento',
-        camada: 'entradas',
-        tipo: 'qrcode',
-        bloco: 'EXTERNO',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-PRACA-CENTRAL',
-      geometry: { type: 'Point', coordinates: sPraca },
-      properties: {
-        id: 'PAR-T-PRACA-CENTRAL',
-        nome: 'PRAÇA PRINCIPAL — Pátio de Convivência (QR Code)',
-        rotulo: 'PRAÇA (QR)',
-        slug_qrcode: 'praca_central',
-        camada: 'entradas',
-        tipo: 'intersecao',
-        bloco: 'CENTRAL',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-PILAR-F',
-      geometry: { type: 'Point', coordinates: pR_Topo },
-      properties: {
-        id: 'PAR-T-PILAR-F',
-        nome: 'Pilar de Acesso ao Bloco F (QR Code)',
-        rotulo: 'Pilar Bloco F (QR)',
-        slug_qrcode: 'pilar_bloco_f',
-        camada: 'entradas',
-        tipo: 'intersecao',
-        bloco: 'F',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-ACESSO-H',
-      geometry: { type: 'Point', coordinates: sAcessoH },
-      properties: {
-        id: 'PAR-T-ACESSO-H',
-        nome: 'Acesso Andares Superiores — Escada do Bloco H (Térreo <-> 1º <-> 2º Andar)',
-        rotulo: 'Acesso 1º/2º Andar (H)',
-        camada: 'entradas',
-        tipo: 'escada',
-        bloco: 'H',
-        pavimento: 0,
-        acessivel_pcd: false,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-ESCADA-F',
-      geometry: { type: 'Point', coordinates: sAcessoEsq },
-      properties: {
-        id: 'PAR-T-ESCADA-F',
-        nome: 'Acesso Andares Superiores — Escada Central Torre/Bloco E (Térreo <-> 1º <-> 2º Andar)',
-        rotulo: 'Escada 1º/2º Andar',
-        camada: 'entradas',
-        tipo: 'escada',
-        bloco: 'E',
-        pavimento: 0,
-        acessivel_pcd: false,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-RAMPA-F',
-      geometry: { type: 'Point', coordinates: sAcessoDir },
-      properties: {
-        id: 'PAR-T-RAMPA-F',
-        nome: 'Acesso Andares Superiores — Rampa / Elevador Acessível PCD (Térreo <-> 1º <-> 2º Andar)',
-        rotulo: 'Acesso 1º/2º Andar (PCD)',
-        camada: 'entradas',
-        tipo: 'rampa_elevador',
-        bloco: 'E',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-RAMPA-PCD-1',
-      geometry: { type: 'Point', coordinates: [-38.57474, -3.766929] },
-      properties: {
-        id: 'PAR-T-RAMPA-PCD-1',
-        nome: 'Rampa Acessível PCD 1 — Corredor Principal / Pátio Bloco H',
-        rotulo: 'Rampa PCD 1',
-        slug_qrcode: 'rampa_pcd_1',
-        camada: 'entradas',
-        tipo: 'rampa',
-        bloco: 'H',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-RAMPA-PCD-2',
-      geometry: { type: 'Point', coordinates: [-38.574766, -3.766858] },
-      properties: {
-        id: 'PAR-T-RAMPA-PCD-2',
-        nome: 'Rampa Acessível PCD 2 — Praça Central / Pátio Elevado',
-        rotulo: 'Rampa PCD 2',
-        slug_qrcode: 'rampa_pcd_2',
-        camada: 'entradas',
-        tipo: 'rampa',
-        bloco: 'CENTRAL',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-ELEVADOR-SECRETARIA',
-      geometry: { type: 'Point', coordinates: sElevadorSecretaria },
-      properties: {
-        id: 'PAR-T-ELEVADOR-SECRETARIA',
-        nome: 'Elevador Acessível PCD (Secretaria do Aluno / LTD)',
-        rotulo: 'Elevador PCD',
-        slug_qrcode: 'elevador_secretaria',
-        camada: 'entradas',
-        tipo: 'rampa_elevador',
-        bloco: 'A',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-    {
-      type: 'Feature',
-      id: 'PAR-T-PASSAGEM-BLOCO-H',
-      geometry: { type: 'Point', coordinates: pPassagemH },
-      properties: {
-        id: 'PAR-T-PASSAGEM-BLOCO-H',
-        nome: 'Passagem Inferior sob o Bloco H (Pilotis — Acesso ao Estacionamento)',
-        rotulo: 'Passagem sob Bloco H',
-        slug_qrcode: 'passagem_bloco_h',
-        camada: 'entradas',
-        tipo: 'passagem_inferior',
-        bloco: 'H',
-        pavimento: 0,
-        acessivel_pcd: true,
-      },
-    },
-  ],
-};
-
-// ============================================================================
-// 4. CAMADA 04: RÓTULOS E SALAS DO TÉRREO (pavimento = 0)
-// ============================================================================
-const criarSala = (id, nome, rotulo, coords, tipo, bloco, pavimento = 0, pcd = true) => ({
-  type: 'Feature',
-  id,
-  geometry: { type: 'Point', coordinates: coords },
-  properties: {
-    id,
-    nome,
-    rotulo,
-    camada: 'rotulos_salas',
-    tipo,
-    bloco,
-    pavimento,
-    acessivel_pcd: pcd,
-  },
-});
-
-const camada04 = {
-  type: 'FeatureCollection',
-  name: '04_rotulos_salas',
-  features: [
-    criarSala(
-      'PAR-T-MATRICULA',
-      'Sala de Matrícula',
-      'Sala de Matrícula',
-      sMatricula,
-      'atendimento',
-      'A',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-HUB-CARREIRAS',
-      'Hub de Carreiras',
-      'Hub de Carreiras',
-      sHubCarreiras,
-      'atendimento',
-      'A',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-BANHEIROS-ENTRADA',
-      'Banheiros (Corredor de Entrada)',
-      'Banheiros',
-      sBanheiros1,
-      'banheiro_pcd',
-      'A',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-LAB-GESTAO',
-      'Laboratório de Práticas de Gestão',
-      'Lab. Práticas de Gestão',
-      sLabGestao,
-      'laboratorio',
-      'A',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-LTD',
-      'LTD — Laboratório de Transformação Digital',
-      'LTD',
-      sLTD,
-      'laboratorio',
-      'A',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-ASSISTENCIA',
-      'Escritório de Assistência Jurídica',
-      'Escritório de Assistência Jurídica',
-      sAssistencia,
-      'atendimento',
-      'A',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-COORDENACAO',
-      'Coordenação de Cursos',
-      'Coordenação',
-      sCoordenacao,
-      'coordenacao',
-      'C',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-SECRETARIA',
-      'Entrada Secretaria do Aluno (Térreo)',
-      'Entrada Secretaria do Aluno',
-      sSecretaria,
-      'atendimento',
-      'A',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-SAP',
-      'SAP — Serviço de Apoio Psicopedagógico',
-      'SAP',
-      sSAP,
-      'atendimento',
-      'A',
-      0,
-      true
-    ),
-    criarSala('PAR-T-CANTINA', 'Cantina', 'Cantina', sCantina, 'alimentacao', 'A', 0, true),
-    criarSala(
-      'PAR-T-REFEITORIO',
-      'Refeitório dos Professores',
-      'Refeitório dos Professores',
-      sRefeitorio,
-      'alimentacao',
-      'C',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-BLOCO-D',
-      'Bloco D — Salas de Aula (Térreo)',
-      'Bloco D',
-      sBlocoD,
-      'sala',
-      'D',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-BLOCO-C',
-      'Bloco C — Salas de Aula (Térreo)',
-      'Bloco C (Térreo)',
-      sBlocoC,
-      'sala',
-      'C',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-MESAS',
-      'Mesas de Convivência (Praça Principal)',
-      'Mesas',
-      sMesas,
-      'convivencia',
-      'CENTRAL',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-BIBLIOTECA',
-      'Biblioteca Central',
-      'Biblioteca',
-      sBiblioteca,
-      'biblioteca',
-      'E',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-BANHEIRO-PATIO',
-      'Banheiro (Pátio Central)',
-      'Banheiro (Pátio)',
-      sBanheiro2,
-      'banheiro_pcd',
-      'H',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-BLOCO-H',
-      'Bloco H — Salas (Térreo)',
-      'Bloco H (Térreo)',
-      sBlocoH,
-      'sala',
-      'H',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-BLOCO-E',
-      'Bloco E — Salas de Aula (Térreo)',
-      'Bloco E (Térreo)',
-      sBlocoE,
-      'sala',
-      'E',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-BANHEIROS-F',
-      'Banheiros (Corredor Bloco F - Térreo)',
-      'Banheiros (Bloco F)',
-      sBanheirosF,
-      'banheiro_pcd',
-      'F',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-AUDITORIO',
-      'Auditório Principal',
-      'Auditório',
-      sAuditorio,
-      'auditorio',
-      'E',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-ESTACIONAMENTO-1',
-      'Estacionamento 1 — Principal / Acesso Lateral',
-      'Estacionamento 1',
-      [-38.574357, -3.766489],
-      'estacionamento',
-      'EXTERNO',
-      0,
-      true
-    ),
-    criarSala(
-      'PAR-T-ESTACIONAMENTO-2',
-      'Estacionamento 2 — Frontal',
-      'Estacionamento 2',
-      [-38.574744, -3.766352],
-      'estacionamento',
-      'EXTERNO',
-      0,
-      true
-    ),
-  ],
-};
-
-// ============================================================================
-// 5. CAMADA 05: CORREDORES DO 1º ANDAR — ALA ESQUERDA, E, F e H (pavimento = 1)
-// ============================================================================
 const camada05 = {
   type: 'FeatureCollection',
   name: '05_corredores_1_andar',
   features: [
+    // Transições Verticais 0 <-> 1
     criarCorredor(
-      'PAR-1-CORR-BLOCO-H',
-      'Corredor Principal 1º Andar — Bloco H',
-      'Corredor 1º Andar (Bloco H)',
-      'PAR-T-ACESSO-H',
-      'PAR-1-H104',
-      [p1_H_Sul, p1_H_Acesso, p1_H_Meio, p1_H_Norte, p1_H_Topo],
+      'PAR-VERT-0-1-ELEV-SEC',
+      'Elevador Secretaria (Térreo <-> 1º Andar)',
+      'Elevador Secretaria',
+      'PAR-T-ELEVADOR-SECRETARIA',
+      'PAR-1-ELEVADOR-SEC',
       1,
-      true
+      true,
+      { transicao_andar: true }
     ),
     criarCorredor(
-      'PAR-1-CONEXAO-H-TORRE',
-      'Passarela 1º Andar — Bloco H <-> Torre Central / Bloco E',
-      'Passarela Bloco H <-> E',
-      'PAR-T-ACESSO-H',
-      'PAR-T-ESCADA-F',
-      [sAcessoH, p1_H_Acesso, p1_Torre_Escada, p1_E_Esq, p1_Torre_Banheiro],
+      'PAR-VERT-0-1-ESC-SEC',
+      'Escada Secretaria (Térreo <-> 1º Andar)',
+      'Escada Secretaria',
+      'PAR-T-ESCADA-SECRETARIA',
+      'PAR-1-ESCADA-SEC',
       1,
-      true
+      false,
+      { transicao_andar: true }
     ),
     criarCorredor(
-      'PAR-1-CORR-BLOCO-E',
-      'Corredor Central 1º Andar — Bloco E (Escada Central <-> Acesso PCD)',
-      'Corredor 1º Andar (Bloco E)',
+      'PAR-VERT-0-1-RAMPA-PCD-1',
+      'Rampa da Cantina (Térreo <-> 1º Andar Bloco H)',
+      'Rampa PCD 1',
+      'PAR-T-RAMPA-PCD-1',
+      'PAR-1-RAMPA-PCD-1',
+      1,
+      true,
+      { transicao_andar: true }
+    ),
+    criarCorredor(
+      'PAR-VERT-0-1-ESC-CENTRAL',
+      'Escada Central (Térreo <-> 1º Andar)',
+      'Escada Central',
       'PAR-T-ESCADA-F',
+      'PAR-1-ESCADA-CENTRAL',
+      1,
+      false,
+      { transicao_andar: true }
+    ),
+    criarCorredor(
+      'PAR-VERT-0-1-RAMPA-F',
+      'Rampa NTI / Bloco F (Térreo <-> 1º Andar)',
+      'Rampa NTI',
       'PAR-T-RAMPA-F',
-      [p1_E_Esq, p1_E_Col1, p1_E_Col2, p1_E_Col3, p1_E_Dir],
+      'PAR-1-RAMPA-F',
       1,
-      true
+      true,
+      { transicao_andar: true }
     ),
+
+    // Subgrafo Isolado — Ala Secretaria (1º Andar)
+    ...conectarCadeia('PAR-1-CORR-SEC', 'Corredor 1º (Secretaria)', 'A', 1, [
+      'PAR-1-SEC-ACESSO-RESTRITO',
+      'PAR-1-JUNC-SEC-CPA',
+      'PAR-1-JUNC-SEC-DESCANSO',
+      'PAR-1-JUNC-SEC-MERCADO',
+      'PAR-1-JUNC-SEC-ELEV',
+      'PAR-1-JUNC-SEC-WC-MASC',
+      'PAR-1-JUNC-SEC-ESCADA',
+      'PAR-1-JUNC-SEC-WC-FEM',
+      'PAR-1-SPTI',
+      'PAR-1-JUNC-SEC-PE',
+      'PAR-1-COORD-EAD',
+    ]),
     criarCorredor(
-      'PAR-1-CORR-BLOCO-F',
-      'Corredor Principal Direito 1º Andar — Bloco F',
-      'Corredor 1º Andar (Bloco F)',
-      'PAR-T-RAMPA-F',
-      'PAR-1-LAB-INFO',
-      [p1_C_Rampa, p1_E_Dir, p1_F101, p1_F102, p1_BanheirosF, p1_F103, p1_LabInfo],
-      1,
-      true
-    ),
-    criarCorredor(
-      'PAR-1-RAMAL-H101',
-      'Acesso Sala H101 (1º Andar)',
+      'PAR-1-RAMAL-SEC-CPA',
+      'Acesso CPA (1º)',
       '',
-      'PAR-T-ACESSO-H',
-      'PAR-1-H101',
-      [p1_H_Sul, s1_H101],
+      'PAR-1-JUNC-SEC-CPA',
+      'PAR-1-CPA',
       1,
       true
     ),
     criarCorredor(
-      'PAR-1-RAMAL-H102',
-      'Acesso Lab. H102 (1º Andar)',
+      'PAR-1-RAMAL-SEC-DESCANSO',
+      'Acesso Área de Descanso (1º)',
       '',
-      'PAR-T-ACESSO-H',
-      'PAR-1-H102',
-      [p1_H_Meio, s1_H102],
+      'PAR-1-JUNC-SEC-DESCANSO',
+      'PAR-1-AREA-DESCANSO',
       1,
       true
     ),
     criarCorredor(
-      'PAR-1-RAMAL-H103',
-      'Acesso Sala H103 (1º Andar)',
+      'PAR-1-RAMAL-SEC-MERCADO',
+      'Acesso Mercado (1º)',
       '',
-      'PAR-T-ACESSO-H',
-      'PAR-1-H103',
-      [p1_H_Norte, s1_H103],
+      'PAR-1-JUNC-SEC-MERCADO',
+      'PAR-1-MERCADO',
       1,
       true
     ),
     criarCorredor(
-      'PAR-1-RAMAL-H104',
-      'Acesso Sala H104 (1º Andar)',
+      'PAR-1-RAMAL-SEC-ELEV',
+      'Acesso Elevador Secretaria (1º)',
       '',
-      'PAR-T-ACESSO-H',
-      'PAR-1-H104',
-      [p1_H_Topo, s1_H104],
+      'PAR-1-JUNC-SEC-ELEV',
+      'PAR-1-ELEVADOR-SEC',
       1,
       true
     ),
     criarCorredor(
-      'PAR-1-RAMAL-WC-TORRE',
-      'Acesso Banheiro 1º Andar (Torre)',
+      'PAR-1-RAMAL-SEC-WC-MASC',
+      'Acesso WC Masc Secretaria (1º)',
       '',
-      'PAR-T-ESCADA-F',
-      'PAR-1-BANHEIRO-H',
-      [p1_Torre_Banheiro, s1_BanheiroTorre],
+      'PAR-1-JUNC-SEC-WC-MASC',
+      'PAR-1-WC-MASC-SEC',
       1,
       true
     ),
     criarCorredor(
-      'PAR-1-RAMAL-E101',
-      'Acesso Sala E101 (1º Andar)',
+      'PAR-1-RAMAL-SEC-ESCADA',
+      'Acesso Escada Secretaria (1º)',
       '',
-      'PAR-T-ESCADA-F',
-      'PAR-1-E101',
-      [p1_E_Col1, s1_E101],
+      'PAR-1-JUNC-SEC-ESCADA',
+      'PAR-1-ESCADA-SEC',
+      1,
+      false
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-SEC-WC-FEM',
+      'Acesso WC Fem Secretaria (1º)',
+      '',
+      'PAR-1-JUNC-SEC-WC-FEM',
+      'PAR-1-WC-FEM-SEC',
+      1,
+      true
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-SEC-PE',
+      'Acesso Polo EAD (1º)',
+      '',
+      'PAR-1-JUNC-SEC-PE',
+      'PAR-1-PE',
+      1,
+      true
+    ),
+
+    // Bloco H + Passarela Torre (1º Andar)
+    ...conectarCadeia('PAR-1-CORR-H', 'Corredor 1º Andar (Bloco H)', 'H', 1, [
+      'PAR-1-JUNC-1H101',
+      'PAR-1-JUNC-2H101',
+      'PAR-1-JUNC-H102',
+      'PAR-1-JUNC-H103',
+      'PAR-1-JUNC-WC-FEM-H',
+      'PAR-1-JUNC-WC-PCD-FEM-H',
+      'PAR-1-JUNC-ELEV-H',
+      'PAR-1-JUNC-BEB-WC-PCD-MASC-H',
+      'PAR-1-JUNC-WC-MASC-H',
+    ]),
+    criarCorredor(
+      'PAR-1-RAMAL-RAMPA-PCD-1',
+      'Chegada Rampa PCD 1 -> Bloco H (1º)',
+      '',
+      'PAR-1-RAMPA-PCD-1',
+      'PAR-1-JUNC-1H101',
+      1,
+      true
+    ),
+    ...conectarCadeia('PAR-1-CONEXAO-H-TORRE', 'Passarela Bloco H <-> E (1º)', 'H', 1, [
+      'PAR-1-JUNC-1H101',
+      'PAR-1-JUNC-TORRE-WC',
+      'PAR-1-TORRE-CENTRAL',
+    ]),
+    criarCorredor(
+      'PAR-1-RAMAL-ESCADA-CENTRAL',
+      'Acesso Escada Central (1º)',
+      '',
+      'PAR-1-JUNC-TORRE-WC',
+      'PAR-1-ESCADA-CENTRAL',
+      1,
+      false
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-WC-MASC-TORRE',
+      'Acesso WC Masc Torre (1º)',
+      '',
+      'PAR-1-JUNC-TORRE-WC',
+      'PAR-1-WC-MASC-TORRE',
+      1,
+      true
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-WC-FEM-TORRE',
+      'Acesso WC Fem Torre (1º)',
+      '',
+      'PAR-1-JUNC-TORRE-WC',
+      'PAR-1-WC-FEM-TORRE',
+      1,
+      true
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-1H101',
+      'Acesso 1H101',
+      '',
+      'PAR-1-JUNC-1H101',
+      'PAR-1-1H101',
+      1,
+      true
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-2H101',
+      'Acesso 2H101',
+      '',
+      'PAR-1-JUNC-2H101',
+      'PAR-1-2H101',
+      1,
+      true
+    ),
+    criarCorredor('PAR-1-RAMAL-H102', 'Acesso H102', '', 'PAR-1-JUNC-H102', 'PAR-1-H102', 1, true),
+    criarCorredor('PAR-1-RAMAL-H103', 'Acesso H103', '', 'PAR-1-JUNC-H103', 'PAR-1-H103', 1, true),
+    criarCorredor(
+      'PAR-1-RAMAL-BEBEDOURO-H',
+      'Acesso Bebedouro H (1º)',
+      '',
+      'PAR-1-JUNC-BEB-WC-PCD-MASC-H',
+      'PAR-1-BEBEDOURO-H',
+      1,
+      true
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-WC-FEM-H',
+      'Acesso WC Fem H (1º)',
+      '',
+      'PAR-1-JUNC-WC-FEM-H',
+      'PAR-1-WC-FEM-H',
+      1,
+      true
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-WC-PCD-FEM-H',
+      'Acesso WC PCD Fem H (1º)',
+      '',
+      'PAR-1-JUNC-WC-PCD-FEM-H',
+      'PAR-1-WC-PCD-FEM-H',
+      1,
+      true
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-ELEV-H',
+      'Acesso Elevador H (1º)',
+      '',
+      'PAR-1-JUNC-ELEV-H',
+      'PAR-1-ELEVADOR-H',
+      1,
+      true
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-WC-PCD-MASC-H',
+      'Acesso WC PCD Masc H (1º)',
+      '',
+      'PAR-1-JUNC-BEB-WC-PCD-MASC-H',
+      'PAR-1-WC-PCD-MASC-H',
+      1,
+      true
+    ),
+    criarCorredor(
+      'PAR-1-RAMAL-WC-MASC-H',
+      'Acesso WC Masc H (1º)',
+      '',
+      'PAR-1-JUNC-WC-MASC-H',
+      'PAR-1-WC-MASC-H',
+      1,
+      true
+    ),
+
+    // Bloco E (1º Andar)
+    ...conectarCadeia('PAR-1-CORR-E', 'Corredor 1º Andar (Bloco E)', 'E', 1, [
+      'PAR-1-TORRE-CENTRAL',
+      'PAR-1-JUNC-E104',
+      'PAR-1-JUNC-E102',
+      'PAR-1-JUNC-E103',
+      'PAR-1-JUNC-E101',
+      'PAR-1-JUNC-E-LESTE',
+    ]),
+    criarCorredor(
+      'PAR-1-RAMAL-E104',
+      'Acesso Sala E104',
+      '',
+      'PAR-1-JUNC-E104',
+      'PAR-1-E104',
       1,
       true
     ),
     criarCorredor(
       'PAR-1-RAMAL-E102',
-      'Acesso Sala E102 (1º Andar)',
+      'Acesso Sala E102',
       '',
-      'PAR-T-ESCADA-F',
+      'PAR-1-JUNC-E102',
       'PAR-1-E102',
-      [p1_E_Col2, s1_E102],
       1,
       true
     ),
     criarCorredor(
       'PAR-1-RAMAL-E103',
-      'Acesso Sala E103 (1º Andar)',
+      'Acesso Sala E103',
       '',
-      'PAR-T-RAMPA-F',
+      'PAR-1-JUNC-E103',
       'PAR-1-E103',
-      [p1_E_Col3, s1_E103],
       1,
       true
     ),
     criarCorredor(
-      'PAR-1-RAMAL-E104',
-      'Acesso Lab. Saúde E104 (1º Andar)',
+      'PAR-1-RAMAL-E101',
+      'Acesso Sala E101',
       '',
-      'PAR-T-ESCADA-F',
-      'PAR-1-E104',
-      [p1_E_Col1, s1_E104],
+      'PAR-1-JUNC-E101',
+      'PAR-1-E101',
       1,
       true
     ),
-    criarCorredor(
-      'PAR-1-RAMAL-E105',
-      'Acesso Sala E105 (1º Andar)',
-      '',
-      'PAR-T-ESCADA-F',
-      'PAR-1-E105',
-      [p1_E_Col2, s1_E105],
-      1,
-      true
-    ),
-    criarCorredor(
-      'PAR-1-RAMAL-E106',
-      'Acesso Sala E106 (1º Andar)',
-      '',
-      'PAR-T-RAMPA-F',
-      'PAR-1-E106',
-      [p1_E_Col3, s1_E106],
-      1,
-      true
-    ),
+
+    // Bloco F (1º Andar)
+    ...conectarCadeia('PAR-1-CORR-F', 'Corredor 1º Andar (Bloco F)', 'F', 1, [
+      'PAR-1-JUNC-RAMPA-F',
+      'PAR-1-JUNC-E-LESTE',
+      'PAR-1-JUNC-F101',
+      'PAR-1-JUNC-F102',
+      'PAR-1-JUNC-F103',
+      'PAR-1-JUNC-F104',
+      'PAR-1-JUNC-F105',
+      'PAR-1-F106',
+    ]),
     criarCorredor(
       'PAR-1-RAMAL-PCD',
-      'Conexão Rampa/Elevador PCD (1º Andar)',
+      'Conexão Rampa NTI / Bloco F (1º)',
       '',
-      'PAR-T-RAMPA-F',
-      'PAR-1-F101',
-      [sAcessoDir, p1_C_Rampa],
+      'PAR-1-RAMPA-F',
+      'PAR-1-JUNC-RAMPA-F',
       1,
       true
     ),
     criarCorredor(
       'PAR-1-RAMAL-F101',
-      'Acesso Sala F101 (1º Andar)',
+      'Acesso Sala F101',
       '',
-      'PAR-T-RAMPA-F',
+      'PAR-1-JUNC-F101',
       'PAR-1-F101',
-      [p1_F101, s1_F101],
       1,
       true
     ),
     criarCorredor(
       'PAR-1-RAMAL-F102',
-      'Acesso Sala F102 (1º Andar)',
+      'Acesso Sala F102',
       '',
-      'PAR-T-RAMPA-F',
+      'PAR-1-JUNC-F102',
       'PAR-1-F102',
-      [p1_F102, s1_F102],
-      1,
-      true
-    ),
-    criarCorredor(
-      'PAR-1-RAMAL-WC-F',
-      'Acesso Banheiros 1º Andar (Bloco F)',
-      '',
-      'PAR-T-RAMPA-F',
-      'PAR-1-BANHEIROS-F',
-      [p1_BanheirosF, s1_BanheirosF],
       1,
       true
     ),
     criarCorredor(
       'PAR-1-RAMAL-F103',
-      'Acesso Sala F103 (1º Andar)',
+      'Acesso Sala F103',
       '',
-      'PAR-T-RAMPA-F',
+      'PAR-1-JUNC-F103',
       'PAR-1-F103',
-      [p1_F103, s1_F103],
       1,
       true
     ),
     criarCorredor(
-      'PAR-1-RAMAL-LAB-INFO',
-      'Acesso Lab. Informática 01 (1º Andar)',
+      'PAR-1-RAMAL-F104',
+      'Acesso Sala F104',
       '',
-      'PAR-T-RAMPA-F',
-      'PAR-1-LAB-INFO',
-      [p1_LabInfo, s1_LabInfo],
+      'PAR-1-JUNC-F104',
+      'PAR-1-F104',
       1,
       true
     ),
     criarCorredor(
-      'PAR-1-CORR-SECRETARIA',
-      'Corredor 1º Andar — Secretaria do Aluno (Entrada / Elevador PCD <-> Secretaria)',
-      'Corredor 1º (Secretaria)',
-      'PAR-T-ELEVADOR-SECRETARIA',
-      'PAR-1-SECRETARIA',
-      [sSecretaria, sElevadorSecretaria, s1_Secretaria],
+      'PAR-1-RAMAL-F105',
+      'Acesso Sala F105',
+      '',
+      'PAR-1-JUNC-F105',
+      'PAR-1-F105',
       1,
       true
     ),
   ],
 };
 
-// ============================================================================
-// 6. CAMADA 06: SALAS E LABORATÓRIOS DO 1º ANDAR (pavimento = 1)
-// ============================================================================
-const camada06 = {
-  type: 'FeatureCollection',
-  name: '06_salas_1_andar',
-  features: [
-    criarSala(
-      'PAR-1-SECRETARIA',
-      'Secretaria do Aluno (1º Andar)',
-      'Secretaria do Aluno (1º)',
-      s1_Secretaria,
-      'atendimento',
-      'A',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-H101',
-      'Sala H101 (Bloco H - 1º Andar)',
-      'Sala H101 (1º)',
-      s1_H101,
-      'sala',
-      'H',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-H102',
-      'Laboratório de Redes H102 (Bloco H - 1º Andar)',
-      'Lab. Redes H102 (1º)',
-      s1_H102,
-      'laboratorio',
-      'H',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-H103',
-      'Sala H103 (Bloco H - 1º Andar)',
-      'Sala H103 (1º)',
-      s1_H103,
-      'sala',
-      'H',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-H104',
-      'Sala H104 (Bloco H - 1º Andar)',
-      'Sala H104 (1º)',
-      s1_H104,
-      'sala',
-      'H',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-BANHEIRO-H',
-      'Banheiros 1º Andar (Torre / Bloco H)',
-      'Banheiro 1º (Torre)',
-      s1_BanheiroTorre,
-      'banheiro_pcd',
-      'H',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-E101',
-      'Sala E101 (Bloco E - 1º Andar)',
-      'Sala E101 (1º)',
-      s1_E101,
-      'sala',
-      'E',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-E102',
-      'Sala E102 (Bloco E - 1º Andar)',
-      'Sala E102 (1º)',
-      s1_E102,
-      'sala',
-      'E',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-E103',
-      'Sala E103 (Bloco E - 1º Andar)',
-      'Sala E103 (1º)',
-      s1_E103,
-      'sala',
-      'E',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-E104',
-      'Laboratório de Saúde / Enfermagem E104 (Bloco E - 1º Andar)',
-      'Lab. Saúde E104 (1º)',
-      s1_E104,
-      'laboratorio',
-      'E',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-E105',
-      'Sala E105 (Bloco E - 1º Andar)',
-      'Sala E105 (1º)',
-      s1_E105,
-      'sala',
-      'E',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-E106',
-      'Sala E106 (Bloco E - 1º Andar)',
-      'Sala E106 (1º)',
-      s1_E106,
-      'sala',
-      'E',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-F101',
-      'Sala F101 (Bloco F - 1º Andar)',
-      'Sala F101 (1º)',
-      s1_F101,
-      'sala',
-      'F',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-F102',
-      'Sala F102 (Bloco F - 1º Andar)',
-      'Sala F102 (1º)',
-      s1_F102,
-      'sala',
-      'F',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-BANHEIROS-F',
-      'Banheiros 1º Andar (Bloco F)',
-      'Banheiros F (1º)',
-      s1_BanheirosF,
-      'banheiro_pcd',
-      'F',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-F103',
-      'Sala F103 (Bloco F - 1º Andar)',
-      'Sala F103 (1º)',
-      s1_F103,
-      'sala',
-      'F',
-      1,
-      true
-    ),
-    criarSala(
-      'PAR-1-LAB-INFO',
-      'Laboratório de Informática 01 - F104 (Bloco F - 1º Andar)',
-      'Lab. Info 01 (1º Andar)',
-      s1_LabInfo,
-      'laboratorio',
-      'F',
-      1,
-      true
-    ),
-  ],
-};
-
-// ============================================================================
-// 7. CAMADA 07: CORREDORES DO 2º ANDAR — BLOCOS E, F e H (pavimento = 2)
-// ============================================================================
 const camada07 = {
   type: 'FeatureCollection',
   name: '07_corredores_2_andar',
   features: [
+    // Transições Verticais 1 <-> 2
     criarCorredor(
-      'PAR-2-CORR-BLOCO-H',
-      'Corredor Principal 2º Andar — Bloco H',
-      'Corredor 2º Andar (Bloco H)',
-      'PAR-T-ACESSO-H',
-      'PAR-2-H204',
-      [p2_H_Sul, p2_H_Acesso, p2_H_Meio, p2_H_Norte, p2_H_Topo],
+      'PAR-VERT-1-2-ELEV-H',
+      'Elevador Bloco H (1º <-> 2º Andar)',
+      'Elevador Bloco H',
+      'PAR-1-ELEVADOR-H',
+      'PAR-2-ELEVADOR-H',
+      2,
+      true,
+      { transicao_andar: true }
+    ),
+    criarCorredor(
+      'PAR-VERT-1-2-ESC-CENTRAL',
+      'Escada Central (1º <-> 2º Andar)',
+      'Escada Central',
+      'PAR-1-ESCADA-CENTRAL',
+      'PAR-2-ESCADA-CENTRAL',
+      2,
+      false,
+      { transicao_andar: true }
+    ),
+    criarCorredor(
+      'PAR-VERT-1-2-RAMPA-F',
+      'Rampa NTI / Bloco F (1º <-> 2º Andar)',
+      'Rampa NTI',
+      'PAR-1-RAMPA-F',
+      'PAR-2-RAMPA-F',
+      2,
+      true,
+      { transicao_andar: true }
+    ),
+
+    // Bloco H + Passarela Torre (2º Andar)
+    ...conectarCadeia('PAR-2-CORR-H', 'Corredor 2º Andar (Bloco H)', 'H', 2, [
+      'PAR-2-JUNC-H201',
+      'PAR-2-JUNC-H202',
+      'PAR-2-JUNC-H203',
+      'PAR-2-JUNC-H204',
+      'PAR-2-JUNC-WC-FEM-H',
+      'PAR-2-JUNC-H205',
+      'PAR-2-JUNC-WC-PCD-FEM-H',
+      'PAR-2-JUNC-ELEV-H',
+      'PAR-2-JUNC-BEB-WC-PCD-MASC-H',
+      'PAR-2-JUNC-WC-MASC-H',
+    ]),
+    ...conectarCadeia('PAR-2-CONEXAO-H-TORRE', 'Passarela Bloco H <-> E (2º)', 'H', 2, [
+      'PAR-2-JUNC-H201',
+      'PAR-2-JUNC-TORRE-WC',
+      'PAR-2-TORRE-CENTRAL',
+    ]),
+    criarCorredor(
+      'PAR-2-RAMAL-ESCADA-CENTRAL',
+      'Acesso Escada Central (2º)',
+      '',
+      'PAR-2-JUNC-TORRE-WC',
+      'PAR-2-ESCADA-CENTRAL',
+      2,
+      false
+    ),
+    criarCorredor(
+      'PAR-2-RAMAL-WC-MASC-TORRE',
+      'Acesso WC Masc Torre (2º)',
+      '',
+      'PAR-2-JUNC-TORRE-WC',
+      'PAR-2-WC-MASC-TORRE',
       2,
       true
     ),
     criarCorredor(
-      'PAR-2-CONEXAO-H-TORRE',
-      'Passarela 2º Andar — Bloco H <-> Torre Central / Bloco E',
-      'Passarela Bloco H <-> E (2º)',
-      'PAR-T-ACESSO-H',
-      'PAR-T-ESCADA-F',
-      [sAcessoH, p2_H_Acesso, p2_Torre_Escada, p2_E_Esq, p2_Torre_Banheiro],
-      2,
-      true
-    ),
-    criarCorredor(
-      'PAR-2-CORR-BLOCO-E',
-      'Corredor Central 2º Andar — Bloco E (Escada Central <-> Acesso PCD)',
-      'Corredor 2º Andar (Bloco E)',
-      'PAR-T-ESCADA-F',
-      'PAR-T-RAMPA-F',
-      [p2_E_Esq, p2_E_Col1, p2_E_Col2, p2_E_Col3, p2_E_Dir],
-      2,
-      true
-    ),
-    criarCorredor(
-      'PAR-2-CORR-BLOCO-F',
-      'Corredor Principal Direito 2º Andar — Bloco F',
-      'Corredor 2º Andar (Bloco F)',
-      'PAR-T-RAMPA-F',
-      'PAR-2-LAB-INFO',
-      [p2_C_Rampa, p2_E_Dir, p2_F201, p2_F202, p2_BanheirosF, p2_F203, p2_LabInfo],
+      'PAR-2-RAMAL-WC-FEM-TORRE',
+      'Acesso WC Fem Torre (2º)',
+      '',
+      'PAR-2-JUNC-TORRE-WC',
+      'PAR-2-WC-FEM-TORRE',
       2,
       true
     ),
     criarCorredor(
       'PAR-2-RAMAL-H201',
-      'Acesso Sala H201 (2º Andar)',
+      'Acesso Sala H201',
       '',
-      'PAR-T-ACESSO-H',
+      'PAR-2-JUNC-H201',
       'PAR-2-H201',
-      [p2_H_Sul, s2_H201],
       2,
       true
     ),
     criarCorredor(
       'PAR-2-RAMAL-H202',
-      'Acesso Lab. H202 (2º Andar)',
+      'Acesso Sala H202',
       '',
-      'PAR-T-ACESSO-H',
+      'PAR-2-JUNC-H202',
       'PAR-2-H202',
-      [p2_H_Meio, s2_H202],
       2,
       true
     ),
     criarCorredor(
       'PAR-2-RAMAL-H203',
-      'Acesso Sala H203 (2º Andar)',
+      'Acesso Sala H203',
       '',
-      'PAR-T-ACESSO-H',
+      'PAR-2-JUNC-H203',
       'PAR-2-H203',
-      [p2_H_Norte, s2_H203],
       2,
       true
     ),
     criarCorredor(
       'PAR-2-RAMAL-H204',
-      'Acesso Sala H204 (2º Andar)',
+      'Acesso Sala H204',
       '',
-      'PAR-T-ACESSO-H',
+      'PAR-2-JUNC-H204',
       'PAR-2-H204',
-      [p2_H_Topo, s2_H204],
       2,
       true
     ),
     criarCorredor(
-      'PAR-2-RAMAL-WC-TORRE',
-      'Acesso Banheiro 2º Andar (Torre)',
+      'PAR-2-RAMAL-H205',
+      'Acesso Sala H205',
       '',
-      'PAR-T-ESCADA-F',
-      'PAR-2-BANHEIRO-H',
-      [p2_Torre_Banheiro, s2_BanheiroTorre],
+      'PAR-2-JUNC-H205',
+      'PAR-2-H205',
       2,
       true
     ),
     criarCorredor(
-      'PAR-2-RAMAL-E201',
-      'Acesso Sala E201 (2º Andar)',
+      'PAR-2-RAMAL-BEBEDOURO-H',
+      'Acesso Bebedouro H (2º)',
       '',
-      'PAR-T-ESCADA-F',
-      'PAR-2-E201',
-      [p2_E_Col1, s2_E201],
+      'PAR-2-JUNC-BEB-WC-PCD-MASC-H',
+      'PAR-2-BEBEDOURO-H',
       2,
       true
     ),
     criarCorredor(
-      'PAR-2-RAMAL-E202',
-      'Acesso Sala E202 (2º Andar)',
+      'PAR-2-RAMAL-WC-FEM-H',
+      'Acesso WC Fem H (2º)',
       '',
-      'PAR-T-ESCADA-F',
-      'PAR-2-E202',
-      [p2_E_Col2, s2_E202],
+      'PAR-2-JUNC-WC-FEM-H',
+      'PAR-2-WC-FEM-H',
       2,
       true
     ),
     criarCorredor(
-      'PAR-2-RAMAL-E203',
-      'Acesso Sala E203 (2º Andar)',
+      'PAR-2-RAMAL-WC-PCD-FEM-H',
+      'Acesso WC PCD Fem H (2º)',
       '',
-      'PAR-T-RAMPA-F',
-      'PAR-2-E203',
-      [p2_E_Col3, s2_E203],
+      'PAR-2-JUNC-WC-PCD-FEM-H',
+      'PAR-2-WC-PCD-FEM-H',
+      2,
+      true
+    ),
+    criarCorredor(
+      'PAR-2-RAMAL-ELEV-H',
+      'Acesso Elevador H (2º)',
+      '',
+      'PAR-2-JUNC-ELEV-H',
+      'PAR-2-ELEVADOR-H',
+      2,
+      true
+    ),
+    criarCorredor(
+      'PAR-2-RAMAL-WC-PCD-MASC-H',
+      'Acesso WC PCD Masc H (2º)',
+      '',
+      'PAR-2-JUNC-BEB-WC-PCD-MASC-H',
+      'PAR-2-WC-PCD-MASC-H',
+      2,
+      true
+    ),
+    criarCorredor(
+      'PAR-2-RAMAL-WC-MASC-H',
+      'Acesso WC Masc H (2º)',
+      '',
+      'PAR-2-JUNC-WC-MASC-H',
+      'PAR-2-WC-MASC-H',
+      2,
+      true
+    ),
+
+    // Bloco E (2º Andar)
+    ...conectarCadeia('PAR-2-CORR-E', 'Corredor 2º Andar (Bloco E)', 'E', 2, [
+      'PAR-2-TORRE-CENTRAL',
+      'PAR-2-JUNC-E207-I',
+      'PAR-2-JUNC-E204-207II',
+      'PAR-2-JUNC-E203',
+      'PAR-2-JUNC-E206',
+      'PAR-2-JUNC-E202',
+      'PAR-2-JUNC-E205',
+      'PAR-2-JUNC-E201',
+      'PAR-2-JUNC-E-LESTE',
+    ]),
+    criarCorredor(
+      'PAR-2-RAMAL-E207-I',
+      'Acesso Sala 1E207',
+      '',
+      'PAR-2-JUNC-E207-I',
+      'PAR-2-E207-I',
       2,
       true
     ),
     criarCorredor(
       'PAR-2-RAMAL-E204',
-      'Acesso Lab. E204 (2º Andar)',
+      'Acesso Sala E204',
       '',
-      'PAR-T-ESCADA-F',
+      'PAR-2-JUNC-E204-207II',
       'PAR-2-E204',
-      [p2_E_Col1, s2_E204],
       2,
       true
     ),
     criarCorredor(
-      'PAR-2-RAMAL-E205',
-      'Acesso Sala E205 (2º Andar)',
+      'PAR-2-RAMAL-E207-II',
+      'Acesso Sala 2E207',
       '',
-      'PAR-T-ESCADA-F',
-      'PAR-2-E205',
-      [p2_E_Col2, s2_E205],
+      'PAR-2-JUNC-E204-207II',
+      'PAR-2-E207-II',
+      2,
+      true
+    ),
+    criarCorredor(
+      'PAR-2-RAMAL-E203',
+      'Acesso Sala E203',
+      '',
+      'PAR-2-JUNC-E203',
+      'PAR-2-E203',
       2,
       true
     ),
     criarCorredor(
       'PAR-2-RAMAL-E206',
-      'Acesso Sala E206 (2º Andar)',
+      'Acesso Sala E206',
       '',
-      'PAR-T-RAMPA-F',
+      'PAR-2-JUNC-E206',
       'PAR-2-E206',
-      [p2_E_Col3, s2_E206],
       2,
       true
     ),
     criarCorredor(
-      'PAR-2-RAMAL-PCD',
-      'Conexão Rampa/Elevador PCD (2º Andar)',
+      'PAR-2-RAMAL-E202',
+      'Acesso Sala E202',
       '',
-      'PAR-T-RAMPA-F',
-      'PAR-2-F201',
-      [sAcessoDir, p2_C_Rampa],
+      'PAR-2-JUNC-E202',
+      'PAR-2-E202',
+      2,
+      true
+    ),
+    criarCorredor(
+      'PAR-2-RAMAL-E205',
+      'Acesso Sala E205',
+      '',
+      'PAR-2-JUNC-E205',
+      'PAR-2-E205',
+      2,
+      true
+    ),
+    criarCorredor(
+      'PAR-2-RAMAL-E201',
+      'Acesso Sala E201',
+      '',
+      'PAR-2-JUNC-E201',
+      'PAR-2-E201',
+      2,
+      true
+    ),
+
+    // Bloco F (2º Andar)
+    ...conectarCadeia('PAR-2-CORR-F', 'Corredor 2º Andar (Bloco F)', 'F', 2, [
+      'PAR-2-JUNC-RAMPA-F',
+      'PAR-2-JUNC-E-LESTE',
+      'PAR-2-JUNC-F201',
+      'PAR-2-JUNC-F202',
+      'PAR-2-JUNC-F203',
+      'PAR-2-JUNC-F204',
+      'PAR-2-JUNC-F205',
+      'PAR-2-F206',
+    ]),
+    criarCorredor(
+      'PAR-2-RAMAL-PCD',
+      'Conexão Rampa NTI / Bloco F (2º)',
+      '',
+      'PAR-2-RAMPA-F',
+      'PAR-2-JUNC-RAMPA-F',
       2,
       true
     ),
     criarCorredor(
       'PAR-2-RAMAL-F201',
-      'Acesso Sala F201 (2º Andar)',
+      'Acesso Sala F201',
       '',
-      'PAR-T-RAMPA-F',
+      'PAR-2-JUNC-F201',
       'PAR-2-F201',
-      [p2_F201, s2_F201],
       2,
       true
     ),
     criarCorredor(
       'PAR-2-RAMAL-F202',
-      'Acesso Sala F202 (2º Andar)',
+      'Acesso Sala F202',
       '',
-      'PAR-T-RAMPA-F',
+      'PAR-2-JUNC-F202',
       'PAR-2-F202',
-      [p2_F202, s2_F202],
-      2,
-      true
-    ),
-    criarCorredor(
-      'PAR-2-RAMAL-WC-F',
-      'Acesso Banheiros 2º Andar (Bloco F)',
-      '',
-      'PAR-T-RAMPA-F',
-      'PAR-2-BANHEIROS-F',
-      [p2_BanheirosF, s2_BanheirosF],
       2,
       true
     ),
     criarCorredor(
       'PAR-2-RAMAL-F203',
-      'Acesso Sala F203 (2º Andar)',
+      'Acesso Sala F203',
       '',
-      'PAR-T-RAMPA-F',
+      'PAR-2-JUNC-F203',
       'PAR-2-F203',
-      [p2_F203, s2_F203],
       2,
       true
     ),
     criarCorredor(
-      'PAR-2-RAMAL-LAB-INFO',
-      'Acesso Lab. Informática 02 - F204 (2º Andar)',
+      'PAR-2-RAMAL-F204',
+      'Acesso Sala F204',
       '',
-      'PAR-T-RAMPA-F',
-      'PAR-2-LAB-INFO',
-      [p2_LabInfo, s2_LabInfo],
+      'PAR-2-JUNC-F204',
+      'PAR-2-F204',
+      2,
+      true
+    ),
+    criarCorredor(
+      'PAR-2-RAMAL-F205',
+      'Acesso Sala F205',
+      '',
+      'PAR-2-JUNC-F205',
+      'PAR-2-F205',
       2,
       true
     ),
@@ -2189,320 +3017,184 @@ const camada07 = {
 };
 
 // ============================================================================
-// 8. CAMADA 08: SALAS E LABORATÓRIOS DO 2º ANDAR (pavimento = 2)
+// 5. CAMADAS DE NÓS E RÓTULOS DE BLOCOS (03, 04, 06, 08, 09)
 // ============================================================================
+const camada03 = {
+  type: 'FeatureCollection',
+  name: '03_entradas_acessos',
+  features: nosEntradasEJuncao.map(criarNo),
+};
+
+const camada04 = {
+  type: 'FeatureCollection',
+  name: '04_rotulos_salas',
+  features: salasTerreo.map(criarNo),
+};
+
+const camada06 = {
+  type: 'FeatureCollection',
+  name: '06_salas_1_andar',
+  features: salasPrimeiroAndar.map(criarNo),
+};
+
 const camada08 = {
   type: 'FeatureCollection',
   name: '08_salas_2_andar',
+  features: salasSegundoAndar.map(criarNo),
+};
+
+const camada09 = {
+  type: 'FeatureCollection',
+  name: '09_rotulos_blocos',
   features: [
-    criarSala(
-      'PAR-2-H201',
-      'Sala H201 (Bloco H - 2º Andar)',
-      'Sala H201 (2º)',
-      s2_H201,
-      'sala',
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-PORTARIA-RECEPCAO-ROTULO',
+      'PAR-ESTRUTURA-PORTARIA-RECEPCAO',
+      'Ala Frontal — Entrada, Matrícula, Hub de Carreiras & Coordenação',
+      'Bloco A (Entrada)',
+      'A',
+      1,
+      [-38.574859, -3.76646]
+    ),
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-ALA-ESQUERDA-ROTULO',
+      'PAR-ESTRUTURA-ALA-ESQUERDA',
+      'Ala Principal Esquerda — LTD, Secretaria do Aluno (Térreo e 1º Andar) & Cantina',
+      'Bloco A (Secretaria)',
+      'A',
+      2,
+      [-38.574595, -3.766653]
+    ),
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-AREA-MESAS-ROTULO',
+      'PAR-ESTRUTURA-AREA-MESAS',
+      'Área de Mesas (Anexo Cantina)',
+      'Área de Mesas',
+      'A',
+      1,
+      [-38.574689, -3.766868]
+    ),
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-BLOCO-H-ROTULO',
+      'PAR-ESTRUTURA-BLOCO-H',
+      'Bloco H — 1º e 2º Andar (Pilotis no Térreo)',
+      'Bloco H',
       'H',
-      2,
-      true
+      3,
+      [-38.574786, -3.767159]
     ),
-    criarSala(
-      'PAR-2-H202',
-      'Laboratório de Hardware H202 (Bloco H - 2º Andar)',
-      'Lab. Hardware H202 (2º)',
-      s2_H202,
-      'laboratorio',
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-TORRE-CENTRAL-ROTULO',
+      'PAR-ESTRUTURA-TORRE-CENTRAL',
+      'Torre Central — Banheiros & Escada (3 Pavimentos)',
+      'Torre Central',
       'H',
-      2,
-      true
+      3,
+      [-38.574816, -3.766983]
     ),
-    criarSala(
-      'PAR-2-H203',
-      'Sala H203 (Bloco H - 2º Andar)',
-      'Sala H203 (2º)',
-      s2_H203,
-      'sala',
-      'H',
-      2,
-      true
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-BLOCO-D-ROTULO',
+      'PAR-ESTRUTURA-BLOCO-D',
+      'Bloco D — Salas de Aula (Térreo)',
+      'Bloco D',
+      'D',
+      1,
+      [-38.574858, -3.766647]
     ),
-    criarSala(
-      'PAR-2-H204',
-      'Sala H204 (Bloco H - 2º Andar)',
-      'Sala H204 (2º)',
-      s2_H204,
-      'sala',
-      'H',
-      2,
-      true
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-PRACA-CENTRAL-ROTULO',
+      'PAR-ESTRUTURA-PRACA-CENTRAL',
+      'Praça Principal — Área de Convivência & Mesas',
+      'Praça Principal',
+      'CENTRAL',
+      1,
+      [-38.574887, -3.766766]
     ),
-    criarSala(
-      'PAR-2-BANHEIRO-H',
-      'Banheiros 2º Andar (Torre / Bloco H)',
-      'Banheiro 2º (Torre)',
-      s2_BanheiroTorre,
-      'banheiro_pcd',
-      'H',
-      2,
-      true
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-ALA-DIREITA-C-ROTULO',
+      'PAR-ESTRUTURA-ALA-DIREITA-C',
+      'Bloco C — Salas de Aula, Refeitório dos Professores & Biblioteca (Térreo)',
+      'Bloco C',
+      'C',
+      1,
+      [-38.57507, -3.766642]
     ),
-    criarSala(
-      'PAR-2-E201',
-      'Sala E201 (Bloco E - 2º Andar)',
-      'Sala E201 (2º)',
-      s2_E201,
-      'sala',
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-BLOCO-E-ROTULO',
+      'PAR-ESTRUTURA-BLOCO-E',
+      'Bloco E — Térreo, 1º e 2º Andar (3 Pavimentos)',
+      'Bloco E',
       'E',
-      2,
-      true
+      3,
+      [-38.574978, -3.76689]
     ),
-    criarSala(
-      'PAR-2-E202',
-      'Sala E202 (Bloco E - 2º Andar)',
-      'Sala E202 (2º)',
-      s2_E202,
-      'sala',
-      'E',
-      2,
-      true
-    ),
-    criarSala(
-      'PAR-2-E203',
-      'Sala E203 (Bloco E - 2º Andar)',
-      'Sala E203 (2º)',
-      s2_E203,
-      'sala',
-      'E',
-      2,
-      true
-    ),
-    criarSala(
-      'PAR-2-E204',
-      'Laboratório de Anatomia E204 (Bloco E - 2º Andar)',
-      'Lab. Anatomia E204 (2º)',
-      s2_E204,
-      'laboratorio',
-      'E',
-      2,
-      true
-    ),
-    criarSala(
-      'PAR-2-E205',
-      'Sala E205 (Bloco E - 2º Andar)',
-      'Sala E205 (2º)',
-      s2_E205,
-      'sala',
-      'E',
-      2,
-      true
-    ),
-    criarSala(
-      'PAR-2-E206',
-      'Sala E206 (Bloco E - 2º Andar)',
-      'Sala E206 (2º)',
-      s2_E206,
-      'sala',
-      'E',
-      2,
-      true
-    ),
-    criarSala(
-      'PAR-2-F201',
-      'Sala F201 (Bloco F - 2º Andar)',
-      'Sala F201 (2º)',
-      s2_F201,
-      'sala',
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-BLOCO-F-ROTULO',
+      'PAR-ESTRUTURA-BLOCO-F',
+      'Bloco F — Salas de Aula & Laboratórios — Térreo, 1º e 2º Andar (3 Pavimentos)',
+      'Bloco F',
       'F',
-      2,
-      true
+      3,
+      [-38.575194, -3.766942]
     ),
-    criarSala(
-      'PAR-2-F202',
-      'Sala F202 (Bloco F - 2º Andar)',
-      'Sala F202 (2º)',
-      s2_F202,
-      'sala',
-      'F',
-      2,
-      true
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-AUDITORIO-ROTULO',
+      'PAR-ESTRUTURA-AUDITORIO',
+      'Bloco do Auditório Principal (Fundo / Rua Doutor Suliano)',
+      'Auditório',
+      'E',
+      1,
+      [-38.575075, -3.767142]
     ),
-    criarSala(
-      'PAR-2-BANHEIROS-F',
-      'Banheiros 2º Andar (Bloco F)',
-      'Banheiros F (2º)',
-      s2_BanheirosF,
-      'banheiro_pcd',
-      'F',
-      2,
-      true
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-ESTACIONAMENTO-1-ROTULO',
+      'PAR-ESTRUTURA-ESTACIONAMENTO-1',
+      'Estacionamento 1 — Principal / Acesso Lateral (P1)',
+      'Estacionamento 1',
+      null,
+      1,
+      [-38.574688, -3.767374]
     ),
-    criarSala(
-      'PAR-2-F203',
-      'Sala F203 (Bloco F - 2º Andar)',
-      'Sala F203 (2º)',
-      s2_F203,
-      'sala',
-      'F',
-      2,
-      true
-    ),
-    criarSala(
-      'PAR-2-LAB-INFO',
-      'Laboratório de Informática 02 - F204 (Bloco F - 2º Andar)',
-      'Lab. Info 02 (2º Andar)',
-      s2_LabInfo,
-      'laboratorio',
-      'F',
-      2,
-      true
+    criarRotuloBloco(
+      'PAR-ESTRUTURA-ESTACIONAMENTO-2-ROTULO',
+      'PAR-ESTRUTURA-ESTACIONAMENTO-2',
+      'Estacionamento 2 — Frontal (P2)',
+      'Estacionamento 2',
+      null,
+      1,
+      [-38.574769, -3.766339]
     ),
   ],
 };
 
-// Verificação geométrica Ray-Casting (Point-in-Polygon) para TODOS os pontos (Térreo + 1º + 2º Andar):
-function pontoEmPoligono([x, y], ring) {
-  let dentro = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i];
-    const [xj, yj] = ring[j];
-    const intersect = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
-    if (intersect) {
-      dentro = !dentro;
-    }
-  }
-  return dentro;
-}
-
-const todosPontos = [
-  ...camada03.features,
-  ...camada04.features,
-  ...camada06.features,
-  ...camada08.features,
+const arquivosSaida = [
+  ['00_base_campus.geojson', camada00],
+  ['01_estruturas_blocos.geojson', camada01],
+  ['02_corredores_centerlines.geojson', camada02],
+  ['03_entradas_acessos.geojson', camada03],
+  ['04_rotulos_salas.geojson', camada04],
+  ['05_corredores_1_andar.geojson', camada05],
+  ['06_salas_1_andar.geojson', camada06],
+  ['07_corredores_2_andar.geojson', camada07],
+  ['08_salas_2_andar.geojson', camada08],
+  ['09_rotulos_blocos.geojson', camada09],
 ];
-for (const pt of todosPontos) {
-  const BlocoQueContem = camada01.features.find((b) =>
-    pontoEmPoligono(pt.geometry.coordinates, b.geometry.coordinates[0])
-  );
-  if (!BlocoQueContem) {
-    throw new Error(
-      `ERRO GEOMÉTRICO: Ponto ${pt.id} (${pt.properties.rotulo}) caiu FORA dos blocos verdes!`
-    );
-  }
-  if (pt.properties.pavimento >= (BlocoQueContem.properties.andares || 1)) {
-    throw new Error(
-      `ERRO DE PAVIMENTO: Ponto ${pt.id} (${pt.properties.rotulo}) está no ${pt.properties.pavimento}º andar, mas o bloco ${BlocoQueContem.id} só tem ${BlocoQueContem.properties.andares || 1} andar(es)!`
-    );
-  }
-}
-console.info(
-  `Todos os ${todosPontos.length} pontos (Térreo, 1º e 2º Andar) validados 100% dentro dos polígonos verdes!`
-);
 
-fs.writeFileSync(`${DIR_CAMADAS}/01_estruturas_blocos.geojson`, JSON.stringify(camada01, null, 2));
-fs.writeFileSync(
-  `${DIR_CAMADAS}/02_corredores_centerlines.geojson`,
-  JSON.stringify(camada02, null, 2)
-);
-fs.writeFileSync(`${DIR_CAMADAS}/03_entradas_acessos.geojson`, JSON.stringify(camada03, null, 2));
-fs.writeFileSync(`${DIR_CAMADAS}/04_rotulos_salas.geojson`, JSON.stringify(camada04, null, 2));
-fs.writeFileSync(`${DIR_CAMADAS}/05_corredores_1_andar.geojson`, JSON.stringify(camada05, null, 2));
-fs.writeFileSync(`${DIR_CAMADAS}/06_salas_1_andar.geojson`, JSON.stringify(camada06, null, 2));
-fs.writeFileSync(`${DIR_CAMADAS}/07_corredores_2_andar.geojson`, JSON.stringify(camada07, null, 2));
-fs.writeFileSync(`${DIR_CAMADAS}/08_salas_2_andar.geojson`, JSON.stringify(camada08, null, 2));
+for (const [nomeArquivo, conteudo] of arquivosSaida) {
+  fs.writeFileSync(path.join(DIR_CAMADAS, nomeArquivo), JSON.stringify(conteudo, null, 2));
+}
 
 if (GEOLIBRE_PROJ && fs.existsSync(GEOLIBRE_PROJ)) {
   const proj = JSON.parse(fs.readFileSync(GEOLIBRE_PROJ, 'utf8'));
-  const baseLineLayer = proj.layers.find((l) => l.name === '02_corredores_centerlines');
-  const basePointLayer = proj.layers.find((l) => l.name === '04_rotulos_salas');
-
-  proj.layers = proj.layers.filter(
-    (l) =>
-      l.name !== '05_corredores_1_andar' &&
-      l.name !== '06_salas_1_andar' &&
-      l.name !== '07_corredores_2_andar' &&
-      l.name !== '08_salas_2_andar'
+  const contagemPorNome = Object.fromEntries(
+    arquivosSaida.map(([arq, fc]) => [arq.replace('.geojson', ''), fc.features.length])
   );
-
-  for (const layer of proj.layers) {
-    if (layer.name === '01_estruturas_blocos') {
-      layer.metadata.featureCount = camada01.features.length;
-    } else if (layer.name === '02_corredores_centerlines') {
-      layer.metadata.featureCount = camada02.features.length;
-    } else if (layer.name === '03_entradas_acessos') {
-      layer.metadata.featureCount = camada03.features.length;
-    } else if (layer.name === '04_rotulos_salas') {
-      layer.metadata.featureCount = camada04.features.length;
+  for (const layer of proj.layers || []) {
+    if (layer.name in contagemPorNome && layer.metadata) {
+      layer.metadata.featureCount = contagemPorNome[layer.name];
     }
   }
-
-  if (baseLineLayer && basePointLayer) {
-    // 1º Andar (Roxo)
-    const idCorr1 = '7a91c4e2-1111-4b8a-9c05-1andarcorredor';
-    const layer05 = JSON.parse(JSON.stringify(baseLineLayer));
-    layer05.id = idCorr1;
-    layer05.name = '05_corredores_1_andar';
-    layer05.visible = false;
-    layer05.style.fillColor = '#9333ea';
-    layer05.style.strokeColor = '#9333ea';
-    layer05.style.strokeWidth = 3.5;
-    layer05.metadata.featureCount = camada05.features.length;
-    layer05.metadata.vectorState.style.fillColor = '#9333ea';
-    layer05.metadata.vectorState.style.lineColor = '#9333ea';
-    layer05.metadata.vectorState.style.circleColor = '#9333ea';
-    layer05.sourcePath = path.join(DIR_CAMADAS, '05_corredores_1_andar.geojson');
-
-    const idSalas1 = '8b92d5f3-2222-4c9b-ad06-1andarsalas000';
-    const layer06 = JSON.parse(JSON.stringify(basePointLayer));
-    layer06.id = idSalas1;
-    layer06.name = '06_salas_1_andar';
-    layer06.visible = false;
-    layer06.style.fillColor = '#a855f7';
-    layer06.style.strokeColor = '#3b0764';
-    layer06.style.labels.color = '#4c1d95';
-    layer06.metadata.featureCount = camada06.features.length;
-    layer06.metadata.vectorState.style.fillColor = '#a855f7';
-    layer06.metadata.vectorState.style.lineColor = '#3b0764';
-    layer06.metadata.vectorState.style.circleColor = '#a855f7';
-    layer06.sourcePath = path.join(DIR_CAMADAS, '06_salas_1_andar.geojson');
-
-    // 2º Andar (Coral / Rose Red)
-    const idCorr2 = '9c03e6f4-3333-4da1-be07-2andarcorredor';
-    const layer07 = JSON.parse(JSON.stringify(baseLineLayer));
-    layer07.id = idCorr2;
-    layer07.name = '07_corredores_2_andar';
-    layer07.visible = false;
-    layer07.style.fillColor = '#e11d48';
-    layer07.style.strokeColor = '#e11d48';
-    layer07.style.strokeWidth = 3.5;
-    layer07.metadata.featureCount = camada07.features.length;
-    layer07.metadata.vectorState.style.fillColor = '#e11d48';
-    layer07.metadata.vectorState.style.lineColor = '#e11d48';
-    layer07.metadata.vectorState.style.circleColor = '#e11d48';
-    layer07.sourcePath = path.join(DIR_CAMADAS, '07_corredores_2_andar.geojson');
-
-    const idSalas2 = 'ad14f7a5-4444-4eb2-cf08-2andarsalas000';
-    const layer08 = JSON.parse(JSON.stringify(basePointLayer));
-    layer08.id = idSalas2;
-    layer08.name = '08_salas_2_andar';
-    layer08.visible = false;
-    layer08.style.fillColor = '#f43f5e';
-    layer08.style.strokeColor = '#881337';
-    layer08.style.labels.color = '#9f1239';
-    layer08.metadata.featureCount = camada08.features.length;
-    layer08.metadata.vectorState.style.fillColor = '#f43f5e';
-    layer08.metadata.vectorState.style.lineColor = '#881337';
-    layer08.metadata.vectorState.style.circleColor = '#f43f5e';
-    layer08.sourcePath = path.join(DIR_CAMADAS, '08_salas_2_andar.geojson');
-
-    proj.layers.unshift(layer05);
-    proj.layers.unshift(layer06);
-    proj.layers.unshift(layer07);
-    proj.layers.unshift(layer08);
-    proj.styles[idCorr1] = JSON.parse(JSON.stringify(layer05.style));
-    proj.styles[idSalas1] = JSON.parse(JSON.stringify(layer06.style));
-    proj.styles[idCorr2] = JSON.parse(JSON.stringify(layer07.style));
-    proj.styles[idSalas2] = JSON.parse(JSON.stringify(layer08.style));
-  }
-
   fs.writeFileSync(GEOLIBRE_PROJ, JSON.stringify(proj, null, 2));
 }
-console.info('Camadas 01 a 08 geradas e integradas com sucesso!');
+
+console.info('Camadas v3 (00 a 09) geradas com sucesso!');
