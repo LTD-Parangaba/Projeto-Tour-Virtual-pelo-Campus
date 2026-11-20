@@ -597,7 +597,7 @@
         "tipo": "bloco",
         "subtipo": "area_verde",
         "andares": 1,
-        "acessivel_pcd": true,
+        "acessivel_pcd": false,
         "porta_id": null
       }
     },
@@ -626,7 +626,7 @@
         "tipo": "bloco",
         "subtipo": "area_verde",
         "andares": 1,
-        "acessivel_pcd": true,
+        "acessivel_pcd": false,
         "porta_id": null
       }
     },
