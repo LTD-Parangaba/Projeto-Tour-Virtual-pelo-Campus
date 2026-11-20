@@ -656,3 +656,93 @@ body,
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-primary);
 }
+/* BOTÃO DE LINK QR NA ORIGEM */
+.origin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.origin-header .label-title {
+  margin-bottom: 0;
+}
+
+.btn-qr-copy {
+  background-color: var(--bg-dominant);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-qr-copy:hover {
+  background-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+/* LISTA CLICÁVEL DE PASSOS DA ROTA */
+.route-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 135px;
+  overflow-y: auto;
+}
+
+.route-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  background-color: var(--bg-dominant);
+  border: 1px solid var(--border-secondary);
+  border-radius: 0.5rem;
+  padding: 0.42rem 0.6rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.route-step-item:hover {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-secondary-hover);
+}
+
+.step-badge {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.step-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.step-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.step-detail {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
