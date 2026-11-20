@@ -548,7 +548,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-CPA",
-        "nome": "Acesso CPA (1º)",
+        "nome": "Acesso Comissão Própria de Avaliação (1º Andar)",
         "camada": "corredores",
         "origem_id": "PAR-1-JUNC-SEC-CPA",
         "destino_id": "PAR-1-CPA",
@@ -575,7 +575,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-DESCANSO",
-        "nome": "Acesso Área de Descanso (1º)",
+        "nome": "Acesso Área de Descanso (1º Andar)",
         "camada": "corredores",
         "origem_id": "PAR-1-JUNC-SEC-DESCANSO",
         "destino_id": "PAR-1-AREA-DESCANSO",
@@ -602,7 +602,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-MERCADO",
-        "nome": "Acesso Mercado (1º)",
+        "nome": "Acesso Mini Mercado (1º Andar)",
         "camada": "corredores",
         "origem_id": "PAR-1-JUNC-SEC-MERCADO",
         "destino_id": "PAR-1-MERCADO",
@@ -629,7 +629,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-ELEV",
-        "nome": "Acesso Elevador Secretaria (1º)",
+        "nome": "Acesso Elevador Secretaria (1º Andar)",
         "camada": "corredores",
         "origem_id": "PAR-1-JUNC-SEC-ELEV",
         "destino_id": "PAR-1-ELEVADOR-SEC",
@@ -656,7 +656,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-WC-MASC",
-        "nome": "Acesso WC Masc Secretaria (1º)",
+        "nome": "Acesso WC Masculino Secretaria (1º Andar)",
         "camada": "corredores",
         "origem_id": "PAR-1-JUNC-SEC-WC-MASC",
         "destino_id": "PAR-1-WC-MASC-SEC",
@@ -683,7 +683,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-ESCADA",
-        "nome": "Acesso Escada Secretaria (1º)",
+        "nome": "Acesso Escada NAE (1º Andar)",
         "camada": "corredores",
         "origem_id": "PAR-1-JUNC-SEC-ESCADA",
         "destino_id": "PAR-1-ESCADA-SEC",
@@ -710,7 +710,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-WC-FEM",
-        "nome": "Acesso WC Fem Secretaria (1º)",
+        "nome": "Acesso WC Feminino Secretaria (1º Andar)",
         "camada": "corredores",
         "origem_id": "PAR-1-JUNC-SEC-WC-FEM",
         "destino_id": "PAR-1-WC-FEM-SEC",
@@ -737,7 +737,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-PE",
-        "nome": "Acesso Polo EAD (1º)",
+        "nome": "Acesso P.E. — Pesquisa e Extensão (1º Andar)",
         "camada": "corredores",
         "origem_id": "PAR-1-JUNC-SEC-PE",
         "destino_id": "PAR-1-PE",
@@ -2022,8 +2022,8 @@
       },
       "properties": {
         "id": "PAR-1-ESCADA-SEC",
-        "nome": "Chegada Escada — Ala Secretaria / Polo EAD (1º Andar)",
-        "rotulo": "Escada Secretaria (1º)",
+        "nome": "Chegada Escada NAE — Ala Secretaria / Polo EAD (1º Andar)",
+        "rotulo": "Escada NAE (1º)",
         "slug_qrcode": null,
         "camada": "entradas",
         "tipo": "escada",
@@ -2155,8 +2155,8 @@
       },
       "properties": {
         "id": "PAR-1-JUNC-SEC-MERCADO",
-        "nome": "Junção Secretaria / Mercado (1º)",
-        "rotulo": "Junção Secretaria / Mercado (1º)",
+        "nome": "Junção Secretaria / Mini Mercado (1º)",
+        "rotulo": "Junção Secretaria / Mini Mercado (1º)",
         "slug_qrcode": null,
         "camada": "entradas",
         "tipo": "intersecao",
@@ -2212,8 +2212,8 @@
       },
       "properties": {
         "id": "PAR-1-JUNC-SEC-ESCADA",
-        "nome": "Junção Secretaria / Escada (1º)",
-        "rotulo": "Junção Secretaria / Escada (1º)",
+        "nome": "Junção Secretaria / Escada NAE (1º)",
+        "rotulo": "Junção Secretaria / Escada NAE (1º)",
         "slug_qrcode": null,
         "camada": "entradas",
         "tipo": "intersecao",
@@ -2250,8 +2250,8 @@
       },
       "properties": {
         "id": "PAR-1-JUNC-SEC-PE",
-        "nome": "Junção Secretaria / Polo EAD (1º)",
-        "rotulo": "Junção Secretaria / Polo EAD (1º)",
+        "nome": "Junção Secretaria / P.E. (1º)",
+        "rotulo": "Junção Secretaria / P.E. (1º)",
         "slug_qrcode": null,
         "camada": "entradas",
         "tipo": "intersecao",
@@ -2744,8 +2744,8 @@
       },
       "properties": {
         "id": "PAR-1-MERCADO",
-        "nome": "Mercado (Ala Secretaria - 1º Andar)",
-        "rotulo": "Mercado (1º)",
+        "nome": "Mini Mercado (Ala Secretaria - 1º Andar)",
+        "rotulo": "Mini Mercado (1º)",
         "slug_qrcode": null,
         "camada": "rotulos_salas",
         "tipo": "alimentacao",

@@ -349,7 +349,7 @@
     "acessivel": false,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / Escada Secretaria"
+    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / Escada NAE"
   },
   {
     "origem": "PAR-T-ESTAC1-ENTRADA",
@@ -848,6 +848,17 @@
   },
   {
     "origem": "PAR-T-JUNC-CANTINA",
+    "destino": "PAR-T-JUNC-ESCADA-SEC",
+    "metros": 10.5,
+    "distancia": 10.5,
+    "pcd": true,
+    "acessivel": true,
+    "pavimento": 0,
+    "transicao_andar": false,
+    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / Escada NAE"
+  },
+  {
+    "origem": "PAR-T-JUNC-CANTINA",
     "destino": "PAR-T-JUNC-MESAS",
     "metros": 8.8,
     "distancia": 8.8,
@@ -856,17 +867,6 @@
     "pavimento": 0,
     "transicao_andar": false,
     "instrucao": "Corredor Principal (PAR-T-JUNC-CANTINA <-> PAR-T-JUNC-MESAS)"
-  },
-  {
-    "origem": "PAR-T-JUNC-CANTINA",
-    "destino": "PAR-T-JUNC-NAE",
-    "metros": 6.1,
-    "distancia": 6.1,
-    "pcd": true,
-    "acessivel": true,
-    "pavimento": 0,
-    "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / NAE (Térreo)"
   },
   {
     "origem": "PAR-T-JUNC-CANTINA-R2",
@@ -1306,7 +1306,7 @@
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Acesso Elevador Secretaria"
+    "instrucao": "Acesso Elevador Acessível PCD (Secretaria / LTD)"
   },
   {
     "origem": "PAR-T-JUNC-ELEVADOR-SEC",
@@ -1321,14 +1321,14 @@
   },
   {
     "origem": "PAR-T-JUNC-ELEVADOR-SEC",
-    "destino": "PAR-T-JUNC-SECRETARIA",
+    "destino": "PAR-T-JUNC-NAE",
     "metros": 2.2,
     "distancia": 2.2,
     "pcd": true,
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Corredor Principal (PAR-T-JUNC-ELEVADOR-SEC <-> PAR-T-JUNC-SECRETARIA)"
+    "instrucao": "Corredor Principal (PAR-T-JUNC-ELEVADOR-SEC <-> PAR-T-JUNC-NAE)"
   },
   {
     "origem": "PAR-T-JUNC-ESAUDE8",
@@ -1383,29 +1383,29 @@
     "acessivel": false,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Acesso Escada Secretaria"
+    "instrucao": "Acesso Escada (Entrada Térreo <-> 1º Andar Secretaria)"
   },
   {
     "origem": "PAR-T-JUNC-ESCADA-SEC",
-    "destino": "PAR-T-JUNC-NAE",
-    "metros": 4.4,
-    "distancia": 4.4,
+    "destino": "PAR-T-JUNC-CANTINA",
+    "metros": 10.5,
+    "distancia": 10.5,
     "pcd": true,
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Corredor Principal (PAR-T-JUNC-ESCADA-SEC <-> PAR-T-JUNC-NAE)"
+    "instrucao": "Corredor Principal (PAR-T-JUNC-ESCADA-SEC <-> PAR-T-JUNC-CANTINA)"
   },
   {
     "origem": "PAR-T-JUNC-ESCADA-SEC",
-    "destino": "PAR-T-JUNC-SECRETARIA",
+    "destino": "PAR-T-JUNC-NAE",
     "metros": 0.9,
     "distancia": 0.9,
     "pcd": true,
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / Secretaria & SEP"
+    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / NAE & SEP"
   },
   {
     "origem": "PAR-T-JUNC-ESQ-CURVA-H",
@@ -1761,25 +1761,25 @@
   },
   {
     "origem": "PAR-T-JUNC-NAE",
-    "destino": "PAR-T-JUNC-CANTINA",
-    "metros": 6.1,
-    "distancia": 6.1,
+    "destino": "PAR-T-JUNC-ELEVADOR-SEC",
+    "metros": 2.2,
+    "distancia": 2.2,
     "pcd": true,
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Corredor Principal (PAR-T-JUNC-NAE <-> PAR-T-JUNC-CANTINA)"
+    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / Elevador Secretaria"
   },
   {
     "origem": "PAR-T-JUNC-NAE",
     "destino": "PAR-T-JUNC-ESCADA-SEC",
-    "metros": 4.4,
-    "distancia": 4.4,
+    "metros": 0.9,
+    "distancia": 0.9,
     "pcd": true,
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / Escada Secretaria"
+    "instrucao": "Corredor Principal (PAR-T-JUNC-NAE <-> PAR-T-JUNC-ESCADA-SEC)"
   },
   {
     "origem": "PAR-T-JUNC-NAE",
@@ -1790,7 +1790,18 @@
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Acesso NAE (Térreo)"
+    "instrucao": "Acesso NAE — Núcleo de Apoio Estudantil"
+  },
+  {
+    "origem": "PAR-T-JUNC-NAE",
+    "destino": "PAR-T-SEP",
+    "metros": 5.1,
+    "distancia": 5.1,
+    "pcd": true,
+    "acessivel": true,
+    "pavimento": 0,
+    "transicao_andar": false,
+    "instrucao": "Acesso SEP"
   },
   {
     "origem": "PAR-T-JUNC-NTI",
@@ -1980,50 +1991,6 @@
     "instrucao": "Acesso Refeitório dos Professores"
   },
   {
-    "origem": "PAR-T-JUNC-SECRETARIA",
-    "destino": "PAR-T-JUNC-ELEVADOR-SEC",
-    "metros": 2.2,
-    "distancia": 2.2,
-    "pcd": true,
-    "acessivel": true,
-    "pavimento": 0,
-    "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / Elevador Secretaria"
-  },
-  {
-    "origem": "PAR-T-JUNC-SECRETARIA",
-    "destino": "PAR-T-JUNC-ESCADA-SEC",
-    "metros": 0.9,
-    "distancia": 0.9,
-    "pcd": true,
-    "acessivel": true,
-    "pavimento": 0,
-    "transicao_andar": false,
-    "instrucao": "Corredor Principal (PAR-T-JUNC-SECRETARIA <-> PAR-T-JUNC-ESCADA-SEC)"
-  },
-  {
-    "origem": "PAR-T-JUNC-SECRETARIA",
-    "destino": "PAR-T-SECRETARIA",
-    "metros": 7.3,
-    "distancia": 7.3,
-    "pcd": true,
-    "acessivel": true,
-    "pavimento": 0,
-    "transicao_andar": false,
-    "instrucao": "Acesso Secretaria (Térreo)"
-  },
-  {
-    "origem": "PAR-T-JUNC-SECRETARIA",
-    "destino": "PAR-T-SEP",
-    "metros": 5.1,
-    "distancia": 5.1,
-    "pcd": true,
-    "acessivel": true,
-    "pavimento": 0,
-    "transicao_andar": false,
-    "instrucao": "Acesso SEP"
-  },
-  {
     "origem": "PAR-T-LAB-GESTAO",
     "destino": "PAR-T-JUNC-LAB-GESTAO",
     "metros": 5.1,
@@ -2087,7 +2054,7 @@
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / NAE (Térreo)"
+    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / NAE & SEP"
   },
   {
     "origem": "PAR-T-NTI",
@@ -2266,26 +2233,15 @@
     "instrucao": "Retorne pelo corredor em direção a Junção Corredor Direito / Refeitório"
   },
   {
-    "origem": "PAR-T-SECRETARIA",
-    "destino": "PAR-T-JUNC-SECRETARIA",
-    "metros": 7.3,
-    "distancia": 7.3,
-    "pcd": true,
-    "acessivel": true,
-    "pavimento": 0,
-    "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / Secretaria & SEP"
-  },
-  {
     "origem": "PAR-T-SEP",
-    "destino": "PAR-T-JUNC-SECRETARIA",
+    "destino": "PAR-T-JUNC-NAE",
     "metros": 5.1,
     "distancia": 5.1,
     "pcd": true,
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / Secretaria & SEP"
+    "instrucao": "Retorne pelo corredor em direção a Junção Corredor / NAE & SEP"
   },
   {
     "origem": "PAR-T-TORRE-CENTRAL",
@@ -2406,7 +2362,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Polo EAD (1º)"
+    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / P.E. (1º)"
   },
   {
     "origem": "PAR-1-CPA",
@@ -2494,7 +2450,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": true,
-    "instrucao": "Retorne pelo corredor em direção a Elevador Secretaria (Térreo)"
+    "instrucao": "Retorne pelo corredor em direção a Elevador PCD"
   },
   {
     "origem": "PAR-1-ESCADA-CENTRAL",
@@ -2527,7 +2483,7 @@
     "acessivel": false,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Escada (1º)"
+    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Escada NAE (1º)"
   },
   {
     "origem": "PAR-1-ESCADA-SEC",
@@ -2538,7 +2494,7 @@
     "acessivel": false,
     "pavimento": 1,
     "transicao_andar": true,
-    "instrucao": "Retorne pelo corredor em direção a Escada Secretaria (Térreo)"
+    "instrucao": "Retorne pelo corredor em direção a Escada NAE"
   },
   {
     "origem": "PAR-1-F101",
@@ -3209,7 +3165,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Acesso CPA (1º)"
+    "instrucao": "Acesso Comissão Própria de Avaliação (1º Andar)"
   },
   {
     "origem": "PAR-1-JUNC-SEC-CPA",
@@ -3242,7 +3198,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Acesso Área de Descanso (1º)"
+    "instrucao": "Acesso Área de Descanso (1º Andar)"
   },
   {
     "origem": "PAR-1-JUNC-SEC-DESCANSO",
@@ -3275,7 +3231,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Acesso Elevador Secretaria (1º)"
+    "instrucao": "Acesso Elevador Secretaria (1º Andar)"
   },
   {
     "origem": "PAR-1-JUNC-SEC-ELEV",
@@ -3286,7 +3242,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Mercado (1º)"
+    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Mini Mercado (1º)"
   },
   {
     "origem": "PAR-1-JUNC-SEC-ELEV",
@@ -3308,7 +3264,7 @@
     "acessivel": false,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Acesso Escada Secretaria (1º)"
+    "instrucao": "Acesso Escada NAE (1º Andar)"
   },
   {
     "origem": "PAR-1-JUNC-SEC-ESCADA",
@@ -3363,7 +3319,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Acesso Mercado (1º)"
+    "instrucao": "Acesso Mini Mercado (1º Andar)"
   },
   {
     "origem": "PAR-1-JUNC-SEC-PE",
@@ -3385,7 +3341,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Acesso Polo EAD (1º)"
+    "instrucao": "Acesso P.E. — Pesquisa e Extensão (1º Andar)"
   },
   {
     "origem": "PAR-1-JUNC-SEC-PE",
@@ -3407,7 +3363,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Escada (1º)"
+    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Escada NAE (1º)"
   },
   {
     "origem": "PAR-1-JUNC-SEC-WC-FEM",
@@ -3429,7 +3385,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Acesso WC Fem Secretaria (1º)"
+    "instrucao": "Acesso WC Feminino Secretaria (1º Andar)"
   },
   {
     "origem": "PAR-1-JUNC-SEC-WC-MASC",
@@ -3462,7 +3418,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Acesso WC Masc Secretaria (1º)"
+    "instrucao": "Acesso WC Masculino Secretaria (1º Andar)"
   },
   {
     "origem": "PAR-1-JUNC-TORRE-WC",
@@ -3616,7 +3572,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Mercado (1º)"
+    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Mini Mercado (1º)"
   },
   {
     "origem": "PAR-1-PE",
@@ -3627,7 +3583,7 @@
     "acessivel": true,
     "pavimento": 1,
     "transicao_andar": false,
-    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / Polo EAD (1º)"
+    "instrucao": "Retorne pelo corredor em direção a Junção Secretaria / P.E. (1º)"
   },
   {
     "origem": "PAR-1-RAMPA-F",
@@ -3847,7 +3803,7 @@
     "acessivel": false,
     "pavimento": 1,
     "transicao_andar": true,
-    "instrucao": "Escada Secretaria (Térreo <-> 1º Andar)"
+    "instrucao": "Escada NAE / Secretaria (Térreo <-> 1º Andar)"
   },
   {
     "origem": "PAR-T-RAMPA-F",
