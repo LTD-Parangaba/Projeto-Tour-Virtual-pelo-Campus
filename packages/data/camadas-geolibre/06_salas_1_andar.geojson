@@ -65,8 +65,8 @@
       },
       "properties": {
         "id": "PAR-1-MERCADO",
-        "nome": "Mercado (Ala Secretaria - 1º Andar)",
-        "rotulo": "Mercado (1º)",
+        "nome": "Mini Mercado (Ala Secretaria - 1º Andar)",
+        "rotulo": "Mini Mercado (1º)",
         "camada": "rotulos_salas",
         "tipo": "alimentacao",
         "bloco": "A",

@@ -37,8 +37,8 @@
       },
       "properties": {
         "id": "PAR-VERT-0-1-ESC-SEC",
-        "nome": "Escada Secretaria (Térreo <-> 1º Andar)",
-        "rotulo": "Escada Secretaria",
+        "nome": "Escada NAE / Secretaria (Térreo <-> 1º Andar)",
+        "rotulo": "Escada NAE",
         "camada": "corredores",
         "source": "PAR-T-ESCADA-SECRETARIA",
         "target": "PAR-1-ESCADA-SEC",
@@ -369,7 +369,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-CPA",
-        "nome": "Acesso CPA (1º)",
+        "nome": "Acesso Comissão Própria de Avaliação (1º Andar)",
         "rotulo": "",
         "camada": "corredores",
         "source": "PAR-1-JUNC-SEC-CPA",
@@ -392,7 +392,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-DESCANSO",
-        "nome": "Acesso Área de Descanso (1º)",
+        "nome": "Acesso Área de Descanso (1º Andar)",
         "rotulo": "",
         "camada": "corredores",
         "source": "PAR-1-JUNC-SEC-DESCANSO",
@@ -415,7 +415,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-MERCADO",
-        "nome": "Acesso Mercado (1º)",
+        "nome": "Acesso Mini Mercado (1º Andar)",
         "rotulo": "",
         "camada": "corredores",
         "source": "PAR-1-JUNC-SEC-MERCADO",
@@ -438,7 +438,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-ELEV",
-        "nome": "Acesso Elevador Secretaria (1º)",
+        "nome": "Acesso Elevador Secretaria (1º Andar)",
         "rotulo": "",
         "camada": "corredores",
         "source": "PAR-1-JUNC-SEC-ELEV",
@@ -461,7 +461,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-WC-MASC",
-        "nome": "Acesso WC Masc Secretaria (1º)",
+        "nome": "Acesso WC Masculino Secretaria (1º Andar)",
         "rotulo": "",
         "camada": "corredores",
         "source": "PAR-1-JUNC-SEC-WC-MASC",
@@ -484,7 +484,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-ESCADA",
-        "nome": "Acesso Escada Secretaria (1º)",
+        "nome": "Acesso Escada NAE (1º Andar)",
         "rotulo": "",
         "camada": "corredores",
         "source": "PAR-1-JUNC-SEC-ESCADA",
@@ -507,7 +507,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-WC-FEM",
-        "nome": "Acesso WC Fem Secretaria (1º)",
+        "nome": "Acesso WC Feminino Secretaria (1º Andar)",
         "rotulo": "",
         "camada": "corredores",
         "source": "PAR-1-JUNC-SEC-WC-FEM",
@@ -530,7 +530,7 @@
       },
       "properties": {
         "id": "PAR-1-RAMAL-SEC-PE",
-        "nome": "Acesso Polo EAD (1º)",
+        "nome": "Acesso P.E. — Pesquisa e Extensão (1º Andar)",
         "rotulo": "",
         "camada": "corredores",
         "source": "PAR-1-JUNC-SEC-PE",

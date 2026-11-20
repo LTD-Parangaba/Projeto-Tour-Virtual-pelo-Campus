@@ -237,8 +237,8 @@
       },
       "properties": {
         "id": "PAR-T-ELEVADOR-SECRETARIA",
-        "nome": "Elevador Acessível PCD — Secretaria do Aluno / LTD (Térreo <-> 1º)",
-        "rotulo": "Elevador Secretaria (Térreo)",
+        "nome": "Elevador Acessível PCD (Secretaria do Aluno / LTD)",
+        "rotulo": "Elevador PCD",
         "camada": "entradas",
         "tipo": "rampa_elevador",
         "bloco": "A",
@@ -256,8 +256,8 @@
       },
       "properties": {
         "id": "PAR-T-ESCADA-SECRETARIA",
-        "nome": "Escada de Acesso — Secretaria do Aluno / Polo EAD (Térreo <-> 1º)",
-        "rotulo": "Escada Secretaria (Térreo)",
+        "nome": "Escada de Acesso — 1º Andar Secretaria / Polo EAD",
+        "rotulo": "Escada NAE",
         "camada": "entradas",
         "tipo": "escada",
         "bloco": "A",
@@ -293,8 +293,8 @@
       },
       "properties": {
         "id": "PAR-1-ESCADA-SEC",
-        "nome": "Chegada Escada — Ala Secretaria / Polo EAD (1º Andar)",
-        "rotulo": "Escada Secretaria (1º)",
+        "nome": "Chegada Escada NAE — Ala Secretaria / Polo EAD (1º Andar)",
+        "rotulo": "Escada NAE (1º)",
         "camada": "entradas",
         "tipo": "escada",
         "bloco": "A",
@@ -592,15 +592,15 @@
     },
     {
       "type": "Feature",
-      "id": "PAR-T-JUNC-SECRETARIA",
+      "id": "PAR-T-JUNC-NAE",
       "geometry": {
         "type": "Point",
         "coordinates": [-38.574623, -3.766702]
       },
       "properties": {
-        "id": "PAR-T-JUNC-SECRETARIA",
-        "nome": "Junção Corredor / Secretaria & SEP",
-        "rotulo": "Junção Corredor / Secretaria & SEP",
+        "id": "PAR-T-JUNC-NAE",
+        "nome": "Junção Corredor / NAE & SEP",
+        "rotulo": "Junção Corredor / NAE & SEP",
         "camada": "entradas",
         "tipo": "intersecao",
         "bloco": "A",
@@ -617,26 +617,8 @@
       },
       "properties": {
         "id": "PAR-T-JUNC-ESCADA-SEC",
-        "nome": "Junção Corredor / Escada Secretaria",
-        "rotulo": "Junção Corredor / Escada Secretaria",
-        "camada": "entradas",
-        "tipo": "intersecao",
-        "bloco": "A",
-        "pavimento": 0,
-        "acessivel_pcd": true
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "PAR-T-JUNC-NAE",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-38.574645, -3.766744]
-      },
-      "properties": {
-        "id": "PAR-T-JUNC-NAE",
-        "nome": "Junção Corredor / NAE (Térreo)",
-        "rotulo": "Junção Corredor / NAE (Térreo)",
+        "nome": "Junção Corredor / Escada NAE",
+        "rotulo": "Junção Corredor / Escada NAE",
         "camada": "entradas",
         "tipo": "intersecao",
         "bloco": "A",
@@ -1283,8 +1265,8 @@
       },
       "properties": {
         "id": "PAR-1-JUNC-SEC-MERCADO",
-        "nome": "Junção Secretaria / Mercado (1º)",
-        "rotulo": "Junção Secretaria / Mercado (1º)",
+        "nome": "Junção Secretaria / Mini Mercado (1º)",
+        "rotulo": "Junção Secretaria / Mini Mercado (1º)",
         "camada": "entradas",
         "tipo": "intersecao",
         "bloco": "A",
@@ -1337,8 +1319,8 @@
       },
       "properties": {
         "id": "PAR-1-JUNC-SEC-ESCADA",
-        "nome": "Junção Secretaria / Escada (1º)",
-        "rotulo": "Junção Secretaria / Escada (1º)",
+        "nome": "Junção Secretaria / Escada NAE (1º)",
+        "rotulo": "Junção Secretaria / Escada NAE (1º)",
         "camada": "entradas",
         "tipo": "intersecao",
         "bloco": "A",
@@ -1373,8 +1355,8 @@
       },
       "properties": {
         "id": "PAR-1-JUNC-SEC-PE",
-        "nome": "Junção Secretaria / Polo EAD (1º)",
-        "rotulo": "Junção Secretaria / Polo EAD (1º)",
+        "nome": "Junção Secretaria / P.E. (1º)",
+        "rotulo": "Junção Secretaria / P.E. (1º)",
         "camada": "entradas",
         "tipo": "intersecao",
         "bloco": "A",

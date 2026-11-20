@@ -148,15 +148,15 @@
     },
     {
       "type": "Feature",
-      "id": "PAR-T-SECRETARIA",
+      "id": "PAR-T-NAE",
       "geometry": {
         "type": "Point",
         "coordinates": [-38.574565, -3.766732]
       },
       "properties": {
-        "id": "PAR-T-SECRETARIA",
-        "nome": "Entrada Secretaria do Aluno (Térreo)",
-        "rotulo": "Entrada Secretaria do Aluno",
+        "id": "PAR-T-NAE",
+        "nome": "NAE — Núcleo de Apoio Estudantil (Térreo)",
+        "rotulo": "NAE — Núcleo de Apoio Estudantil",
         "camada": "rotulos_salas",
         "tipo": "atendimento",
         "bloco": "A",
@@ -175,24 +175,6 @@
         "id": "PAR-T-SEP",
         "nome": "SEP (Térreo)",
         "rotulo": "SEP",
-        "camada": "rotulos_salas",
-        "tipo": "atendimento",
-        "bloco": "A",
-        "pavimento": 0,
-        "acessivel_pcd": true
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "PAR-T-NAE",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-38.574587, -3.766774]
-      },
-      "properties": {
-        "id": "PAR-T-NAE",
-        "nome": "NAE — Núcleo de Apoio Estudantil (Térreo)",
-        "rotulo": "NAE — Núcleo de Apoio Estudantil",
         "camada": "rotulos_salas",
         "tipo": "atendimento",
         "bloco": "A",
