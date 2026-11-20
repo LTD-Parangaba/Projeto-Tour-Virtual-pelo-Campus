@@ -128,8 +128,16 @@ describe('Quality Gate: Integridade Topológica e Sanidade do Pipeline (5 Gaps)'
     const camadasP0 = separarCamadasGeoLibre(geojson, 0);
     expect(camadasP0.estruturas.features.length).toBeGreaterThanOrEqual(17);
     expect(camadasP0.entradas.features.length).toBeGreaterThanOrEqual(14);
-    expect(camadasP0.rotulos_salas.features.length).toBe(45);
+    expect(camadasP0.rotulos_salas.features.length).toBe(44);
     expect(camadasP0.corredores.features.length).toBeGreaterThanOrEqual(60);
+
+    // Valida posicionamento atualizado do NAE em frente ao SEP e Escada NAE
+    const naeFeature = camadasP0.rotulos_salas.features.find((f) => f.id === 'PAR-T-NAE');
+    expect(naeFeature).toBeDefined();
+    expect(naeFeature.geometry.coordinates).toEqual([-38.574565, -3.766732]);
+    const escadaNae = camadasP0.entradas.features.find((f) => f.id === 'PAR-T-ESCADA-SECRETARIA');
+    expect(escadaNae).toBeDefined();
+    expect(escadaNae.properties.rotulo).toBe('Escada NAE');
 
     const geojsonP1 = JSON.parse(fs.readFileSync(geojsonP1Path, 'utf8'));
     const idsP1 = new Set(
