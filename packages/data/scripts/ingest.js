@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import pg from 'pg';
+import { parseCliPolo, resolverConfigPolo } from '../polos.js';
 
 const { Client } = pg;
 
@@ -23,30 +24,8 @@ const CAMADAS_ARESTAS = [
 
 const CAMADAS_AREAS = ['00_base_campus.geojson', '01_estruturas_blocos.geojson'];
 
-const NOS_TRANSICAO_VERTICAL = new Set([
-  'PAR-T-ESCADA-F',
-  'PAR-1-ESCADA-CENTRAL',
-  'PAR-2-ESCADA-CENTRAL',
-  'PAR-T-RAMPA-F',
-  'PAR-1-RAMPA-F',
-  'PAR-2-RAMPA-F',
-  'PAR-T-RAMPA-PCD-1',
-  'PAR-1-RAMPA-PCD-1',
-  'PAR-T-ELEVADOR-SECRETARIA',
-  'PAR-1-ELEVADOR-SEC',
-  'PAR-T-ESCADA-SECRETARIA',
-  'PAR-1-ESCADA-SEC',
-  'PAR-1-ELEVADOR-H',
-  'PAR-2-ELEVADOR-H',
-]);
-
-// Mapa defensivo de retrocompatibilidade para nós substituídos entre versões das camadas
-const ALIAS_NOS_LEGADOS = Object.freeze({
-  'PAR-T-S102': 'PAR-T-PILAR-F',
-});
-
-function normalizarIdNo(id) {
-  return ALIAS_NOS_LEGADOS[id] || id;
+function normalizarIdNo(id, aliases = {}) {
+  return aliases[id] || id;
 }
 
 function lerFeaturesSeExistir(dir, nomeArquivo) {
@@ -58,23 +37,39 @@ function lerFeaturesSeExistir(dir, nomeArquivo) {
   return conteudo.features || [];
 }
 
-async function run() {
-  const client = new Client({ connectionString: CONNECTION_STRING });
-  await client.connect();
-  console.info('🔌 Conectado ao PostGIS (localhost:5432)...');
+/**
+ * Executa a ingestão transacional das camadas GeoJSON de um polo específico no PostGIS,
+ * preservando integralmente os registros pertencentes aos demais polos.
+ *
+ * @param {object} client Cliente PostgreSQL conectado (pg.Client)
+ * @param {object} config Configuração do polo obtida via `resolverConfigPolo`
+ * @returns {Promise<{ polo: string, totalNos: number, totalArestas: number, totalAreas: number }>} Totais inseridos
+ */
+export async function ingerirPolo(client, config) {
+  const {
+    slug: polo,
+    camadasDir,
+    noPortariaPrincipal,
+    nosTransicaoVertical,
+    aliasesNosLegados,
+  } = config;
 
-  const dir = path.resolve(import.meta.dir, '../camadas-geolibre');
+  if (!fs.existsSync(camadasDir)) {
+    throw new Error(`Diretório de camadas não encontrado para o polo "${polo}": ${camadasDir}`);
+  }
 
-  // Gap 4 (Segurança ACID): Transação atômica com ROLLBACK automático em caso de erro
+  // Segurança ACID: transação atômica escopada exclusivamente ao polo atual
   await client.query('BEGIN;');
 
   try {
-    await client.query('TRUNCATE campus_arestas, campus_areas_salas, campus_nos CASCADE;');
+    await client.query('DELETE FROM campus_arestas WHERE polo = $1;', [polo]);
+    await client.query('DELETE FROM campus_areas_salas WHERE polo = $1;', [polo]);
+    await client.query('DELETE FROM campus_nos WHERE polo = $1;', [polo]);
 
     // 1. Ingerir todas as camadas de Nós (Pontos)
     let totalNos = 0;
     for (const arquivo of CAMADAS_NOS) {
-      const features = lerFeaturesSeExistir(dir, arquivo);
+      const features = lerFeaturesSeExistir(camadasDir, arquivo);
       for (const f of features) {
         const p = f.properties || {};
         const id = p.id || f.id;
@@ -89,20 +84,23 @@ async function run() {
           `
           INSERT INTO campus_nos (id, polo, bloco, nome, rotulo, slug_qrcode, tipo, pavimento, acessivel_pcd, geom)
           VALUES (
-            $1, 'parangaba', $2, $3, $4, $5, $6, $7, $8,
-            ST_SetSRID(ST_GeomFromGeoJSON($9), 4326)
+            $1, $2, $3, $4, $5, $6, $7, $8, $9,
+            ST_SetSRID(ST_GeomFromGeoJSON($10), 4326)
           )
           ON CONFLICT (id) DO UPDATE SET
+            bloco = EXCLUDED.bloco,
             nome = EXCLUDED.nome,
             rotulo = EXCLUDED.rotulo,
             slug_qrcode = EXCLUDED.slug_qrcode,
             tipo = EXCLUDED.tipo,
             pavimento = EXCLUDED.pavimento,
             acessivel_pcd = EXCLUDED.acessivel_pcd,
-            geom = EXCLUDED.geom;
+            geom = EXCLUDED.geom
+          WHERE campus_nos.polo = EXCLUDED.polo;
         `,
           [
             id,
+            polo,
             p.bloco || null,
             nome,
             rotulo,
@@ -120,40 +118,41 @@ async function run() {
     // 2. Ingerir todas as camadas de Corredores / Arestas (Linhas)
     let totalArestas = 0;
     for (const arquivo of CAMADAS_ARESTAS) {
-      const features = lerFeaturesSeExistir(dir, arquivo);
+      const features = lerFeaturesSeExistir(camadasDir, arquivo);
       for (const f of features) {
         const p = f.properties || {};
         const id = p.id || f.id;
-        // Normalização de contrato (Yuri GeoLibre usa source/target; banco usa origem_id/destino_id)
-        const origemId = normalizarIdNo(p.origem_id || p.source);
-        const destinoId = normalizarIdNo(p.destino_id || p.target);
+        const origemId = normalizarIdNo(p.origem_id || p.source, aliasesNosLegados);
+        const destinoId = normalizarIdNo(p.destino_id || p.target, aliasesNosLegados);
         const pavimento = Number(p.pavimento ?? 0);
         const transicaoAndar = Boolean(
           p.transicao_andar ??
           (pavimento > 0 &&
-            (NOS_TRANSICAO_VERTICAL.has(origemId) || NOS_TRANSICAO_VERTICAL.has(destinoId)))
+            (nosTransicaoVertical.has(origemId) || nosTransicaoVertical.has(destinoId)))
         );
         const permitePcd = Boolean(p.permite_pcd ?? p.acessivel_pcd ?? true);
+        const tipoPassagem = p.tipo_passagem || null;
         const pesoManual = p.weight ? Number(p.weight) : null;
 
         await client.query(
           `
           INSERT INTO campus_arestas (
-            id, origem_id, destino_id, nome, bloco, pavimento,
-            transicao_andar, bidirecional, permite_pcd, comprimento_metros, geom
+            id, polo, origem_id, destino_id, nome, bloco, pavimento,
+            transicao_andar, bidirecional, permite_pcd, tipo_passagem, comprimento_metros, geom
           )
           VALUES (
-            $1, $2, $3, $4, $5, $6,
-            $7, true, $8,
+            $1, $2, $3, $4, $5, $6, $7,
+            $8, true, $9, $10,
             GREATEST(
-              COALESCE($9::numeric, ROUND(ST_Length(ST_SetSRID(ST_GeomFromGeoJSON($10), 4326)::geography)::numeric, 2)),
-              CASE WHEN $7 = true THEN 4.00 ELSE 0.10 END
+              COALESCE($11::numeric, ROUND(ST_Length(ST_SetSRID(ST_GeomFromGeoJSON($12), 4326)::geography)::numeric, 2)),
+              CASE WHEN $8 = true THEN 4.00 ELSE 0.10 END
             ),
-            ST_SetSRID(ST_GeomFromGeoJSON($10), 4326)
+            ST_SetSRID(ST_GeomFromGeoJSON($12), 4326)
           );
         `,
           [
             id,
+            polo,
             origemId,
             destinoId,
             p.nome || null,
@@ -161,6 +160,7 @@ async function run() {
             pavimento,
             transicaoAndar,
             permitePcd,
+            tipoPassagem,
             pesoManual,
             JSON.stringify(f.geometry),
           ]
@@ -169,10 +169,9 @@ async function run() {
       }
     }
 
-    // 2.1 Conexão por Vértice Compartilhado (Regras 1 e 2 do GeoLibre):
-    // Conecta passagens em desnível (ex: Passagem sob o Bloco H via pilotis) que compartilham
-    // vértice exato [lon, lat] com outro corredor, sem cruzar linhas em desnível.
-    const resVerticeCompartilhado = await client.query(`
+    // 2.1 Conexão por Vértice Compartilhado (intra-polo)
+    const resVerticeCompartilhado = await client.query(
+      `
       WITH segmentos_isolados AS (
         SELECT
           a.id AS aresta_id,
@@ -184,22 +183,28 @@ async function run() {
           n.bloco,
           n.geom AS no_geom
         FROM campus_arestas a
-        JOIN campus_nos n ON n.id = a.destino_id
-        WHERE NOT EXISTS (
-          SELECT 1 FROM campus_arestas e2
-          WHERE e2.id <> a.id AND (e2.origem_id = a.destino_id OR e2.destino_id = a.destino_id)
-        )
-        AND NOT EXISTS (
-          SELECT 1 FROM campus_arestas e3
-          WHERE e3.id <> a.id AND (e3.origem_id = a.origem_id OR e3.destino_id = a.origem_id)
-        )
+        JOIN campus_nos n ON n.id = a.destino_id AND n.polo = a.polo
+        WHERE a.polo = $1
+          AND NOT EXISTS (
+            SELECT 1 FROM campus_arestas e2
+            WHERE e2.polo = $1
+              AND e2.id <> a.id
+              AND (e2.origem_id = a.destino_id OR e2.destino_id = a.destino_id)
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM campus_arestas e3
+            WHERE e3.polo = $1
+              AND e3.id <> a.id
+              AND (e3.origem_id = a.origem_id OR e3.destino_id = a.origem_id)
+          )
       )
       INSERT INTO campus_arestas (
-        id, origem_id, destino_id, nome, bloco, pavimento,
+        id, polo, origem_id, destino_id, nome, bloco, pavimento,
         transicao_andar, bidirecional, permite_pcd, comprimento_metros, geom
       )
       SELECT DISTINCT ON (s.no_id, alvo.origem_id)
         'AUTO-VERTICE-' || s.no_id || '-' || alvo.origem_id AS id,
+        $1,
         s.no_id AS origem_id,
         alvo.origem_id AS destino_id,
         'Conexão ' || COALESCE(s.rotulo, s.no_id) || ' <-> ' || alvo.origem_id AS nome,
@@ -212,23 +217,29 @@ async function run() {
         ST_MakeLine(s.no_geom, no_alvo.geom) AS geom
       FROM segmentos_isolados s
       JOIN campus_arestas alvo
-        ON alvo.id <> s.aresta_id
+        ON alvo.polo = $1
+        AND alvo.id <> s.aresta_id
         AND alvo.pavimento = s.pavimento
         AND ST_Intersects(ST_Points(s.geom), ST_Points(alvo.geom))
-      JOIN campus_nos no_alvo ON no_alvo.id = alvo.origem_id
+      JOIN campus_nos no_alvo ON no_alvo.id = alvo.origem_id AND no_alvo.polo = $1
       WHERE s.no_id <> alvo.origem_id
       ON CONFLICT (id) DO NOTHING;
-    `);
+    `,
+      [polo]
+    );
     totalArestas += resVerticeCompartilhado.rowCount || 0;
 
-    // 2.2 Auto-ancoragem topológica via PostGIS: conecta nós de interseção/QR Code/Rampas sobre vértices de corredores
-    const resSnap = await client.query(`
+    // 2.2 Auto-ancoragem topológica via PostGIS (intra-polo)
+    const resSnap = await client.query(
+      `
       WITH nos_orfaos AS (
         SELECT n.id, n.rotulo, n.bloco, n.pavimento, n.acessivel_pcd, n.geom
         FROM campus_nos n
-        WHERE NOT EXISTS (
-          SELECT 1 FROM campus_arestas e WHERE e.origem_id = n.id OR e.destino_id = n.id
-        )
+        WHERE n.polo = $1
+          AND NOT EXISTS (
+            SELECT 1 FROM campus_arestas e
+            WHERE e.polo = $1 AND (e.origem_id = n.id OR e.destino_id = n.id)
+          )
       ),
       conexoes_snap AS (
         SELECT
@@ -243,9 +254,10 @@ async function run() {
           ST_MakeLine(n.geom, no_orig.geom) AS geom
         FROM nos_orfaos n
         JOIN campus_arestas a
-          ON a.pavimento = n.pavimento
+          ON a.polo = $1
+          AND a.pavimento = n.pavimento
           AND ST_DWithin(n.geom::geography, a.geom::geography, 1.0)
-        JOIN campus_nos no_orig ON no_orig.id = a.origem_id
+        JOIN campus_nos no_orig ON no_orig.id = a.origem_id AND no_orig.polo = $1
         WHERE n.id <> a.origem_id
 
         UNION ALL
@@ -262,41 +274,58 @@ async function run() {
           ST_MakeLine(n.geom, no_dest.geom) AS geom
         FROM nos_orfaos n
         JOIN campus_arestas a
-          ON a.pavimento = n.pavimento
+          ON a.polo = $1
+          AND a.pavimento = n.pavimento
           AND ST_DWithin(n.geom::geography, a.geom::geography, 1.0)
-        JOIN campus_nos no_dest ON no_dest.id = a.destino_id
+        JOIN campus_nos no_dest ON no_dest.id = a.destino_id AND no_dest.polo = $1
         WHERE n.id <> a.destino_id
       )
       INSERT INTO campus_arestas (
-        id, origem_id, destino_id, nome, bloco, pavimento,
+        id, polo, origem_id, destino_id, nome, bloco, pavimento,
         transicao_andar, bidirecional, permite_pcd, comprimento_metros, geom
       )
       SELECT
-        id, origem_id, destino_id, nome, bloco, pavimento,
+        id, $1, origem_id, destino_id, nome, bloco, pavimento,
         false, true, permite_pcd, metros, geom
       FROM conexoes_snap
       ON CONFLICT (id) DO NOTHING;
-    `);
+    `,
+      [polo]
+    );
     totalArestas += resSnap.rowCount || 0;
 
-    // 2.3 Ancoragem de acessos externos (Estacionamentos 1 e 2) ao acesso principal do campus
-    const resSnapExterno = await client.query(`
-      WITH nos_externos_orfaos AS (
+    // 2.3 Ancoragem de acessos externos ao acesso principal do próprio polo (se houver)
+    const resSnapExterno = await client.query(
+      `
+      WITH portaria_polo AS (
+        SELECT id, pavimento, acessivel_pcd, geom
+        FROM campus_nos
+        WHERE polo = $1
+          AND (
+            ($2::text IS NOT NULL AND id = $2)
+            OR ($2::text IS NULL AND slug_qrcode = 'portaria_principal')
+          )
+        LIMIT 1
+      ),
+      nos_externos_orfaos AS (
         SELECT n.id, n.rotulo, n.bloco, n.pavimento, n.acessivel_pcd, n.geom
         FROM campus_nos n
-        WHERE NOT EXISTS (
-          SELECT 1 FROM campus_arestas e WHERE e.origem_id = n.id OR e.destino_id = n.id
-        )
+        WHERE n.polo = $1
+          AND NOT EXISTS (
+            SELECT 1 FROM campus_arestas e
+            WHERE e.polo = $1 AND (e.origem_id = n.id OR e.destino_id = n.id)
+          )
       )
       INSERT INTO campus_arestas (
-        id, origem_id, destino_id, nome, bloco, pavimento,
+        id, polo, origem_id, destino_id, nome, bloco, pavimento,
         transicao_andar, bidirecional, permite_pcd, comprimento_metros, geom
       )
       SELECT
         'AUTO-EXT-' || n.id || '-PORTARIA' AS id,
+        $1,
         n.id AS origem_id,
         p.id AS destino_id,
-        'Acesso Externo ' || COALESCE(n.rotulo, n.id) || ' <-> ' || COALESCE(p.rotulo, p.id) AS nome,
+        'Acesso Externo ' || COALESCE(n.rotulo, n.id) || ' <-> ' || p.id AS nome,
         n.bloco,
         n.pavimento,
         false,
@@ -305,35 +334,46 @@ async function run() {
         GREATEST(ROUND(ST_Distance(n.geom::geography, p.geom::geography)::numeric, 2), 0.10) AS comprimento_metros,
         ST_MakeLine(n.geom, p.geom) AS geom
       FROM nos_externos_orfaos n
-      JOIN campus_nos p ON p.id = 'PAR-T-PORTARIA' AND p.pavimento = n.pavimento
+      JOIN portaria_polo p ON p.pavimento = n.pavimento
       WHERE n.id <> p.id
       ON CONFLICT (id) DO NOTHING;
-    `);
+    `,
+      [polo, noPortariaPrincipal || null]
+    );
     totalArestas += resSnapExterno.rowCount || 0;
 
     // 3. Ingerir Polígonos de Blocos / Salas
     let totalAreas = 0;
     for (const arquivo of CAMADAS_AREAS) {
-      const features = lerFeaturesSeExistir(dir, arquivo);
+      const features = lerFeaturesSeExistir(camadasDir, arquivo);
       for (const f of features) {
         const p = f.properties || {};
         const id = p.id || f.id;
+        const acessivelPcd = Boolean(p.acessivel_pcd ?? true);
+        const noReferenciaId = p.porta_id || p.no_referencia_id || null;
+
         await client.query(
           `
-          INSERT INTO campus_areas_salas (id, nome, rotulo, tipo, bloco, pavimento, andares, geom)
+          INSERT INTO campus_areas_salas (
+            id, polo, no_referencia_id, nome, rotulo, tipo, bloco,
+            pavimento, andares, acessivel_pcd, geom
+          )
           VALUES (
             $1, $2, $3, $4, $5, $6, $7,
-            ST_SetSRID(ST_GeomFromGeoJSON($8), 4326)
+            $8, $9, $10, ST_SetSRID(ST_GeomFromGeoJSON($11), 4326)
           );
         `,
           [
             id,
+            polo,
+            noReferenciaId,
             p.nome || id,
             p.rotulo || p.nome || id,
             p.tipo || 'bloco_edificacao',
             p.bloco || null,
             Number(p.pavimento ?? 0),
             Number(p.andares ?? 1),
+            acessivelPcd,
             JSON.stringify(f.geometry),
           ]
         );
@@ -342,11 +382,27 @@ async function run() {
     }
 
     await client.query('COMMIT;');
-    console.info(
-      `✅ Transação concluída! Inseridos: ${totalNos} nós, ${totalArestas} arestas e ${totalAreas} áreas.`
-    );
+    return { polo, totalNos, totalArestas, totalAreas };
   } catch (err) {
     await client.query('ROLLBACK;');
+    throw err;
+  }
+}
+
+async function runCli() {
+  const cliArgs = parseCliPolo();
+  const config = resolverConfigPolo(cliArgs.polo, cliArgs);
+  const client = new Client({ connectionString: CONNECTION_STRING });
+
+  await client.connect();
+  console.info(`🔌 Conectado ao PostGIS (polo=${config.slug})...`);
+
+  try {
+    const resumo = await ingerirPolo(client, config);
+    console.info(
+      `✅ Transação concluída [${resumo.polo}]! Inseridos: ${resumo.totalNos} nós, ${resumo.totalArestas} arestas e ${resumo.totalAreas} áreas.`
+    );
+  } catch (err) {
     console.error('❌ Erro na ingestão. ROLLBACK executado (base preservada):', err.message);
     process.exit(1);
   } finally {
@@ -354,4 +410,6 @@ async function run() {
   }
 }
 
-run();
+if (import.meta.main) {
+  runCli();
+}
