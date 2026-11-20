@@ -84,7 +84,7 @@ Agrupa os cards pelas 3 frentes de desenvolvimento (`apps/web`, `packages/core`,
 
 ### 🟢 Quality Gate Homologado & Esteira Dupla de CI (Atualizado em 19/11/2026)
 
-Com os três pilares fundacionais concluídos e a **Modelagem Espacial GeoLibre v3** integrada (`10` camadas `00` a `09`, `225` nós navegáveis, `233` segmentos de corredor, pipeline PostGIS Cenário B e Dijkstra multi-andar PCD com cache `WeakMap`), a governança de código opera sob validação contínua automatizada em duas esteiras no GitHub Actions (`.github/workflows/ci.yml`):
+Com os três pilares fundacionais concluídos e a **Modelagem Espacial GeoLibre v3** integrada (`10` camadas `00` a `09`, `223` nós navegáveis, `231` segmentos de corredor, pipeline PostGIS Cenário B e Dijkstra multi-andar PCD com cache `WeakMap`), a governança de código opera sob validação contínua automatizada em duas esteiras no GitHub Actions (`.github/workflows/ci.yml`):
 
 1. **Documentação Estruturante Sincronizada:** Documentos ([`README.md`](../README.md), [`ROADMAP.md`](../ROADMAP.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`GOVERNANCA.md`](./GOVERNANCA.md), [`PESQUISA.md`](./pesquisa/PESQUISA.md) e [`packages/data/camadas-geolibre/README.md`](../packages/data/camadas-geolibre/README.md)) revisados e alinhados à arquitetura `v3`.
 2. **Esteira 1 — Quality Gate Base (Bun):** Verifica formatação (`prettier --check`), análise estática (`eslint`) e as 4 suítes de testes (`25` testes automatizados cobrindo contratos arquiteturais, integridade do pipeline PostGIS, estresse de wayfinding e smoke test).

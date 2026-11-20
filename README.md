@@ -77,7 +77,7 @@ Projeto-Tour-Virtual-pelo-Campus/
 ```
 
 > **🛡️ Estado Atual da Arquitetura (`v3` Homologada):**  
-> Os módulos `packages/core/` e `packages/data/` já contam com a **Modelagem Espacial GeoLibre v3** completa (**10 camadas `00` a `09`**, **19 polígonos estruturais**, **233 segmentos de corredores nó-a-nó** e **225 nós navegáveis** sem arestas sintéticas `AUTO-*`), pipeline **PostGIS Cenário B** exportado em `apps/web/public/data/`, motor **Dijkstra multi-andar PCD** com cache `WeakMap` e **25 testes automatizados** validados em esteira dupla no GitHub Actions.
+> Os módulos `packages/core/` e `packages/data/` já contam com a **Modelagem Espacial GeoLibre v3** completa (**10 camadas `00` a `09`**, **19 polígonos estruturais**, **231 segmentos de corredores nó-a-nó** e **223 nós navegáveis** sem arestas sintéticas `AUTO-*`), pipeline **PostGIS Cenário B** exportado em `apps/web/public/data/`, motor **Dijkstra multi-andar PCD** com cache `WeakMap` e **25 testes automatizados** validados em esteira dupla no GitHub Actions.
 
 ---
 
