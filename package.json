@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun --watch server.js",
+    "start": "bun server.js",
     "layers:generate": "bun packages/data/camadas-geolibre/gerar_camadas.js",
     "db:ingest": "bun packages/data/scripts/ingest.js",
     "db:export": "bun packages/data/scripts/export.js",
