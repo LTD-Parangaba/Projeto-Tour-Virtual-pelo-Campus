@@ -87,7 +87,7 @@ export async function ingerirPolo(client, config) {
             $1, $2, $3, $4, $5, $6, $7, $8, $9,
             ST_SetSRID(ST_GeomFromGeoJSON($10), 4326)
           )
-          ON CONFLICT (id) DO UPDATE SET
+          ON CONFLICT (polo, id) DO UPDATE SET
             bloco = EXCLUDED.bloco,
             nome = EXCLUDED.nome,
             rotulo = EXCLUDED.rotulo,
@@ -95,8 +95,7 @@ export async function ingerirPolo(client, config) {
             tipo = EXCLUDED.tipo,
             pavimento = EXCLUDED.pavimento,
             acessivel_pcd = EXCLUDED.acessivel_pcd,
-            geom = EXCLUDED.geom
-          WHERE campus_nos.polo = EXCLUDED.polo;
+            geom = EXCLUDED.geom;
         `,
           [
             id,
@@ -223,7 +222,7 @@ export async function ingerirPolo(client, config) {
         AND ST_Intersects(ST_Points(s.geom), ST_Points(alvo.geom))
       JOIN campus_nos no_alvo ON no_alvo.id = alvo.origem_id AND no_alvo.polo = $1
       WHERE s.no_id <> alvo.origem_id
-      ON CONFLICT (id) DO NOTHING;
+      ON CONFLICT (polo, id) DO NOTHING;
     `,
       [polo]
     );
@@ -288,7 +287,7 @@ export async function ingerirPolo(client, config) {
         id, $1, origem_id, destino_id, nome, bloco, pavimento,
         false, true, permite_pcd, metros, geom
       FROM conexoes_snap
-      ON CONFLICT (id) DO NOTHING;
+      ON CONFLICT (polo, id) DO NOTHING;
     `,
       [polo]
     );
@@ -336,7 +335,7 @@ export async function ingerirPolo(client, config) {
       FROM nos_externos_orfaos n
       JOIN portaria_polo p ON p.pavimento = n.pavimento
       WHERE n.id <> p.id
-      ON CONFLICT (id) DO NOTHING;
+      ON CONFLICT (polo, id) DO NOTHING;
     `,
       [polo, noPortariaPrincipal || null]
     );

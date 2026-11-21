@@ -7,7 +7,7 @@ DROP TABLE IF EXISTS campus_nos CASCADE;
 
 -- 1. TABELA DE NÓS (Portas, Entradas, Salas e Bifurcações em WGS84 / EPSG:4326)
 CREATE TABLE campus_nos (
-    id VARCHAR(80) PRIMARY KEY,
+    id VARCHAR(80) NOT NULL,
     polo VARCHAR(30) NOT NULL DEFAULT 'parangaba',
     bloco VARCHAR(50),
     nome VARCHAR(150) NOT NULL,
@@ -17,13 +17,13 @@ CREATE TABLE campus_nos (
     pavimento INTEGER NOT NULL DEFAULT 0,
     acessivel_pcd BOOLEAN NOT NULL DEFAULT true,
     geom GEOMETRY(Point, 4326) NOT NULL,
-    CONSTRAINT uq_campus_nos_polo_id UNIQUE (polo, id),
+    PRIMARY KEY (polo, id),
     CONSTRAINT check_no_geom_valida CHECK (ST_IsValid(geom))
 );
 
 -- 2. TABELA DE ARESTAS (Centerlines de Corredores e Transições entre Andares)
 CREATE TABLE campus_arestas (
-    id VARCHAR(80) PRIMARY KEY,
+    id VARCHAR(80) NOT NULL,
     polo VARCHAR(30) NOT NULL DEFAULT 'parangaba',
     origem_id VARCHAR(80) NOT NULL,
     destino_id VARCHAR(80) NOT NULL,
@@ -36,6 +36,7 @@ CREATE TABLE campus_arestas (
     tipo_passagem VARCHAR(50),
     comprimento_metros NUMERIC(6, 2) NOT NULL,
     geom GEOMETRY(LineString, 4326) NOT NULL,
+    PRIMARY KEY (polo, id),
     CONSTRAINT fk_arestas_origem_polo FOREIGN KEY (polo, origem_id) REFERENCES campus_nos(polo, id) ON DELETE CASCADE,
     CONSTRAINT fk_arestas_destino_polo FOREIGN KEY (polo, destino_id) REFERENCES campus_nos(polo, id) ON DELETE CASCADE,
     CONSTRAINT check_aresta_sem_loop CHECK (origem_id <> destino_id),
@@ -45,9 +46,9 @@ CREATE TABLE campus_arestas (
 
 -- 3. TABELA DE POLÍGONOS DAS SALAS / BLOCOS
 CREATE TABLE campus_areas_salas (
-    id VARCHAR(80) PRIMARY KEY,
+    id VARCHAR(80) NOT NULL,
     polo VARCHAR(30) NOT NULL DEFAULT 'parangaba',
-    no_referencia_id VARCHAR(80) REFERENCES campus_nos(id) ON DELETE SET NULL,
+    no_referencia_id VARCHAR(80),
     nome VARCHAR(150) NOT NULL,
     rotulo VARCHAR(150),
     tipo VARCHAR(50) NOT NULL DEFAULT 'bloco_edificacao',
@@ -56,6 +57,8 @@ CREATE TABLE campus_areas_salas (
     andares INTEGER NOT NULL DEFAULT 1,
     acessivel_pcd BOOLEAN NOT NULL DEFAULT true,
     geom GEOMETRY(Polygon, 4326) NOT NULL,
+    PRIMARY KEY (polo, id),
+    CONSTRAINT fk_areas_no_ref_polo FOREIGN KEY (polo, no_referencia_id) REFERENCES campus_nos(polo, id) ON DELETE SET NULL (no_referencia_id),
     CONSTRAINT check_area_geom_valida CHECK (ST_IsValid(geom))
 );
 
