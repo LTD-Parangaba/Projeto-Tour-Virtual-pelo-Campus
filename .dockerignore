@@ -1,0 +1,14 @@
+# Dependências locais (instaladas de forma limpa dentro do container Alpine)
+node_modules/
+
+# Controle de versão e metadados Git
+.git/
+.gitignore
+
+# Pastas de estudo local e artefatos temporários (nunca devem entrar na imagem)
+ESTUDO/
+ESTUDOS/
+**/ESTUDO/
+*.log
+.DS_Store
+Thumbs.db

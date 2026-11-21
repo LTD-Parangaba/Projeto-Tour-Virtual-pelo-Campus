@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import fs from 'fs';
 import path from 'path';
-import { calcularMenorCaminho } from '../packages/core/dijkstra.js';
+import { calcularMenorCaminho, NOS_ESCADA_CONHECIDOS } from '../packages/core/dijkstra.js';
 
 describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
   const rootDir = path.resolve(import.meta.dir, '..');
@@ -271,13 +271,24 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
         conexoes: grafo,
       };
 
-      // Teste com rota entre andares (Térreo -> 2º Andar): Portaria até Lab Hardware H202
+      // Teste com rota entre andares (Térreo -> 2º Andar): Portaria até Sala H202 (2º Andar)
       const rotaPcd = calcularMenorCaminho(dados, 'PAR-T-PORTARIA', 'PAR-2-H202', true);
       expect(rotaPcd.sucesso).toBe(true);
 
-      // Garante que o caminho PCD usa a Rampa F e não a Escada do Bloco H no Térreo (PAR-T-BLOCO-H)
-      expect(rotaPcd.caminho.some((p) => p.id === 'PAR-T-RAMPA-F')).toBe(true);
-      expect(rotaPcd.caminho.some((p) => p.id === 'PAR-T-BLOCO-H')).toBe(false);
+      // Invariante PCD: nenhuma escada pode aparecer em rotas acessíveis e o caminho usa rampa/elevador válidos
+      expect(rotaPcd.caminho.some((p) => NOS_ESCADA_CONHECIDOS.has(p.id))).toBe(false);
+      expect(
+        rotaPcd.caminho.some((p) => p.id === 'PAR-T-RAMPA-PCD-1' || p.id === 'PAR-T-RAMPA-F')
+      ).toBe(true);
+      expect(
+        rotaPcd.caminho.some((p) => p.id === 'PAR-1-ELEVADOR-H' || p.id === 'PAR-1-RAMPA-F')
+      ).toBe(true);
+
+      // Bloco F (Térreo -> 2º Andar) deve usar obrigatoriamente a Rampa NTI / Bloco F (PAR-T-RAMPA-F)
+      const rotaBlocoFPcd = calcularMenorCaminho(dados, 'PAR-T-PORTARIA', 'PAR-2-F204', true);
+      expect(rotaBlocoFPcd.sucesso).toBe(true);
+      expect(rotaBlocoFPcd.caminho.some((p) => NOS_ESCADA_CONHECIDOS.has(p.id))).toBe(false);
+      expect(rotaBlocoFPcd.caminho.some((p) => p.id === 'PAR-T-RAMPA-F')).toBe(true);
     });
   });
 });

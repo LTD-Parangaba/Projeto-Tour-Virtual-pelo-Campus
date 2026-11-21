@@ -52,20 +52,32 @@ O repositório adota uma arquitetura modular desacoplada inspirada em monorepos 
 ```text
 Projeto-Tour-Virtual-pelo-Campus/
 ├── apps/
-│   └── web/              # 🎨 Interface Web: Aplicação leve responsiva (HTML5, Vanilla CSS e DOM)
+│   └── web/
+│       └── public/data/      # 📦 Artefatos Offline v3: GeoJSONs (p0, p1, p2, 09) e Grafos JSON
 ├── packages/
-│   ├── core/             # ⚙️ Motor Algorítmico: Algoritmo de Dijkstra puro e parse de Query Params
-│   └── data/             # 🗺️ Matriz Topológica: Catálogo de nós de Parangaba, arestas, pesos e acessibilidade
+│   ├── core/
+│   │   ├── dijkstra.js       # ⚙️ Motor Algorítmico: Dijkstra multi-andar PCD com cache WeakMap
+│   │   └── snapping.js       # 📐 Snapping Trigonométrico: Haversine, findNearest e QR Code
+│   └── data/
+│       ├── camadas-geolibre/ # 🗺️ Modelagem v3: 10 camadas (00 a 09) + gerador determinístico
+│       ├── scripts/          # 🔄 Pipeline PostGIS: ingest.js (ACID) e export.js (Cenário B)
+│       ├── sql/              # 🗄️ Schema Espacial: 01_schema.sql (PostGIS + índices GiST)
+│       └── layers.js         # 🧩 Separador de camadas GeoLibre e filtro de nós navegáveis
 ├── tests/
-│   └── smoke.test.js     # 🧪 Suíte de testes de sanidade e ambiente nativo com Bun
-├── docs/                 # 📚 Base de governança ágil e pesquisa matemática formal
-├── Dockerfile            # 🐳 Containerização Bun Alpine ultraleve (~100 MB)
-├── docker-compose.yml    # 🚀 Execução em 1 comando na porta 3000
-└── server.js             # 🌐 Servidor HTTP nativo de desenvolvimento
+│   ├── architecture-contracts.test.js # 🏛️ Contratos HTTP semântico, isomorfismo e invariantes PCD
+│   ├── pipeline-integrity.test.js     # 🧪 Integridade topológica PostGIS -> GeoJSON/Grafo v3
+│   ├── wayfinding-stress.test.js      # ⚡ Estresse multi-andar, isolamento Secretaria e Snapping
+│   └── smoke.test.js                  # ✅ Sanidade de runtime Bun
+├── docs/                     # 📚 Base de governança ágil e pesquisa matemática formal
+├── skills/                   # 🤖 Skills de IA da equipe (study, dev, exec)
+├── Dockerfile                # 🐳 Containerização Bun Alpine ultraleve (~100 MB) + .dockerignore
+├── docker-compose.yml        # 🚀 Execução da aplicação web em 1 comando na porta 3000
+├── docker-compose.db.yml     # 🐘 Bancada PostGIS 16-3.4 Alpine isolada (Tech Lead)
+└── server.js                 # 🌐 Servidor HTTP nativo Bun com 404 semântico
 ```
 
-> **🛡️ Princípio Pedagógico de Zero Código Prematuro:**  
-> Nesta largada do projeto, os módulos `apps/web/`, `packages/core/` e `packages/data/` contêm propositalmente **apenas arquivos `.gitkeep` estruturais e zero código funcional pré-existente**. Isso assegura que a solução seja integralmente desenvolvida, testada e defendida coletivamente pela equipe durante a jornada de capacitação do LTD.
+> **🛡️ Estado Atual da Arquitetura (`v3` Homologada):**  
+> Os módulos `packages/core/` e `packages/data/` já contam com a **Modelagem Espacial GeoLibre v3** completa (**10 camadas `00` a `09`**, **19 polígonos estruturais**, **231 segmentos de corredores nó-a-nó** e **223 nós navegáveis** sem arestas sintéticas `AUTO-*`), pipeline **PostGIS Cenário B** exportado em `apps/web/public/data/`, motor **Dijkstra multi-andar PCD** com cache `WeakMap` e **25 testes automatizados** validados em esteira dupla no GitHub Actions.
 
 ---
 
@@ -104,6 +116,11 @@ Para verificar formatação (Prettier), análise estática (ESLint Flat Config) 
 bun run check
 # 🛠️ Correção automática de formatação:
 bun run check:fix
+# 🗺️ Regeneração determinística das 10 camadas GeoLibre v3 (00 a 09):
+bun run layers:generate
+# 🐘 Ingestão ACID e exportação estática PostGIS -> apps/web/public/data/:
+bun run db:ingest
+bun run db:export
 ```
 
 ### Simulação de Leitura de QR Code
@@ -139,7 +156,7 @@ O projeto opera sob o modelo de **desenvolvimento simultâneo de três aplicaç�
    - **Responsável:** Victor Valentim (VH)
    - **Escopo:** Design do produto mínimo viável (busca rápida, preenchimento de origem, rota PCD em destaque, mapa e painel lateral) e implementação do algoritmo de Dijkstra determinístico.
 
-> 🛑 **Quality Gate Mandatório:** A codificação está formalmente bloqueada até a finalização da documentação estruturante, estruturação dos backlogs de estudo no GitHub Projects e validação dos ambientes de desenvolvimento em cada computador.
+> 🟢 **Quality Gate & Esteira Dupla Ativa:** A fundação geoespacial `v3` (`packages/data/` e `packages/core/`) encontra-se homologada com **25 testes automatizados** e auditoria contínua em duas esteiras no GitHub Actions (`Quality Gate Base` + `Auditoria Geral & Painel de Governança`).
 
 ---
 
@@ -211,10 +228,10 @@ com todos os 4 membros    com filtro PCD          rotas na matriz
 
 A documentação do repositório é organizada de forma modular, eliminando redundâncias e centralizando cada assunto em sua fonte oficial:
 
-| Documento                                                                                              | Eixo                  | Conteúdo Principal & Responsabilidade                                                                                    |
-| :----------------------------------------------------------------------------------------------------- | :-------------------- | :----------------------------------------------------------------------------------------------------------------------- |
-| [**`ROADMAP.md`**](ROADMAP.md)                                                                         | 📅 Linha do Tempo     | Planejamento temporal completo das Fases 0 a 5, rituais da equipe e especificação dos 5 GitHub Milestones.               |
-| [**`CONTRIBUTING.md`**](CONTRIBUTING.md)                                                               | 🛠️ Onboarding         | Guia de execução local (Docker e Bun), padrão de branches (`feat/* -> main`), Conventional Commits e PRs.                |
-| [**`docs/GOVERNANCA.md`**](docs/GOVERNANCA.md)                                                         | 📋 Governança Ágil    | Matriz de frentes modulares, rituais, modelo Kanban Multi-Views no GitHub Projects (MoSCoW), DoR/DoD e matriz de riscos. |
-| [**`docs/pesquisa/PESQUISA.md`**](docs/pesquisa/PESQUISA.md)                                           | 📐 Modelagem          | Formalização matemática do grafo $G=(V, E, w)$, matriz topológica, subgrafo PCD e análise do Dijkstra.                   |
-| [**`docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf`**](docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf) | 📚 Cartilha Histórica | Documento anterior do LTD tornado obsoleto pela nova arquitetura e stack homologadas em 27/10/2026.                      |
+| Documento                                                                                  | Eixo               | Conteúdo Principal & Responsabilidade                                                                                    |
+| :----------------------------------------------------------------------------------------- | :----------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| [**`ROADMAP.md`**](ROADMAP.md)                                                             | 📅 Linha do Tempo  | Planejamento temporal completo das Fases 0 a 5, rituais da equipe e especificação dos 5 GitHub Milestones.               |
+| [**`CONTRIBUTING.md`**](CONTRIBUTING.md)                                                   | 🛠️ Onboarding      | Guia de execução local (Docker e Bun), padrão de branches (`feat/* -> main`), Conventional Commits e PRs.                |
+| [**`docs/GOVERNANCA.md`**](docs/GOVERNANCA.md)                                             | 📋 Governança Ágil | Matriz de frentes modulares, rituais, modelo Kanban Multi-Views no GitHub Projects (MoSCoW), DoR/DoD e matriz de riscos. |
+| [**`docs/pesquisa/PESQUISA.md`**](docs/pesquisa/PESQUISA.md)                               | 📐 Modelagem       | Formalização matemática do grafo $G=(V, E, w)$, matriz topológica, subgrafo PCD e análise do Dijkstra.                   |
+| [**`packages/data/camadas-geolibre/README.md`**](packages/data/camadas-geolibre/README.md) | 🗺️ Camadas v3      | Especificação das 10 camadas GeoJSON (`00` a `09`), matriz de transição vertical e fluxo de atualização PostGIS.         |

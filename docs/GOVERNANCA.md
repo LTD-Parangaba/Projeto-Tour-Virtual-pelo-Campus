@@ -82,13 +82,13 @@ Agrupa os cards pelas 3 frentes de desenvolvimento (`apps/web`, `packages/core`,
 
 ## 4. Critérios de Qualidade: Trava Formal de Codificação, DoR e DoD
 
-### 🛑 Trava Formal de Codificação (Quality Gate Mandatório — 27/10/2026 e 31/10/2026)
+### 🟢 Quality Gate Homologado & Esteira Dupla de CI (Atualizado em 19/11/2026)
 
-Conforme acordo unânime das sessões de alinhamento, **a fase de codificação de produto está formalmente bloqueada** para toda a equipe até que os seguintes três pilares estejam homologados:
+Com os três pilares fundacionais concluídos e a **Modelagem Espacial GeoLibre v3** integrada (`10` camadas `00` a `09`, `223` nós navegáveis, `231` segmentos de corredor, pipeline PostGIS Cenário B e Dijkstra multi-andar PCD com cache `WeakMap`), a governança de código opera sob validação contínua automatizada em duas esteiras no GitHub Actions (`.github/workflows/ci.yml`):
 
-1. **Documentação Finalizada:** Documentos estruturantes ([`README.md`](../README.md), [`ROADMAP.md`](../ROADMAP.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`GOVERNANCA.md`](./GOVERNANCA.md) e [`PESQUISA.md`](./pesquisa/PESQUISA.md)) revisados e aprovados.
-2. **Requisitos Mínimos no GitHub Projects:** Tarefas criadas como issues com objetivos claros, atribuídas aos membros e voltadas aos requisitos mínimos de produto (lista de salas por curso/bloco, canvas OpenLayers, seletor de polo e tratamento de cache offline).
-3. **Ambientes Validados (Prazo: 01/11/2026):** Validação individual obrigatória da instalação e execução do ambiente de desenvolvimento (Docker Desktop + WSL2 ou Bun nativo) no computador de cada integrante até domingo, 01/11/2026.
+1. **Documentação Estruturante Sincronizada:** Documentos ([`README.md`](../README.md), [`ROADMAP.md`](../ROADMAP.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`GOVERNANCA.md`](./GOVERNANCA.md), [`PESQUISA.md`](./pesquisa/PESQUISA.md) e [`packages/data/camadas-geolibre/README.md`](../packages/data/camadas-geolibre/README.md)) revisados e alinhados à arquitetura `v3`.
+2. **Esteira 1 — Quality Gate Base (Bun):** Verifica formatação (`prettier --check`), análise estática (`eslint`) e as 4 suítes de testes (`25` testes automatizados cobrindo contratos arquiteturais, integridade do pipeline PostGIS, estresse de wayfinding e smoke test).
+3. **Esteira 2 — Auditoria Geral & Painel da Liderança:** Bloqueia vazamento da pasta local `ESTUDO/`, proíbe APIs de GPS indoor, valida build da imagem Docker Alpine com `.dockerignore`, executa smoke test HTTP semântico (`200 OK` e `404 Not Found`) e garante sincronização determinística das 10 camadas GeoLibre (`bun run layers:generate`).
 
 ---
 
@@ -152,4 +152,3 @@ Conforme acordo unânime das sessões de alinhamento, **a fase de codificação 
 - 🗺️ **Linha do Tempo & Milestones:** Consulte [`ROADMAP.md`](../ROADMAP.md) para o cronograma das fases 0 a 5 e o catálogo dos 5 GitHub Milestones.
 - 🛠️ **Guia de Execução & Docker:** Consulte [`CONTRIBUTING.md`](../CONTRIBUTING.md) para subir o ambiente em 1 comando com Docker ou Bun nativo e fluxo de commits.
 - 📐 **Fundamentação Matemática:** Consulte [`docs/pesquisa/PESQUISA.md`](./pesquisa/PESQUISA.md) para a modelagem formal do grafo $G=(V, E, w)$ e análise de complexidade do Dijkstra.
-- 📚 **Cartilha Histórica do LTD:** O documento [`docs/pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf`](./pesquisa/LTD_Sprint_1_Estudos_Guiados.pdf) foi superado e tornado obsoleto pela reestruturação técnica e nova stack homologadas em 27/10/2026.

@@ -6,7 +6,39 @@
  * ponderados com suporte a restrições arquitetônicas (PCD / Cadeirantes) e isolamento de pavimentos.
  */
 
-const NOS_ESCADA_CONHECIDOS = new Set(['PAR-T-ESCADA-F', 'PAR-T-ACESSO-H']);
+export const NOS_ESCADA_CONHECIDOS = new Set([
+  'PAR-T-ESCADA-F',
+  'PAR-1-ESCADA-CENTRAL',
+  'PAR-2-ESCADA-CENTRAL',
+  'PAR-T-ESCADA-SECRETARIA',
+  'PAR-1-ESCADA-SEC',
+]);
+
+// Cache inteligente em memória (WeakMap evita vazamento quando os arrays saem de escopo)
+const cacheMapaPontos = new WeakMap();
+const cacheGrafos = new WeakMap();
+
+function obterMapaPontos(pontos) {
+  let mapa = cacheMapaPontos.get(pontos);
+  if (!mapa) {
+    mapa = new Map(pontos.map((p) => [p.id, p]));
+    cacheMapaPontos.set(pontos, mapa);
+  }
+  return mapa;
+}
+
+function obterGrafo(conexoes, somenteAcessivel) {
+  let porModo = cacheGrafos.get(conexoes);
+  if (!porModo) {
+    porModo = { padrao: null, pcd: null };
+    cacheGrafos.set(conexoes, porModo);
+  }
+  const chave = somenteAcessivel ? 'pcd' : 'padrao';
+  if (!porModo[chave]) {
+    porModo[chave] = construirGrafo(conexoes, somenteAcessivel);
+  }
+  return porModo[chave];
+}
 
 /**
  * Constrói a lista de adjacência do grafo a partir dos dados brutos,
@@ -110,6 +142,11 @@ function ehNoEscada(noId, mapaPontos) {
 /**
  * Executa o Algoritmo de Dijkstra para encontrar o menor caminho entre dois pontos.
  *
+ * Pré-condição de cache (WeakMap): Os arrays `dadosCampus.pontos` e `dadosCampus.conexoes`
+ * são indexados por referência em memória para evitar reconstrução O(V + E) a cada rota.
+ * Caso o consumidor precise alterar pontos ou arestas dinamicamente, deve fornecer uma
+ * nova instância de array (imutabilidade por referência) em vez de mutar in-place.
+ *
  * @param {Object} dadosCampus - Objeto contendo { pontos, conexoes }
  * @param {string} origemId - ID do ponto de partida
  * @param {string} destinoId - ID do ponto de destino
@@ -117,7 +154,7 @@ function ehNoEscada(noId, mapaPontos) {
  * @returns {Object} Resultado detalhado do cálculo da rota
  */
 export function calcularMenorCaminho(dadosCampus, origemId, destinoId, somenteAcessivel = false) {
-  const mapaPontos = new Map(dadosCampus.pontos.map((p) => [p.id, p]));
+  const mapaPontos = obterMapaPontos(dadosCampus.pontos);
 
   if (!mapaPontos.has(origemId)) {
     return {
@@ -147,7 +184,7 @@ export function calcularMenorCaminho(dadosCampus, origemId, destinoId, somenteAc
     };
   }
 
-  const grafo = construirGrafo(dadosCampus.conexoes, somenteAcessivel);
+  const grafo = obterGrafo(dadosCampus.conexoes, somenteAcessivel);
 
   const pontoOrigem = mapaPontos.get(origemId);
   const pavInicial = pontoOrigem?.andar ?? pontoOrigem?.pavimento ?? null;
@@ -235,9 +272,10 @@ export function calcularMenorCaminho(dadosCampus, origemId, destinoId, somenteAc
   const estadosCaminho = [];
   let cursor = estadoDestinoFinal;
   while (cursor) {
-    estadosCaminho.unshift(cursor);
+    estadosCaminho.push(cursor);
     cursor = anteriores.get(cursor);
   }
+  estadosCaminho.reverse();
 
   const caminhoPontos = estadosCaminho.map((est) => mapaPontos.get(infoEstado.get(est).noId));
   const instrucoes = [];

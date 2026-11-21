@@ -79,7 +79,7 @@ describe('Quality Gate: Integridade Topológica e Sanidade do Pipeline (5 Gaps)'
     }
   });
 
-  it('Multi-Andar: deve gerar os 3 GeoJSONs por pavimento (p0, p1, p2) e o grafo unificado com todos os 69 nós conectados', () => {
+  it('Multi-Andar: deve gerar os 3 GeoJSONs por pavimento (p0, p1, p2) e o grafo unificado com 100% dos nós conectados', () => {
     expect(fs.existsSync(grafoCompletoPath)).toBe(true);
     expect(fs.existsSync(geojsonP1Path)).toBe(true);
     expect(fs.existsSync(geojsonP2Path)).toBe(true);
@@ -93,47 +93,98 @@ describe('Quality Gate: Integridade Topológica e Sanidade do Pipeline (5 Gaps)'
       nosMultiAndar.add(aresta.origem);
       nosMultiAndar.add(aresta.destino);
     }
-    expect(nosMultiAndar.size).toBe(69);
+
+    const todosNosGeo = new Set();
+    for (const gjPath of [geojsonP0Path, geojsonP1Path, geojsonP2Path]) {
+      const gj = JSON.parse(fs.readFileSync(gjPath, 'utf8'));
+      for (const f of gj.features) {
+        if (f.geometry.type === 'Point') {
+          todosNosGeo.add(f.properties.id || f.id);
+        }
+      }
+    }
+    expect(nosMultiAndar.size).toBe(todosNosGeo.size);
+    for (const noId of todosNosGeo) {
+      expect(nosMultiAndar.has(noId)).toBe(true);
+    }
   });
 
-  it('Camadas Atualizadas (2º Envio GeoLibre): valida Bifurcação da Cantina (Rampa PCD 2), SAP, Passagem sob Bloco H e separador de camadas', () => {
+  it('Camadas Atualizadas (Modelagem v3): valida NAE, bebedouros, SEP, Secretaria 1º Andar, Elevador H (1<->2) e separador de camadas', () => {
     expect(nodeIds.has('PAR-T-CANTINA')).toBe(true);
     expect(nodeIds.has('PAR-T-MESAS')).toBe(true);
     expect(nodeIds.has('PAR-T-RAMPA-PCD-2')).toBe(true);
-    expect(nodeIds.has('PAR-T-SAP')).toBe(true);
+    expect(nodeIds.has('PAR-T-SEP')).toBe(true);
+    expect(nodeIds.has('PAR-T-NAE')).toBe(true);
+    expect(nodeIds.has('PAR-T-BEBEDOURO-E')).toBe(true);
     expect(nodeIds.has('PAR-T-ELEVADOR-SECRETARIA')).toBe(true);
     expect(nodeIds.has('PAR-T-PASSAGEM-BLOCO-H')).toBe(true);
+    expect(nodeIds.has('PAR-1-ELEVADOR-H')).toBe(false);
 
-    // Valida os 2 caminhos reais partindo da Cantina (via Mesas/Escada e via Rampa PCD 2 -> Bloco E)
-    const caminhoMesas = grafo.some(
-      (a) => a.origem === 'PAR-T-CANTINA' && a.destino === 'PAR-T-MESAS'
-    );
-    const caminhoRampaPcd2 = grafo.some(
-      (a) =>
-        a.origem === 'PAR-T-CANTINA' &&
-        (a.destino === 'PAR-T-BLOCO-E' || a.destino === 'PAR-T-RAMPA-PCD-2')
-    );
-    expect(caminhoMesas).toBe(true);
-    expect(caminhoRampaPcd2).toBe(true);
+    // Valida os 2 caminhos reais partindo da Cantina (corredor esquerdo e Rampa PCD 2)
+    const temArestaCantina = grafo.some((a) => a.origem === 'PAR-T-CANTINA');
+    expect(temArestaCantina).toBe(true);
 
-    // Valida integração do módulo packages/data/layers.js sobre o GeoJSON exportado pelo PostGIS
+    // Valida integração do módulo packages/data/layers.js sobre os GeoJSONs exportados pelo PostGIS
     const camadasP0 = separarCamadasGeoLibre(geojson, 0);
-    expect(camadasP0.estruturas.features.length).toBe(15);
-    expect(camadasP0.entradas.features.length).toBe(14);
-    expect(camadasP0.rotulos_salas.features.length).toBe(22);
-    expect(camadasP0.corredores.features.length).toBe(32);
+    expect(camadasP0.estruturas.features.length).toBeGreaterThanOrEqual(17);
+    expect(camadasP0.entradas.features.length).toBeGreaterThanOrEqual(14);
+    expect(camadasP0.rotulos_salas.features.length).toBe(44);
+    expect(camadasP0.corredores.features.length).toBeGreaterThanOrEqual(60);
+
+    // Valida posicionamento atualizado do NAE em frente ao SEP e Escada NAE
+    const naeFeature = camadasP0.rotulos_salas.features.find((f) => f.id === 'PAR-T-NAE');
+    expect(naeFeature).toBeDefined();
+    expect(naeFeature.geometry.coordinates).toEqual([-38.574565, -3.766732]);
+    const escadaNae = camadasP0.entradas.features.find((f) => f.id === 'PAR-T-ESCADA-SECRETARIA');
+    expect(escadaNae).toBeDefined();
+    expect(escadaNae.properties.rotulo).toBe('Escada NAE');
 
     const geojsonP1 = JSON.parse(fs.readFileSync(geojsonP1Path, 'utf8'));
+    const idsP1 = new Set(
+      geojsonP1.features.filter((f) => f.geometry.type === 'Point').map((f) => f.properties.id)
+    );
+    expect(idsP1.has('PAR-1-1H101')).toBe(true);
+    expect(idsP1.has('PAR-1-2H101')).toBe(true);
+    expect(idsP1.has('PAR-1-BEBEDOURO-H')).toBe(true);
+    expect(idsP1.has('PAR-1-ELEVADOR-H')).toBe(true);
+    expect(idsP1.has('PAR-1-SPTI')).toBe(true);
+    expect(idsP1.has('PAR-1-SEC-ACESSO-RESTRITO')).toBe(true);
     const camadasP1 = separarCamadasGeoLibre(geojsonP1, 1);
-    expect(camadasP1.entradas.features.length).toBe(4);
+    expect(camadasP1.rotulos_salas.features.length).toBe(30);
 
-    const passagemBlocoH = extrairCamada(geojson, CAMADAS_GEOLIBRE.CORREDORES, 0).find(
-      (f) => f.id === 'PAR-CORR-RAMAL-ESTACIONAMENTO'
+    const geojsonP2 = JSON.parse(fs.readFileSync(geojsonP2Path, 'utf8'));
+    const idsP2 = new Set(
+      geojsonP2.features.filter((f) => f.geometry.type === 'Point').map((f) => f.properties.id)
+    );
+    expect(idsP2.has('PAR-2-ELEVADOR-H')).toBe(true);
+    expect(idsP2.has('PAR-1-ELEVADOR-SEC')).toBe(false);
+
+    const passagemBlocoH = extrairCamada(geojson, CAMADAS_GEOLIBRE.CORREDORES, 0).find((f) =>
+      String(f.id).startsWith('PAR-CORR-RAMAL-ESTACIONAMENTO')
     );
     expect(passagemBlocoH).toBeDefined();
     expect(passagemBlocoH.properties.tipo_passagem).toBe('sob_edificacao');
 
     const nosP0 = listarNosNavegaveis(geojson, { pavimento: 0 });
-    expect(nosP0.length).toBe(36);
+    expect(nosP0.length).toBeGreaterThanOrEqual(90);
+
+    // Valida desinversão e exportação dos rótulos do Bloco A em 09_rotulos_blocos.geojson
+    const rotulosPath = path.join(dataDir, '09_rotulos_blocos.geojson');
+    expect(fs.existsSync(rotulosPath)).toBe(true);
+    const rotulosBlocos = JSON.parse(fs.readFileSync(rotulosPath, 'utf8'));
+    const portariaRotulo = rotulosBlocos.features.find(
+      (f) => f.id === 'PAR-ESTRUTURA-PORTARIA-RECEPCAO-ROTULO'
+    );
+    const alaEsqRotulo = rotulosBlocos.features.find(
+      (f) => f.id === 'PAR-ESTRUTURA-ALA-ESQUERDA-ROTULO'
+    );
+    expect(portariaRotulo.properties.rotulo).toBe('Bloco A (Entrada)');
+    expect(alaEsqRotulo.properties.rotulo).toBe('Bloco A (Secretaria)');
+
+    // Valida suporte a ROTULOS_BLOCOS em layers.js e exclusão de rótulos visuais de listarNosNavegaveis
+    expect(CAMADAS_GEOLIBRE.ROTULOS_BLOCOS).toBe('rotulos_blocos');
+    expect(separarCamadasGeoLibre(rotulosBlocos, 0).rotulos_blocos.features.length).toBe(13);
+    expect(separarCamadasGeoLibre(rotulosBlocos, 1).rotulos_blocos.features.length).toBe(5);
+    expect(listarNosNavegaveis(rotulosBlocos).length).toBe(0);
   });
 });

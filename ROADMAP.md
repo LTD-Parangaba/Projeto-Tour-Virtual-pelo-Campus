@@ -18,7 +18,7 @@
 
 ---
 
-### Fase 1: Sprint 1 Oficial (Fundação Geoespacial & Estudos Guiados) — 🟡 Alinhamento Homologado (27/10/2026 e Atualizado em 31/10/2026)
+### Fase 1: Sprint 1 Oficial (Fundação Geoespacial & Estudos Guiados) — 🟢 Fundação Geoespacial v3 & Core Homologados (Atualizado em 19/11/2026)
 
 - **Objetivo:** Domínio da nova fundação geoespacial simplificada (KISS/YAGNI), setup padronizado de ambientes locais e nivelamento técnico da equipe para a banca examinadora do LTD.
 - **Cadência Semanal Fixada (Agendamento Oficial via Google Agenda):**
@@ -26,12 +26,12 @@
   - **Sábado (09h00 / Manhã):** Reunião de fechamento semanal, avaliação dos estudos individuais e resolução de impedimentos.
 - **Atividades Práticas & Divisão Nominal:**
   - **Setup e Validação de Ambiente Local (Toda a Equipe):** Conclusão e teste obrigatório do ambiente de desenvolvimento (Bun, Git, WSL2) até **01/11/2026 (Domingo)** com base no tutorial gravado pelo Tech Lead.
-  - **PostgreSQL + PostGIS (Paulo Henrique / Tech Lead):** Modelagem espacial do campus, cálculo de centerlines e exportação canônica em GeoJSON (Cenário B offline-first), arquitetura de cache local contra oscilação de Wi-Fi no Bloco D, governança e roadmap.
-  - **Modelagem Espacial em Camadas (Yuri Andrade / Yuri Lima):** Construção da planta em camadas independentes no GeoLibre com nomes, rótulos e entradas; integração da biblioteca geolib para interpolação trigonométrica e snapping no cliente.
+  - **PostgreSQL + PostGIS (Paulo Henrique / Tech Lead):** ✅ Modelagem espacial do campus v3 no PostGIS (`docker-compose.db.yml`), ingestão ACID (`ingest.js`) e exportação estática canônica (`export.js` -> `apps/web/public/data/` com `p0`, `p1`, `p2`, `09_rotulos_blocos` e grafos JSON), arquitetura offline-first e esteira dupla de CI/Governança.
+  - **Modelagem Espacial em Camadas (Yuri Andrade / Yuri Lima):** ✅ Construção da planta v3 em **10 camadas independentes (`00` a `09`)** no GeoLibre (`19` polígonos estruturais, `231` segmentos de corredores nó-a-nó e `223` nós navegáveis com `0` arestas sintéticas `AUTO-*`); integração de `packages/core/snapping.js` (`geolib` / Haversine / `findNearest`) e `packages/data/layers.js`.
   - **Interface Web & Cartografia 2D (Hermeson Alessandro, Isabelle Lara e Victor Valentim):** Renderização vetorial dos pavimentos via OpenLayers (HTML/CSS/JS) consumindo o GeoJSON canônico de forma simultânea com suporte a cache cliente.
-  - **Motor Algorítmico & Design MVP (Victor Valentim):** Concepção e apresentação do design do MVP (busca, auto-preenchimento, botão PCD em destaque e painel lateral) e algoritmo de Dijkstra determinístico com filtro PCD.
+  - **Motor Algorítmico & Design MVP (Victor Valentim):** ✅ Concepção do design do MVP e motor `packages/core/dijkstra.js` multi-andar determinístico com filtro PCD, isolamento da Ala da Secretaria no 1º andar e cache `WeakMap`.
   - **Levantamento de Requisitos e Formulário:** Desbloqueio técnico do formulário e divulgação presencial assistida com o corpo docente (Professores Matias, Daniele e Abraão) para impulsionar respostas.
-  - **🛑 Quality Gate:** Codificação de produto formalmente travada até aprovação de documentação, organização de requisitos mínimos no GitHub Projects e validação individual de ambientes.
+  - **🟢 Quality Gate & CI Duplo:** Fundação de dados (`packages/data/`), motor (`packages/core/`) e 25 testes automatizados (`tests/`) homologados nas duas esteiras do GitHub Actions.
 
 ---
 

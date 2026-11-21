@@ -1,0 +1,42 @@
+{
+  "type": "FeatureCollection",
+  "name": "00_base_campus",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-PERIMETRO-CAMPUS",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574607, -3.767605],
+            [-38.5744, -3.767079],
+            [-38.57433, -3.766906],
+            [-38.57416, -3.766575],
+            [-38.574372, -3.76646],
+            [-38.574385, -3.766471],
+            [-38.574582, -3.766362],
+            [-38.574885, -3.766209],
+            [-38.574939, -3.766213],
+            [-38.57516, -3.766645],
+            [-38.575373, -3.767078],
+            [-38.574939, -3.767293],
+            [-38.574996, -3.767405],
+            [-38.574607, -3.767605]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-PERIMETRO-CAMPUS",
+        "nome": "Perímetro Total do Campus — Estácio Parangaba",
+        "rotulo": "Campus Estácio Parangaba",
+        "camada": "estruturas",
+        "tipo": "perimetro_campus",
+        "bloco": "CAMPUS",
+        "pavimento": 0,
+        "andares": 3,
+        "acessivel_pcd": true
+      }
+    }
+  ]
+}

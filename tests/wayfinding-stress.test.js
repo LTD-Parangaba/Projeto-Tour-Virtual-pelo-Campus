@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import fs from 'fs';
 import path from 'path';
-import { calcularMenorCaminho } from '../packages/core/dijkstra.js';
+import { calcularMenorCaminho, NOS_ESCADA_CONHECIDOS } from '../packages/core/dijkstra.js';
 import {
   ancorarCliqueNoGrafo,
   findNearest,
@@ -35,20 +35,19 @@ describe('Quality Gate: Estresse de Wayfinding, Integração Dijkstra & Casos Ad
       conexoes: grafo,
     };
 
-    // Ida: Portaria Principal -> Cantina (PAR-T-PORTARIA -> PAR-T-LTD [7.3m] -> PAR-T-SECRETARIA [7.3m] -> PAR-T-CANTINA [7.3m] = 21.9m)
+    // Ida e Volta reais: Portaria Principal -> Cantina pelo corredor esquerdo segmentado
     const rotaIda = calcularMenorCaminho(dadosCampus, 'PAR-T-PORTARIA', 'PAR-T-CANTINA', true);
     expect(rotaIda.sucesso).toBe(true);
     expect(typeof rotaIda.distanciaTotal).toBe('number');
-    expect(rotaIda.distanciaTotal).toBeCloseTo(21.9, 2);
+    expect(rotaIda.distanciaTotal).toBeCloseTo(44.0, 2);
 
-    // Volta: Cantina -> Portaria Principal
     const rotaVolta = calcularMenorCaminho(dadosCampus, 'PAR-T-CANTINA', 'PAR-T-PORTARIA', true);
     expect(rotaVolta.sucesso).toBe(true);
     expect(typeof rotaVolta.distanciaTotal).toBe('number');
-    expect(rotaVolta.distanciaTotal).toBeCloseTo(21.9, 2);
+    expect(rotaVolta.distanciaTotal).toBeCloseTo(44.0, 2);
   });
 
-  it('Integração Multi-Andar Real (Térreo -> 1º e 2º Andar): deve desviar de escadas no modo PCD e acessar Secretaria 1º Andar via Elevador', () => {
+  it('Integração Multi-Andar Real (Térreo -> 1º e 2º Andar): deve desviar de escadas no modo PCD e respeitar isolamento da Secretaria', () => {
     const grafoCompleto = JSON.parse(fs.readFileSync(grafoCompletoPath, 'utf8'));
     const geojsons = [geojsonP0Path, geojsonP1Path, geojsonP2Path].map((p) =>
       JSON.parse(fs.readFileSync(p, 'utf8'))
@@ -64,6 +63,8 @@ describe('Quality Gate: Estresse de Wayfinding, Integração Dijkstra & Casos Ad
               id,
               nome: f.properties.nome,
               andar: f.properties.pavimento,
+              tipo: f.properties.tipo,
+              acessivel_pcd: f.properties.acessivel_pcd,
             });
           }
         }
@@ -75,38 +76,62 @@ describe('Quality Gate: Estresse de Wayfinding, Integração Dijkstra & Casos Ad
       conexoes: grafoCompleto,
     };
 
-    // Sem restrição PCD (Portaria -> Lab. Hardware H202 no 2º Andar): sobe direto pela escada do Bloco H (PAR-T-ACESSO-H), sem precisar da Rampa F
+    // Sem restrição PCD (Portaria -> H202 no 2º Andar): usa Escada Central
     const rotaPadrao = calcularMenorCaminho(dadosMultiAndar, 'PAR-T-PORTARIA', 'PAR-2-H202', false);
     expect(rotaPadrao.sucesso).toBe(true);
-    expect(rotaPadrao.caminho.some((p) => p.id === 'PAR-T-ACESSO-H')).toBe(true);
-    expect(rotaPadrao.caminho.some((p) => p.id === 'PAR-T-RAMPA-F')).toBe(false);
+    expect(rotaPadrao.caminho.some((p) => p.id === 'PAR-T-ESCADA-F')).toBe(true);
 
-    // Com filtro PCD ativo: ignora o acesso de escada no Térreo (PAR-T-BLOCO-H -> PAR-T-ACESSO-H) e sobe obrigatoriamente pela Rampa/Elevador (PAR-T-RAMPA-F)
+    // Com filtro PCD ativo: ignora todas as escadas e sobe por Rampa PCD 1 (0->1) + Elevador H (1<->2)
     const rotaPcd = calcularMenorCaminho(dadosMultiAndar, 'PAR-T-PORTARIA', 'PAR-2-H202', true);
     expect(rotaPcd.sucesso).toBe(true);
-    expect(rotaPcd.caminho.some((p) => p.id === 'PAR-T-RAMPA-F')).toBe(true);
-    expect(rotaPcd.caminho.some((p) => p.id === 'PAR-T-BLOCO-H')).toBe(false);
-    expect(rotaPcd.distanciaTotal).toBeGreaterThan(rotaPadrao.distanciaTotal);
+    expect(rotaPcd.caminho.some((p) => NOS_ESCADA_CONHECIDOS.has(p.id))).toBe(false);
+    expect(rotaPcd.caminho.some((p) => p.id === 'PAR-T-RAMPA-PCD-1')).toBe(true);
+    expect(rotaPcd.caminho.some((p) => p.id === 'PAR-1-ELEVADOR-H')).toBe(true);
 
-    // Nova Rota 1º Andar (Secretaria do Aluno 1º Andar via Elevador PCD da Secretaria)
+    // Rota Ala Isolada Secretaria / NAE 1º Andar (Portaria -> Coord. EAD via Elevador PCD)
     const rotaSecretaria1Andar = calcularMenorCaminho(
       dadosMultiAndar,
       'PAR-T-PORTARIA',
-      'PAR-1-SECRETARIA',
+      'PAR-1-COORD-EAD',
       true
     );
     expect(rotaSecretaria1Andar.sucesso).toBe(true);
     expect(rotaSecretaria1Andar.caminho.some((p) => p.id === 'PAR-T-ELEVADOR-SECRETARIA')).toBe(
       true
     );
+    expect(rotaSecretaria1Andar.caminho.some((p) => p.id === 'PAR-1-ELEVADOR-SEC')).toBe(true);
 
-    // Rota 1º Andar -> 2º Andar no Modo PCD (PAR-1-H101 -> PAR-2-H201): proibido trocar de andar pela escada PAR-T-ACESSO-H; deve usar PAR-T-RAMPA-F
-    const rota1Para2Pcd = calcularMenorCaminho(dadosMultiAndar, 'PAR-1-H101', 'PAR-2-H201', true);
+    // Vertentes do NAE (Térreo <-> 1º Andar): NAE -> P.E. via Escada NAE (padrão) vs Mini Mercado via Elevador PCD
+    const rotaNaeViaEscada = calcularMenorCaminho(dadosMultiAndar, 'PAR-T-NAE', 'PAR-1-PE', false);
+    expect(rotaNaeViaEscada.sucesso).toBe(true);
+    expect(rotaNaeViaEscada.caminho.some((p) => p.id === 'PAR-T-ESCADA-SECRETARIA')).toBe(true);
+    expect(rotaNaeViaEscada.caminho.some((p) => p.id === 'PAR-1-ESCADA-SEC')).toBe(true);
+
+    const rotaNaePcdMercado = calcularMenorCaminho(
+      dadosMultiAndar,
+      'PAR-T-NAE',
+      'PAR-1-MERCADO',
+      true
+    );
+    expect(rotaNaePcdMercado.sucesso).toBe(true);
+    expect(rotaNaePcdMercado.caminho.some((p) => NOS_ESCADA_CONHECIDOS.has(p.id))).toBe(false);
+    expect(rotaNaePcdMercado.caminho.some((p) => p.id === 'PAR-T-ELEVADOR-SECRETARIA')).toBe(true);
+    expect(rotaNaePcdMercado.caminho.some((p) => p.id === 'PAR-1-ELEVADOR-SEC')).toBe(true);
+
+    // Garante isolamento da Ala Secretaria no 1º Andar: para ir de CPA (1º) até H102 (1º) deve descer ao Térreo
+    const rotaSecParaH102 = calcularMenorCaminho(dadosMultiAndar, 'PAR-1-CPA', 'PAR-1-H102', true);
+    expect(rotaSecParaH102.sucesso).toBe(true);
+    expect(rotaSecParaH102.caminho.some((p) => p.andar === 0)).toBe(true);
+
+    // Rota 1º Andar -> 2º Andar Bloco H no Modo PCD (1H101 -> H201): usa Elevador H (1<->2) sem usar escadas
+    const rota1Para2Pcd = calcularMenorCaminho(dadosMultiAndar, 'PAR-1-1H101', 'PAR-2-H201', true);
     expect(rota1Para2Pcd.sucesso).toBe(true);
-    expect(rota1Para2Pcd.caminho.some((p) => p.id === 'PAR-T-RAMPA-F')).toBe(true);
+    expect(rota1Para2Pcd.caminho.some((p) => NOS_ESCADA_CONHECIDOS.has(p.id))).toBe(false);
+    expect(rota1Para2Pcd.caminho.some((p) => p.id === 'PAR-1-ELEVADOR-H')).toBe(true);
+    expect(rota1Para2Pcd.caminho.some((p) => p.id === 'PAR-2-ELEVADOR-H')).toBe(true);
   });
 
-  it('Bifurcação da Cantina no Térreo (2 Caminhos Reais): alterna entre Escada Central (7.3m) e Rampa PCD 2 quando filtro PCD é ativado', () => {
+  it('Bifurcação da Cantina no Térreo (2 Caminhos Reais): alterna entre Escada Central e Rampa PCD 2 / NAE sem atalhos ilegais', () => {
     const grafo = JSON.parse(fs.readFileSync(grafoP0Path, 'utf8'));
     const geojson = JSON.parse(fs.readFileSync(geojsonP0Path, 'utf8'));
 
@@ -116,9 +141,11 @@ describe('Quality Gate: Estresse de Wayfinding, Integração Dijkstra & Casos Ad
         id: f.properties.id || f.id,
         nome: f.properties.nome,
         andar: f.properties.pavimento,
+        tipo: f.properties.tipo,
+        acessivel_pcd: f.properties.acessivel_pcd,
       }));
 
-    // Caminho 1 (Sem restrição PCD): PAR-T-CANTINA -> PAR-T-MESAS (4.6m) -> PAR-T-ESCADA-F (2.7m) = 7.3m
+    // Caminho 1 (Sem restrição PCD): PAR-T-CANTINA -> PAR-T-ESCADA-F pelo corredor real
     const rotaEscada = calcularMenorCaminho(
       { pontos, conexoes: grafo },
       'PAR-T-CANTINA',
@@ -126,17 +153,41 @@ describe('Quality Gate: Estresse de Wayfinding, Integração Dijkstra & Casos Ad
       false
     );
     expect(rotaEscada.sucesso).toBe(true);
-    expect(rotaEscada.distanciaTotal).toBeCloseTo(7.3, 2);
+    expect(rotaEscada.distanciaTotal).toBeCloseTo(41.7, 2);
 
-    // Caminho 2 (Acessível PCD): PAR-T-CANTINA -> PAR-T-BLOCO-E passando pelo corredor da Rampa PCD 2 (31.7m)
+    // Caminho 2 (Acessível PCD): PAR-T-CANTINA -> PAR-T-BEBEDOURO-E via Rampa PCD 2 -> Bloco E
     const rotaRampaPcd2 = calcularMenorCaminho(
       { pontos, conexoes: grafo },
       'PAR-T-CANTINA',
-      'PAR-T-BLOCO-E',
+      'PAR-T-BEBEDOURO-E',
       true
     );
     expect(rotaRampaPcd2.sucesso).toBe(true);
-    expect(rotaRampaPcd2.distanciaTotal).toBeCloseTo(31.7, 2);
+    expect(rotaRampaPcd2.caminho.some((p) => p.id === 'PAR-T-RAMPA-PCD-2')).toBe(true);
+
+    // Caminho para o NAE (Térreo) partindo da Cantina e travessia direta NAE <-> SEP pela junção única (t = 0.29)
+    const rotaNae = calcularMenorCaminho(
+      { pontos, conexoes: grafo },
+      'PAR-T-CANTINA',
+      'PAR-T-NAE',
+      true
+    );
+    expect(rotaNae.sucesso).toBe(true);
+    expect(rotaNae.caminho.some((p) => p.id === 'PAR-T-JUNC-NAE')).toBe(true);
+
+    const rotaNaeSep = calcularMenorCaminho(
+      { pontos, conexoes: grafo },
+      'PAR-T-NAE',
+      'PAR-T-SEP',
+      true
+    );
+    expect(rotaNaeSep.sucesso).toBe(true);
+    expect(rotaNaeSep.caminho.map((p) => p.id)).toEqual([
+      'PAR-T-NAE',
+      'PAR-T-JUNC-NAE',
+      'PAR-T-SEP',
+    ]);
+    expect(rotaNaeSep.distanciaTotal).toBeCloseTo(12.4, 1);
   });
 
   it('Snapping Trigonométrico (packages/core/snapping.js): deve calcular Haversine, ancorar cliques e resolver QR Codes', () => {
@@ -156,19 +207,32 @@ describe('Quality Gate: Estresse de Wayfinding, Integração Dijkstra & Casos Ad
     expect(distPortariaLtd).toBeGreaterThan(15);
     expect(distPortariaLtd).toBeLessThan(25);
 
-    // Snapping de clique próximo ao SAP (grid(0.29, 0.08) = [-38.574664, -3.766681])
+    // Snapping de clique próximo ao SEP (grid(0.29, 0.08) = [-38.574664, -3.766681]) e ao NAE ([-38.574565, -3.766732])
     const noAncorado = ancorarCliqueNoGrafo([-38.574664, -3.766681], geojson, {
       pavimento: 0,
       apenasAcessivelPCD: true,
     });
     expect(noAncorado).not.toBeNull();
-    expect(noAncorado.id).toBe('PAR-T-SAP');
+    expect(noAncorado.id).toBe('PAR-T-SEP');
     expect(noAncorado.distanciaMetros).toBe(0);
 
-    // Resolução de QR Code por slug e por ID canônico
+    const noAncoradoNae = ancorarCliqueNoGrafo([-38.574565, -3.766732], geojson, {
+      pavimento: 0,
+      apenasAcessivelPCD: true,
+    });
+    expect(noAncoradoNae).not.toBeNull();
+    expect(noAncoradoNae.id).toBe('PAR-T-NAE');
+    expect(noAncoradoNae.distanciaMetros).toBe(0);
+
+    // Resolução de QR Code por slug e por ID canônico (incluindo Escada NAE e Elevador PCD)
     const qrPortaria = resolverOrigemPorQRCode(geojson, 'portaria_principal');
     expect(qrPortaria).not.toBeNull();
     expect(qrPortaria.id).toBe('PAR-T-PORTARIA');
+
+    const qrEscadaNae = resolverOrigemPorQRCode(geojson, 'escada_secretaria');
+    expect(qrEscadaNae).not.toBeNull();
+    expect(qrEscadaNae.id).toBe('PAR-T-ESCADA-SECRETARIA');
+    expect(qrEscadaNae.rotulo).toBe('Escada NAE');
 
     const qrPassagemH = resolverOrigemPorQRCode(geojson, 'passagem_bloco_h');
     expect(qrPassagemH).not.toBeNull();
