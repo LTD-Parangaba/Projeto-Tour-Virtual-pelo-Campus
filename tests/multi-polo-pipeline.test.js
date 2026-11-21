@@ -189,10 +189,13 @@ describe('Pipeline Multi-Polo (SOLID + YAGNI)', () => {
     expect(resumo).toMatchObject({ polo: 'via_corpvs', totalNos: 2, totalAreas: 1 });
     expect(resumo.totalArestas).toBeGreaterThanOrEqual(1);
 
-    // Garante ausência total de TRUNCATE e uso de DELETE escopado por polo
+    // Garante ausência total de TRUNCATE, uso de DELETE escopado e ON CONFLICT (polo, id)
     const todosSql = chamadasSql.map((c) => c.sql).join('\n');
     expect(todosSql).not.toContain('TRUNCATE');
     expect(todosSql).not.toContain('PAR-T-PORTARIA');
+    expect(todosSql).toContain('ON CONFLICT (polo, id) DO UPDATE');
+    expect(todosSql).toContain('ON CONFLICT (polo, id) DO NOTHING');
+    expect(todosSql).not.toContain('ON CONFLICT (id)');
 
     const deletes = chamadasSql.filter((c) => c.sql.startsWith('DELETE FROM'));
     expect(deletes.map((d) => d.sql)).toEqual([
