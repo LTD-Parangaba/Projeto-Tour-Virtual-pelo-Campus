@@ -180,7 +180,7 @@ export function calcularMenorCaminho(dadosCampus, origemId, destinoId, somenteAc
       tempoEstimadoMinutos: 0,
       caminho: [ponto],
       instrucoes: [`Você já está no local: ${ponto.nome}.`],
-      rotaAcessivel: true,
+      rotaAcessivel: Boolean(somenteAcessivel),
     };
   }
 
@@ -228,7 +228,9 @@ export function calcularMenorCaminho(dadosCampus, origemId, destinoId, somenteAc
     const vizinhos = grafo.get(noAtual) || [];
 
     for (const aresta of vizinhos) {
-      const proxPav = aresta.pavimento ?? pavAtual ?? null;
+      const pontoDestino = mapaPontos.get(aresta.vizinho);
+      const proxPav =
+        pontoDestino?.andar ?? pontoDestino?.pavimento ?? aresta.pavimento ?? pavAtual ?? null;
 
       // No modo PCD, proíbe mudança vertical de andar (pavAtual !== proxPav) através de escadas,
       // permitindo apenas travessia horizontal no mesmo pavimento (pavAtual === proxPav).

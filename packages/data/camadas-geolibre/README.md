@@ -60,3 +60,10 @@ bun run db:export
 bun run format
 bun run check
 ```
+
+Para processar um polo adicional sem afetar Parangaba, posicione as camadas (`00` a `09`) em `packages/data/camadas-geolibre/<polo>/` e informe `--polo` (os artefatos serão exportados em `apps/web/public/data/<polo>/`):
+
+```bash
+bun run db:ingest -- --polo=via_corpvs
+bun run db:export -- --polo=via_corpvs
+```
