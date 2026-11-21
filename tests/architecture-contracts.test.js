@@ -197,12 +197,17 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
       expect(resDestinoInvalido.sucesso).toBe(false);
       expect(typeof resDestinoInvalido.mensagemErro).toBe('string');
 
-      // Mesma origem e destino
+      // Mesma origem e destino respeita o modo solicitado em rotaAcessivel
       const resMesmoPonto = calcularMenorCaminho(campusMock, 'P1', 'P1');
       expect(resMesmoPonto.sucesso).toBe(true);
       expect(resMesmoPonto.distanciaTotal).toBe(0);
+      expect(resMesmoPonto.rotaAcessivel).toBe(false);
       expect(Array.isArray(resMesmoPonto.caminho)).toBe(true);
       expect(resMesmoPonto.caminho.length).toBe(1);
+
+      const resMesmoPontoPcd = calcularMenorCaminho(campusMock, 'P1', 'P1', true);
+      expect(resMesmoPontoPcd.sucesso).toBe(true);
+      expect(resMesmoPontoPcd.rotaAcessivel).toBe(true);
     });
 
     it('em caso de sucesso, distanciaTotal deve ser estritamente number finito >= 0 e caminho deve ser array', () => {
@@ -289,6 +294,13 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
       expect(rotaBlocoFPcd.sucesso).toBe(true);
       expect(rotaBlocoFPcd.caminho.some((p) => NOS_ESCADA_CONHECIDOS.has(p.id))).toBe(false);
       expect(rotaBlocoFPcd.caminho.some((p) => p.id === 'PAR-T-RAMPA-F')).toBe(true);
+
+      // Descida vertical (2º Andar -> Térreo) no modo PCD também bloqueia escadas e usa Elevador H + Rampa PCD 1
+      const rotaDescidaPcd = calcularMenorCaminho(dados, 'PAR-2-H202', 'PAR-T-CANTINA', true);
+      expect(rotaDescidaPcd.sucesso).toBe(true);
+      expect(rotaDescidaPcd.caminho.some((p) => NOS_ESCADA_CONHECIDOS.has(p.id))).toBe(false);
+      expect(rotaDescidaPcd.caminho.some((p) => p.id === 'PAR-2-ELEVADOR-H')).toBe(true);
+      expect(rotaDescidaPcd.caminho.some((p) => p.id === 'PAR-T-RAMPA-PCD-1')).toBe(true);
     });
   });
 });
