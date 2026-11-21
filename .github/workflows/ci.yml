@@ -64,6 +64,7 @@ jobs:
 
       # 1. Auditoria Geral do Código-Fonte (Sem filtros por pasta)
       - name: 'Auditoria Universal de Código & Segurança'
+        id: audit_estatica
         run: |
           echo "🔍 Executando varredura estática geral no repositório..."
 
@@ -89,10 +90,12 @@ jobs:
 
       # 2. Empacotamento Universal no Docker (Garante que todo arquivo novo compila)
       - name: 'Validar Build do Container Docker'
+        id: docker_build
         run: docker build -t tour-virtual:ci .
 
       # 3. Smoke Test HTTP Semântico (Servidor Web Ativo)
       - name: 'Smoke Test HTTP Semântico (Status 200 e 404)'
+        id: smoke_http
         run: |
           bun server.js &
           SERVER_PID=$!
@@ -117,26 +120,87 @@ jobs:
 
       # 4. Sincronização Geral de Camadas GeoLibre
       - name: 'Validar Sincronização das Camadas GeoLibre'
+        id: sync_geolibre
         run: |
           bun run layers:generate
           bunx prettier --write packages/data/camadas-geolibre/
           git diff -w --exit-code packages/data/camadas-geolibre/
 
-      # 5. Painel Consultivo para o Tech Lead e Líder
+      # 5. Painel Consultivo para o Tech Lead e Líder (Status Dinâmico Real)
       - name: 'Gerar Relatório de Governança para Liderança'
         if: always()
+        env:
+          OUTCOME_AUDIT: ${{ steps.audit_estatica.outcome }}
+          OUTCOME_DOCKER: ${{ steps.docker_build.outcome }}
+          OUTCOME_HTTP: ${{ steps.smoke_http.outcome }}
+          OUTCOME_GEO: ${{ steps.sync_geolibre.outcome }}
         run: |
+          fmt_status() {
+            case "$1" in
+              success) echo "🟢 PASS" ;;
+              failure) echo "🔴 FAIL" ;;
+              *) echo "⚪ SKIPPED" ;;
+            esac
+          }
+
           echo "### 🛡️ Painel de Governança & Auditoria para a Liderança LTD" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Dimensão Auditada | Status | Observação para Tech Lead / Líder |" >> $GITHUB_STEP_SUMMARY
           echo "| :--- | :---: | :--- |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Higiene Git & Segurança** | 🟢 PASS | Zero vazamentos de pastas de estudo locais e zero segredos. |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Paridade de Container (Docker)** | 🟢 PASS | Container Alpine compila 100% com todas as dependências. |" >> $GITHUB_STEP_SUMMARY
-          echo "| **HTTP Semântico & Servidor** | 🟢 PASS | Servidor respondendo 200 OK para rotas ativas e 404 real para falhas. |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Decisões Arquiteturais** | 🟢 PASS | Zero código de GPS indoor ou dependências pesadas descartadas. |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Sincronização GeoLibre** | 🟢 PASS | Camadas GeoJSON alinhadas com o gerador. |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Higiene Git & GPS Indoor** | $(fmt_status "$OUTCOME_AUDIT") | Varredura de ESTUDO/, navigator.geolocation e caminhos relativos. |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Paridade de Container (Docker)** | $(fmt_status "$OUTCOME_DOCKER") | Build do container Alpine com todas as dependências. |" >> $GITHUB_STEP_SUMMARY
+          echo "| **HTTP Semântico & Servidor** | $(fmt_status "$OUTCOME_HTTP") | Rotas ativas (200 OK) e inexistentes (404 JSON). |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Sincronização GeoLibre** | $(fmt_status "$OUTCOME_GEO") | Camadas 00..09 alinhadas com gerar_camadas.js. |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "#### 📋 Arquivos Modificados no Envio:" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
           git diff --name-only origin/main...HEAD >> $GITHUB_STEP_SUMMARY 2>/dev/null || git diff --name-only HEAD~1 HEAD >> $GITHUB_STEP_SUMMARY || true
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+
+  # ============================================================================
+  # ESTEIRA 3: Integração Real PostgreSQL + PostGIS (Schema, Ingest & Export)
+  # ============================================================================
+  postgis-integration:
+    name: 'Esteira 3: Integração Real PostGIS (Schema, Ingest & Export)'
+    runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_USER: ltd_admin
+          POSTGRES_PASSWORD: ltd_parangaba_dev
+          POSTGRES_DB: ltd_tour_campus
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ltd_admin -d ltd_tour_campus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun Environment
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: 'Aplicar Schema, Ingerir e Exportar no PostGIS Real'
+        run: |
+          bun -e "
+            import fs from 'fs';
+            import pg from 'pg';
+            const client = new pg.Client({ connectionString: 'postgresql://ltd_admin:ltd_parangaba_dev@localhost:5432/ltd_tour_campus' });
+            await client.connect();
+            await client.query(fs.readFileSync('packages/data/sql/01_schema.sql', 'utf8'));
+            await client.end();
+          "
+          bun run db:ingest
+          bun run db:export
+          bun run format
+          git diff --exit-code apps/web/public/data/
