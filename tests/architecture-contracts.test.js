@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import fs from 'fs';
 import path from 'path';
 import { calcularMenorCaminho, NOS_ESCADA_CONHECIDOS } from '../packages/core/dijkstra.js';
+import { handleRequest, resolverCaminhoSeguro } from '../server.js';
 
 describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
   const rootDir = path.resolve(import.meta.dir, '..');
@@ -13,43 +14,16 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
   const geojsonP2Path = path.join(publicDataDir, 'campus_parangaba_p2.geojson');
 
   // ============================================================================
-  // PILAR 1: HTTP Semântico & Transporte (Smoke Test em Servidor Efêmero)
+  // PILAR 1: HTTP Semântico & Transporte (server.js real)
   // ============================================================================
   describe('Pilar 1: HTTP Semântico & Transporte (server.js)', () => {
     let testServer;
     let baseUrl;
 
     beforeAll(() => {
-      // Sobe servidor em porta efêmera (0 = porta aleatória livre)
       testServer = Bun.serve({
         port: 0,
-        async fetch(req) {
-          const url = new URL(req.url);
-          const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
-          const file = Bun.file(path.join(rootDir, 'apps/web', pathname));
-
-          if (await file.exists()) {
-            return new Response(file);
-          }
-
-          if (pathname === '/index.html') {
-            return new Response('<!DOCTYPE html><html><body>Tour Virtual LTD</body></html>', {
-              headers: { 'Content-Type': 'text/html; charset=utf-8' },
-            });
-          }
-
-          return new Response(
-            JSON.stringify({
-              erro: 'Recurso não encontrado',
-              status: 404,
-              pathname: url.pathname,
-            }),
-            {
-              status: 404,
-              headers: { 'Content-Type': 'application/json; charset=utf-8' },
-            }
-          );
-        },
+        fetch: handleRequest,
       });
       baseUrl = `http://localhost:${testServer.port}`;
     });
@@ -60,17 +34,21 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
       }
     });
 
-    it('deve responder 200 OK com text/html na rota principal (/)', async () => {
+    it('deve responder 200 OK com text/html e headers de segurança na rota principal (/)', async () => {
       const res = await fetch(`${baseUrl}/`);
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toContain('text/html');
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(res.headers.get('cache-control')).toBe('no-store');
       const text = await res.text();
       expect(text).toContain('Tour Virtual');
     });
 
-    it('deve responder 200 OK com payload JSON válido ao solicitar arquivos GeoJSON existentes', async () => {
+    it('deve responder 200 OK com Cache-Control e nosniff ao solicitar arquivos GeoJSON existentes', async () => {
       const res = await fetch(`${baseUrl}/public/data/campus_parangaba_p0.geojson`);
       expect(res.status).toBe(200);
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(res.headers.get('cache-control')).toContain('max-age=3600');
       const data = await res.json();
       expect(data.type).toBe('FeatureCollection');
       expect(Array.isArray(data.features)).toBe(true);
@@ -80,10 +58,25 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
       const res = await fetch(`${baseUrl}/rota-inexistente.geojson`);
       expect(res.status).toBe(404);
       expect(res.headers.get('content-type')).toContain('application/json');
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff');
 
       const body = await res.json();
       expect(body.status).toBe(404);
       expect(body.erro).toBe('Recurso não encontrado');
+    });
+
+    it('deve bloquear tentativas de Path Traversal e null-byte fora de apps/web', async () => {
+      expect(resolverCaminhoSeguro('/../../package.json').valido).toBe(false);
+      expect(resolverCaminhoSeguro('/%2e%2e/%2e%2e/package.json').valido).toBe(false);
+      expect(resolverCaminhoSeguro('/public/data/campus_parangaba_p0.geojson').valido).toBe(true);
+
+      const resNullByte = await fetch(`${baseUrl}/public/data/test%00.json`);
+      expect(resNullByte.status).toBe(403);
+      expect(resNullByte.headers.get('x-content-type-options')).toBe('nosniff');
+
+      const resTraversal = await fetch(`${baseUrl}/%2e%2e/%2e%2e/package.json`);
+      expect([403, 404]).toContain(resTraversal.status);
+      expect(resTraversal.headers.get('x-content-type-options')).toBe('nosniff');
     });
   });
 
