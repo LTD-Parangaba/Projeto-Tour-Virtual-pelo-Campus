@@ -1776,12 +1776,12 @@
       },
       "properties": {
         "id": "PAR-CORR-BLOCO-D-3",
-        "nome": "Corredor Bloco D (PAR-T-JUNC-D34 <-> PAR-T-DHL)",
+        "nome": "Corredor Bloco D (PAR-T-JUNC-D34 <-> PAR-T-DML)",
         "camada": "corredores",
         "origem_id": "PAR-T-JUNC-D34",
-        "destino_id": "PAR-T-DHL",
+        "destino_id": "PAR-T-DML",
         "source": "PAR-T-JUNC-D34",
-        "target": "PAR-T-DHL",
+        "target": "PAR-T-DML",
         "bloco": "D",
         "pavimento": 0,
         "tipo": "corredor",
@@ -4854,18 +4854,18 @@
     },
     {
       "type": "Feature",
-      "id": "PAR-T-DHL",
+      "id": "PAR-T-DML",
       "geometry": {
         "type": "Point",
         "coordinates": [-38.574781, -3.766687]
       },
       "properties": {
-        "id": "PAR-T-DHL",
-        "nome": "DHL (Bloco D - Térreo)",
-        "rotulo": "DHL",
+        "id": "PAR-T-DML",
+        "nome": "DML — Depósito de Material de Limpeza (Bloco D - Térreo)",
+        "rotulo": "DML",
         "slug_qrcode": null,
         "camada": "rotulos_salas",
-        "tipo": "sala",
+        "tipo": "servico",
         "bloco": "D",
         "pavimento": 0,
         "acessivel_pcd": true

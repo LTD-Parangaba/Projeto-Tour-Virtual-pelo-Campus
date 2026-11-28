@@ -187,7 +187,7 @@
     "instrucao": "Retorne pelo corredor em direção a Junção Bloco D (D03 / D04)"
   },
   {
-    "origem": "PAR-T-DHL",
+    "origem": "PAR-T-DML",
     "destino": "PAR-T-JUNC-D34",
     "metros": 5.9,
     "distancia": 5.9,
@@ -991,14 +991,14 @@
   },
   {
     "origem": "PAR-T-JUNC-D34",
-    "destino": "PAR-T-DHL",
+    "destino": "PAR-T-DML",
     "metros": 5.9,
     "distancia": 5.9,
     "pcd": true,
     "acessivel": true,
     "pavimento": 0,
     "transicao_andar": false,
-    "instrucao": "Corredor Bloco D (PAR-T-JUNC-D34 <-> PAR-T-DHL)"
+    "instrucao": "Corredor Bloco D (PAR-T-JUNC-D34 <-> PAR-T-DML)"
   },
   {
     "origem": "PAR-T-JUNC-D34",

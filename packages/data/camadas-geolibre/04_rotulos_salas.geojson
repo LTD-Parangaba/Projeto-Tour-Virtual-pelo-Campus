@@ -274,17 +274,17 @@
     },
     {
       "type": "Feature",
-      "id": "PAR-T-DHL",
+      "id": "PAR-T-DML",
       "geometry": {
         "type": "Point",
         "coordinates": [-38.574781, -3.766687]
       },
       "properties": {
-        "id": "PAR-T-DHL",
-        "nome": "DHL (Bloco D - Térreo)",
-        "rotulo": "DHL",
+        "id": "PAR-T-DML",
+        "nome": "DML — Depósito de Material de Limpeza (Bloco D - Térreo)",
+        "rotulo": "DML",
         "camada": "rotulos_salas",
-        "tipo": "sala",
+        "tipo": "servico",
         "bloco": "D",
         "pavimento": 0,
         "acessivel_pcd": true

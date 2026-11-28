@@ -1022,11 +1022,11 @@
       },
       "properties": {
         "id": "PAR-CORR-BLOCO-D-3",
-        "nome": "Corredor Bloco D (PAR-T-JUNC-D34 <-> PAR-T-DHL)",
+        "nome": "Corredor Bloco D (PAR-T-JUNC-D34 <-> PAR-T-DML)",
         "rotulo": "Corredor Bloco D",
         "camada": "corredores",
         "source": "PAR-T-JUNC-D34",
-        "target": "PAR-T-DHL",
+        "target": "PAR-T-DML",
         "weight": 5.9,
         "pavimento": 0,
         "acessivel_pcd": true,

@@ -1127,7 +1127,14 @@ const salasTerreo = [
     'laboratorio',
     'D',
   ],
-  ['PAR-T-DHL', 'DHL (Bloco D - Térreo)', 'DHL', [-38.574781, -3.766687], 'sala', 'D'],
+  [
+    'PAR-T-DML',
+    'DML — Depósito de Material de Limpeza (Bloco D - Térreo)',
+    'DML',
+    [-38.574781, -3.766687],
+    'servico',
+    'D',
+  ],
   [
     'PAR-T-REFEITORIO',
     'Acesso Restrito / Refeitório dos Professores',
@@ -1958,7 +1965,7 @@ const camada02 = {
       'PAR-T-JUNC-BLOCO-D-DIR',
       'PAR-T-JUNC-D12',
       'PAR-T-JUNC-D34',
-      'PAR-T-DHL',
+      'PAR-T-DML',
     ]),
     // Bloco E (inclui Bebedouro Bloco E na cabeceira leste)
     ...conectarCadeia('PAR-CORR-BLOCO-E', 'Corredor Bloco E', 'E', 0, [
