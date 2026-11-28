@@ -1,0 +1,559 @@
+{
+  "type": "FeatureCollection",
+  "name": "01_estruturas_blocos",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-PORTARIA-RECEPCAO",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574614, -3.7664881],
+            [-38.5746365, -3.7665321],
+            [-38.5746448, -3.7665278],
+            [-38.5746522, -3.7665424],
+            [-38.5746439, -3.7665466],
+            [-38.5746744, -3.7666063],
+            [-38.5749002, -3.76649],
+            [-38.5749335, -3.7665553],
+            [-38.5750635, -3.7664883],
+            [-38.57508, -3.7664799],
+            [-38.5749978, -3.7663181],
+            [-38.5749965, -3.7663188],
+            [-38.5749948, -3.7663197],
+            [-38.5749565, -3.7663394],
+            [-38.5749453, -3.7663174],
+            [-38.574614, -3.7664881]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-PORTARIA-RECEPCAO",
+        "nome": "Ala Frontal — Entrada, Matrícula, Hub de Carreiras & Coordenação",
+        "rotulo": "Ala Frontal / Entrada",
+        "camada": "estruturas",
+        "tipo": "bloco_edificacao",
+        "bloco": "A",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-ALA-ESQUERDA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.5744131, -3.7665277],
+            [-38.5745848, -3.7668669],
+            [-38.5746227, -3.7668473],
+            [-38.5747212, -3.7667966],
+            [-38.5747348, -3.7667896],
+            [-38.5747611, -3.7667761],
+            [-38.5746744, -3.7666063],
+            [-38.5746439, -3.7665466],
+            [-38.5746365, -3.7665321],
+            [-38.574614, -3.7664881],
+            [-38.5745882, -3.7664375],
+            [-38.5745607, -3.7664517],
+            [-38.5744131, -3.7665277]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-ALA-ESQUERDA",
+        "nome": "Ala Principal Esquerda — LTD, Secretaria do Aluno (Térreo e 1º Andar) & Cantina",
+        "rotulo": "Ala LTD & Secretaria",
+        "camada": "estruturas",
+        "tipo": "bloco_edificacao",
+        "bloco": "A",
+        "pavimento": 0,
+        "andares": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-AREA-MESAS",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.5746716, -3.7669385],
+            [-38.5747682, -3.7668887],
+            [-38.5747212, -3.7667966],
+            [-38.5746227, -3.7668473],
+            [-38.5746684, -3.7669405],
+            [-38.5746716, -3.7669385]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-AREA-MESAS",
+        "nome": "Área de Mesas (Anexo Cantina)",
+        "rotulo": "Área de Mesas",
+        "camada": "estruturas",
+        "tipo": "patio_coberto",
+        "bloco": "A",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-BLOCO-H",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574844, -3.767384],
+            [-38.574643, -3.767006],
+            [-38.574742, -3.766955],
+            [-38.57476, -3.766945],
+            [-38.574813, -3.767048],
+            [-38.574806, -3.767072],
+            [-38.574914, -3.76728],
+            [-38.574937, -3.767332],
+            [-38.574844, -3.767384]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-BLOCO-H",
+        "nome": "Bloco H — 1º e 2º Andar (Pilotis no Térreo)",
+        "rotulo": "Bloco H (1º/2º Andar)",
+        "camada": "estruturas",
+        "tipo": "bloco_edificacao",
+        "bloco": "H",
+        "pavimento": 0,
+        "andares": 3,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-TORRE-CENTRAL",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.57476, -3.766945],
+            [-38.574813, -3.767048],
+            [-38.5748667, -3.7670198],
+            [-38.5748143, -3.7669172],
+            [-38.57476, -3.766945]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-TORRE-CENTRAL",
+        "nome": "Torre Central — Banheiros & Escada (3 Pavimentos)",
+        "rotulo": "Torre Central",
+        "camada": "estruturas",
+        "tipo": "bloco_edificacao",
+        "bloco": "H",
+        "pavimento": 0,
+        "andares": 3,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-BLOCO-D",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.5749335, -3.7665553],
+            [-38.5747565, -3.7666465],
+            [-38.5748046, -3.7667407],
+            [-38.5749816, -3.7666495],
+            [-38.5749754, -3.7666374],
+            [-38.5749335, -3.7665553]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-BLOCO-D",
+        "nome": "Bloco D — Salas de Aula (Térreo)",
+        "rotulo": "Bloco D",
+        "camada": "estruturas",
+        "tipo": "bloco_edificacao",
+        "bloco": "D",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-PRACA-CENTRAL",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.5748, -3.766881],
+            [-38.57475, -3.766785],
+            [-38.57477, -3.766761],
+            [-38.57498, -3.766651],
+            [-38.575005, -3.7667],
+            [-38.575037, -3.766763],
+            [-38.5748, -3.766881]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-PRACA-CENTRAL",
+        "nome": "Praça Principal — Área de Convivência & Mesas",
+        "rotulo": "Praça Principal",
+        "camada": "estruturas",
+        "tipo": "patio_coberto",
+        "bloco": "CENTRAL",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-ALA-DIREITA-C",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.5749335, -3.7665553],
+            [-38.5749754, -3.7666374],
+            [-38.5749816, -3.7666495],
+            [-38.5750391, -3.7667621],
+            [-38.5750413, -3.7667609],
+            [-38.5750565, -3.7667906],
+            [-38.5751959, -3.7667188],
+            [-38.575171, -3.7666701],
+            [-38.5751594, -3.7666761],
+            [-38.5751054, -3.7665704],
+            [-38.5750635, -3.7664883],
+            [-38.5749335, -3.7665553]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-ALA-DIREITA-C",
+        "nome": "Bloco C — Salas de Aula, Refeitório dos Professores & Biblioteca (Térreo)",
+        "rotulo": "Bloco C (Térreo)",
+        "camada": "estruturas",
+        "tipo": "bloco_edificacao",
+        "bloco": "C",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-BLOCO-E",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.5751959, -3.7667188],
+            [-38.5750565, -3.7667906],
+            [-38.5750413, -3.7667609],
+            [-38.5750391, -3.7667621],
+            [-38.5747984, -3.7668861],
+            [-38.5748143, -3.7669172],
+            [-38.5748667, -3.7670198],
+            [-38.5748825, -3.7670507],
+            [-38.5751227, -3.7669265],
+            [-38.5750731, -3.7668303],
+            [-38.5751871, -3.7667715],
+            [-38.5752154, -3.766757],
+            [-38.5751959, -3.7667188]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-BLOCO-E",
+        "nome": "Bloco E — Térreo, 1º e 2º Andar (3 Pavimentos)",
+        "rotulo": "Bloco E (3 Andares)",
+        "camada": "estruturas",
+        "tipo": "bloco_edificacao",
+        "bloco": "E",
+        "pavimento": 0,
+        "andares": 3,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-BLOCO-F",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.5753331, -3.7670565],
+            [-38.5753069, -3.7670052],
+            [-38.5751871, -3.7667715],
+            [-38.5750731, -3.7668303],
+            [-38.5751227, -3.7669265],
+            [-38.57516, -3.7669987],
+            [-38.5751704, -3.767019],
+            [-38.5752196, -3.7671151],
+            [-38.5753331, -3.7670565]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-BLOCO-F",
+        "nome": "Bloco F — Salas de Aula & Laboratórios — Térreo, 1º e 2º Andar (3 Pavimentos)",
+        "rotulo": "Bloco F (3 Andares)",
+        "camada": "estruturas",
+        "tipo": "bloco_edificacao",
+        "bloco": "F",
+        "pavimento": 0,
+        "andares": 3,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-AUDITORIO",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.5749198, -3.7671486],
+            [-38.5749139, -3.7671516],
+            [-38.5749126, -3.767149],
+            [-38.5748946, -3.7671583],
+            [-38.5749476, -3.7672618],
+            [-38.5749717, -3.7672493],
+            [-38.575222, -3.7671199],
+            [-38.5752196, -3.7671151],
+            [-38.5751704, -3.767019],
+            [-38.5751464, -3.7670314],
+            [-38.5749745, -3.7671203],
+            [-38.5749507, -3.7671326],
+            [-38.5749198, -3.7671486]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-AUDITORIO",
+        "nome": "Bloco do Auditório Principal (Fundo / Rua Doutor Suliano)",
+        "rotulo": "Bloco Auditório",
+        "camada": "estruturas",
+        "tipo": "bloco_edificacao",
+        "bloco": "E",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-ESTACIONAMENTO-1",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574372, -3.76646],
+            [-38.574208, -3.766549],
+            [-38.574384, -3.766878],
+            [-38.5746091, -3.7676044],
+            [-38.574993, -3.7674049],
+            [-38.574937, -3.767332],
+            [-38.574844, -3.767384],
+            [-38.574643, -3.767006],
+            [-38.574688, -3.766982],
+            [-38.574666, -3.76694],
+            [-38.5746716, -3.7669385],
+            [-38.5746281, -3.7668524],
+            [-38.5745897, -3.766872],
+            [-38.5744205, -3.7665415],
+            [-38.574372, -3.76646]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-ESTACIONAMENTO-1",
+        "nome": "Estacionamento 1 — Principal / Acesso Lateral (P1)",
+        "rotulo": "Estacionamento 1 (P1)",
+        "camada": "estruturas",
+        "tipo": "estacionamento",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-ESTACIONAMENTO-2",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574615, -3.766486],
+            [-38.574595, -3.766447],
+            [-38.574585, -3.766427],
+            [-38.57458, -3.766407],
+            [-38.574584, -3.766364],
+            [-38.574885, -3.76621],
+            [-38.574939, -3.766215],
+            [-38.574978, -3.766294],
+            [-38.574939, -3.766319],
+            [-38.574615, -3.766486]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-ESTACIONAMENTO-2",
+        "nome": "Estacionamento 2 — Frontal (P2)",
+        "rotulo": "Estacionamento 2 (P2)",
+        "camada": "estruturas",
+        "tipo": "estacionamento",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-RAMPA-1",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574688, -3.766982],
+            [-38.574666, -3.76694],
+            [-38.574685, -3.76693],
+            [-38.574706, -3.766972],
+            [-38.574688, -3.766982]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-RAMPA-1",
+        "nome": "Rampa Acessível PCD 1 — Corredor Principal / Pátio Bloco H",
+        "rotulo": "Rampa PCD (Corredor)",
+        "camada": "estruturas",
+        "tipo": "rampa",
+        "bloco": "H",
+        "pavimento": 0,
+        "andares": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-RAMPA-F",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575084, -3.766757],
+            [-38.575161, -3.766718],
+            [-38.575183, -3.76676],
+            [-38.575105, -3.7668],
+            [-38.575084, -3.766757]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-RAMPA-F",
+        "nome": "Rampa Acessível NTI / Bloco F (Térreo <-> 1º <-> 2º Andar)",
+        "rotulo": "Rampa NTI / Bloco F",
+        "camada": "estruturas",
+        "tipo": "rampa",
+        "bloco": "F",
+        "pavimento": 0,
+        "andares": 3,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-RAMPA-2",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574792, -3.766929],
+            [-38.574721, -3.766797],
+            [-38.57474, -3.766787],
+            [-38.574811, -3.766919],
+            [-38.574792, -3.766929]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-RAMPA-2",
+        "nome": "Rampa Acessível PCD 2 — Praça Central / Pátio Elevado",
+        "rotulo": "Rampa PCD (Praça)",
+        "camada": "estruturas",
+        "tipo": "rampa",
+        "bloco": "CENTRAL",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-AREA-VERDE-1",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574931, -3.766553],
+            [-38.574714, -3.766668],
+            [-38.574681, -3.766605],
+            [-38.574898, -3.766491],
+            [-38.574931, -3.766553]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-AREA-VERDE-1",
+        "nome": "Área Verde 1 — Jardim (Bloco D / Coordenação)",
+        "rotulo": "Área Verde 1",
+        "camada": "estruturas",
+        "tipo": "area_verde",
+        "bloco": "D",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-ESTRUTURA-AREA-VERDE-2",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575121, -3.766928],
+            [-38.575157, -3.766996],
+            [-38.574922, -3.76712],
+            [-38.574887, -3.767053],
+            [-38.575121, -3.766928]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-ESTRUTURA-AREA-VERDE-2",
+        "nome": "Área Verde 2 — Jardim (Bloco E / Auditório)",
+        "rotulo": "Área Verde 2",
+        "camada": "estruturas",
+        "tipo": "area_verde",
+        "bloco": "E",
+        "pavimento": 0,
+        "andares": 1,
+        "acessivel_pcd": false
+      }
+    }
+  ]
+}

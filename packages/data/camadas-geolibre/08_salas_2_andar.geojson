@@ -1,0 +1,474 @@
+{
+  "type": "FeatureCollection",
+  "name": "08_salas_2_andar",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "PAR-2-H201",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57469, -3.76704]
+      },
+      "properties": {
+        "id": "PAR-2-H201",
+        "nome": "Sala H201 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H201 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574716, -3.767089]
+      },
+      "properties": {
+        "id": "PAR-2-H202",
+        "nome": "Sala H202 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H202 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574741, -3.767138]
+      },
+      "properties": {
+        "id": "PAR-2-H203",
+        "nome": "Sala H203 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H203 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H204",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574766, -3.767187]
+      },
+      "properties": {
+        "id": "PAR-2-H204",
+        "nome": "Sala H204 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H204 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-H205",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574791, -3.767236]
+      },
+      "properties": {
+        "id": "PAR-2-H205",
+        "nome": "Sala H205 (Bloco H - 2º Andar)",
+        "rotulo": "Sala H205 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-BEBEDOURO-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574831, -3.767314]
+      },
+      "properties": {
+        "id": "PAR-2-BEBEDOURO-H",
+        "nome": "Bebedouro (Bloco H - 2º Andar)",
+        "rotulo": "Bebedouro H (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "servico",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-WC-FEM-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574848, -3.767198]
+      },
+      "properties": {
+        "id": "PAR-2-WC-FEM-H",
+        "nome": "WC Feminino (Bloco H - 2º Andar)",
+        "rotulo": "WC Fem H (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-WC-PCD-FEM-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574862, -3.767227]
+      },
+      "properties": {
+        "id": "PAR-2-WC-PCD-FEM-H",
+        "nome": "WC PCD Feminino (Bloco H - 2º Andar)",
+        "rotulo": "WC PCD Fem H (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-WC-PCD-MASC-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574891, -3.767283]
+      },
+      "properties": {
+        "id": "PAR-2-WC-PCD-MASC-H",
+        "nome": "WC PCD Masculino (Bloco H - 2º Andar)",
+        "rotulo": "WC PCD Masc H (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-WC-MASC-H",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574905, -3.767311]
+      },
+      "properties": {
+        "id": "PAR-2-WC-MASC-H",
+        "nome": "WC Masculino (Bloco H - 2º Andar)",
+        "rotulo": "WC Masc H (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-WC-MASC-TORRE",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57479, -3.766958]
+      },
+      "properties": {
+        "id": "PAR-2-WC-MASC-TORRE",
+        "nome": "Banheiro Masculino & Bebedouro (Torre - 2º Andar)",
+        "rotulo": "WC Masc / Bebedouro (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-WC-FEM-TORRE",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574815, -3.767007]
+      },
+      "properties": {
+        "id": "PAR-2-WC-FEM-TORRE",
+        "nome": "Banheiro Feminino (Torre - 2º Andar)",
+        "rotulo": "WC Fem (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "banheiro_pcd",
+        "bloco": "H",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E201",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575072, -3.766883]
+      },
+      "properties": {
+        "id": "PAR-2-E201",
+        "nome": "Sala E201 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E201 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.57502, -3.76691]
+      },
+      "properties": {
+        "id": "PAR-2-E202",
+        "nome": "Sala E202 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E202 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574969, -3.766936]
+      },
+      "properties": {
+        "id": "PAR-2-E203",
+        "nome": "Sala E203 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E203 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E204",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574917, -3.766963]
+      },
+      "properties": {
+        "id": "PAR-2-E204",
+        "nome": "Sala E204 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E204 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E205",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575005, -3.766838]
+      },
+      "properties": {
+        "id": "PAR-2-E205",
+        "nome": "Sala E205 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E205 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E206",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574947, -3.766868]
+      },
+      "properties": {
+        "id": "PAR-2-E206",
+        "nome": "Sala E206 (Bloco E - 2º Andar)",
+        "rotulo": "Sala E206 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E207-II",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574885, -3.7669]
+      },
+      "properties": {
+        "id": "PAR-2-E207-II",
+        "nome": "Sala E207-II (Bloco E - 2º Andar)",
+        "rotulo": "Sala E207 (II) (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-E207-I",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.574838, -3.766924]
+      },
+      "properties": {
+        "id": "PAR-2-E207-I",
+        "nome": "Sala E207-I (Bloco E - 2º Andar)",
+        "rotulo": "Sala E207 (I) (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "E",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F201",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575186, -3.76682]
+      },
+      "properties": {
+        "id": "PAR-2-F201",
+        "nome": "Sala F201 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F201 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575208, -3.766862]
+      },
+      "properties": {
+        "id": "PAR-2-F202",
+        "nome": "Sala F202 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F202 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575229, -3.766904]
+      },
+      "properties": {
+        "id": "PAR-2-F203",
+        "nome": "Sala F203 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F203 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F204",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575251, -3.766946]
+      },
+      "properties": {
+        "id": "PAR-2-F204",
+        "nome": "Sala F204 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F204 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F205",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575273, -3.766988]
+      },
+      "properties": {
+        "id": "PAR-2-F205",
+        "nome": "Sala F205 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F205 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-2-F206",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-38.575261, -3.767061]
+      },
+      "properties": {
+        "id": "PAR-2-F206",
+        "nome": "Sala F206 (Bloco F - 2º Andar)",
+        "rotulo": "Sala F206 (2º)",
+        "camada": "rotulos_salas",
+        "tipo": "sala",
+        "bloco": "F",
+        "pavimento": 2,
+        "acessivel_pcd": true
+      }
+    }
+  ]
+}

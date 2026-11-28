@@ -12,5 +12,5 @@ COPY . .
 # Porta padrão para visualização da aplicação web
 EXPOSE 3000
 
-# Execução do servidor local de desenvolvimento
-CMD ["bun", "run", "dev"]
+# Execução enxuta do servidor HTTP sem file-watcher em produção
+CMD ["bun", "run", "start"]
