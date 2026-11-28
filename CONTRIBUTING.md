@@ -1,87 +1,80 @@
-# Guia de Contribuição — Tour Virtual pelo Campus
+# 🛠️ Guia de Contribuição — Tour Virtual pelo Campus
 
 Seja bem-vindo(a) ao repositório oficial do projeto **Tour Virtual pelo Campus**, desenvolvido no **Laboratório de Transformação Digital (LTD) — Estácio Ceará**.
 
-Este guia estabelece os padrões de engenharia, governança no GitHub e fluxo colaborativo para que todos os integrantes trabalhem em sintonia, sem conflitos e com alto padrão de qualidade, utilizando **Bun** como runtime e gerenciador de pacotes oficial.
+Este guia estabelece os padrões de engenharia, configuração de ambiente, governança no GitHub e fluxo colaborativo para que toda a equipe trabalhe com consistência utilizando **Bun**, **Vite** e **OpenLayers**.
 
 ---
 
 ## 1. Configuração do Ambiente Local
 
-O projeto suporta duas formas de execução local: **via Docker** (recomendado para inicialização em 1 comando com zero configuração) ou **via Bun nativo** (para quem prefere rodar direto no sistema operacional).
+> [!IMPORTANT]
+> **Regra de Ouro da Camada de Dados (Cenário B):** Os integrantes das frentes de Front-end Web, Construção Esquelética dos Polos e Modelagem Geométrica **não precisam instalar PostgreSQL nem PostGIS**. O banco espacial opera apenas no ambiente de curadoria de dados (Paulo Henrique), que exporta os arquivos **GeoJSON** estáticos diretamente para [`apps/web/public/geojson/`](apps/web/public/geojson/).
 
-> 💡 **Regra de Ouro da Camada de Dados (Cenário B):** Os integrantes da equipe de Frontend/Web (Hermeson, Isabelle, Victor) e de Modelagem Geométrica (geolib - Yuri) **NÃO precisam instalar PostgreSQL nem PostGIS**. O banco de dados roda exclusivamente no ambiente isolado do Tech Lead (`docker-compose.db.yml`), que exporta os artefatos estáticos em formato GeoJSON/JSON canônico direto para a pasta de dados (`apps/web/public/data/`). A equipe precisa apenas rodar a aplicação web normalmente!
+### ⚡ Opção A: Execução da Aplicação Web (Vite + OpenLayers) — Recomendado para Desenvolvimento
+
+O front-end ativo do projeto reside em `apps/web` e utiliza **Vite** com _Hot Module Replacement (HMR)_ via **Bun (`v1.2+`)**:
+
+1. **Pré-requisitos:**
+   - **Bun** (`v1.2+` — recomendado `v1.4+`):
+     - **Linux / macOS:** `curl -fsSL https://bun.sh/install | bash`
+     - **Windows (PowerShell):** `powershell -c "irm bun.sh/install.ps1 | iex"`
+   - **Git** configurado com sua conta do GitHub.
+2. **Instalação e ativação dos hooks (na raiz do repositório):**
+   ```bash
+   bun install
+   bun run prepare
+   ```
+   > 💡 O **Husky** valida formatação e lint no `pre-commit` (`lint-staged`) e o padrão de mensagem no `commit-msg` (`commitlint`).
+3. **Instalação e execução do módulo web (`apps/web`):**
+   ```bash
+   cd apps/web
+   bun install
+   bun run dev
+   ```
+   Acesse a URL exibida pelo Vite no terminal (por padrão `http://localhost:5173`).
 
 ---
 
-### 🐳 Opção A: Inicialização em 1 Comando com Docker (Recomendado)
+### 🐳 Opção B: Inicialização com Docker ou Servidor Raiz (Porta 3000)
 
-Se você já possui o [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado, não é necessário instalar nenhum runtime ou dependência na sua máquina:
+Para subir o ambiente containerizado padronizado da raiz sem instalar dependências locais:
 
 ```bash
 # 1. Clone o repositório
 git clone https://github.com/LTD-Parangaba/Projeto-Tour-Virtual-pelo-Campus.git
 cd Projeto-Tour-Virtual-pelo-Campus
-# 2. Suba o ambiente completo com um único comando
+
+# 2. Suba o container na porta 3000
 docker compose up
 ```
 
-- A aplicação estará disponível imediatamente em **`http://localhost:3000`**.
-- O container conta com **hot-reload** automático: qualquer alteração nos arquivos locais refletirá no navegador sem reiniciar o container.
 - Para rodar a verificação de qualidade dentro do container:
   ```bash
   docker compose run --rm web bun run check
   ```
-
----
-
-### ⚡ Opção B: Inicialização Nativa com Bun
-
-Caso prefira rodar diretamente no seu terminal:
-
-1. **Pré-requisitos:**
-   - **Bun** (v1.2+ — recomendado v1.4+):
-     - **Windows (PowerShell):** `powershell -c "irm bun.sh/install.ps1 | iex"`
-
-     - **Linux / macOS:** `curl -fsSL https://bun.sh/install | bash`
-   - **Git** configurado com seu e-mail do GitHub.
-2. **Instalação das dependências:**
-   ```bash
-   bun install
-   ```
-3. **Ativação dos Git Hooks (Husky):**
-
-   ```bash
-   bun run prepare
-   ```
-
-   > 💡 O Husky valida automaticamente formatação e linter no `pre-commit` (`lint-staged`) e o formato da mensagem de commit no `commit-msg` (`commitlint`).
-
-4. **Execução do Servidor de Desenvolvimento:**
-
-   ```bash
-   bun run dev
-   ```
-
-   Acesse **`http://localhost:3000`** com recarregamento automático a cada alteração salva.
+- Caso prefira rodar o servidor HTTP auxiliar da raiz (`server.js`) diretamente com Bun:
+  ```bash
+  bun run dev
+  ```
 
 ---
 
 ## 2. Fluxo do Time e Modelo Kanban (GitHub Projects)
 
-O time opera sob um fluxo visual no **GitHub Projects** integrado às issues do repositório:
+O time opera sob um fluxo visual no **GitHub Projects** integrado às issues do repositório, com delegação e acompanhamento técnico conduzidos pelo **Tech Leader (Hermeson Alessandro)**:
 
 ```text
 [ 📋 Backlog ] ──► [ 🎯 Ready ] ──► [ 🟡 In Progress ] ──► [ 🔍 In Review (PR) ] ──► [ 🟢 Done ]
 ```
 
-### Regras de Movimentação de Cards:
-
-1. **Backlog:** Ideias e tarefas brutas cadastradas para o projeto.
-2. **Ready (Pronto para puxar):** A tarefa foi refinada na reunião de Terça-feira, tem objetivo claro e critérios de aceite definidos (**Definition of Ready - DoR**).
-3. **In Progress (Em andamento):** O desenvolvedor atribui a issue a si mesmo e cria a branch correspondente. **Limite de WIP:** máximo de 1 a 2 tarefas ativas por integrante simultaneamente.
-4. **In Review (Em revisão):** O desenvolvedor abre o Pull Request. O GitHub Actions roda o CI via Bun e os revisores (Tech Lead / pares) são notificados.
-5. **Done (Concluído):** O PR passou no CI (🟢 PASS), foi revisado, aprovado e mesclado na branch principal (**Definition of Done - DoD**).
+| Coluna             | Regra de Movimentação                                                                        |
+| :----------------- | :------------------------------------------------------------------------------------------- |
+| **Backlog**        | Demandas, ideias e melhorias cadastradas aguardando refinamento.                             |
+| **Ready**          | Tarefa refinada na reunião semanal, com objetivo claro e critérios de aceite (**DoR**).      |
+| **In Progress**    | Desenvolvedor atribuído e branch criada. **Limite de WIP:** 1 a 2 tarefas ativas por pessoa. |
+| **In Review (PR)** | Pull Request aberto apontando para `main`, com CI verde e revisão solicitada.                |
+| **Done**           | PR aprovado, CI em 🟢 **PASS** e mesclado na `main` (**DoD**).                               |
 
 ---
 
@@ -90,118 +83,95 @@ O time opera sob um fluxo visual no **GitHub Projects** integrado às issues do 
 **Nunca realize commits diretamente na branch `main`.** Todo trabalho deve ser isolado em uma branch temática criada a partir da `main` atualizada:
 
 ```bash
-# Atualize sua main antes de começar
 git checkout main
 git pull origin main
-# Crie sua branch de trabalho
 git checkout -b <prefixo>/<nome-da-tarefa>
 ```
 
-### Prefixos Obrigatórios:
-
-| Prefixo     | Finalidade                                       | Exemplo                        |
-| ----------- | ------------------------------------------------ | ------------------------------ |
-| `feat/`     | Nova funcionalidade ou entrega de estudo         | `feat/captura-url-origem`      |
-| `fix/`      | Correção de defeito ou rota quebrada             | `fix/trata-parametro-vazio`    |
-| `docs/`     | Atualização de documentação ou relatórios        | `docs/guia-dia-4-grafos`       |
-| `style/`    | Ajustes visuais de CSS ou formatação             | `style/paleta-dark-ltd`        |
-| `refactor/` | Melhoria interna de código sem mudar a regra     | `refactor/simplifica-dijkstra` |
-| `chore/`    | Configurações de ferramentas, dependências ou CI | `chore/atualiza-regras-eslint` |
+| Prefixo     | Finalidade                                           | Exemplo                        |
+| :---------- | :--------------------------------------------------- | :----------------------------- |
+| `feat/`     | Nova funcionalidade ou camada de mapa                | `feat/rota-acessivel-pcd`      |
+| `fix/`      | Correção de defeito ou rota inconsistente            | `fix/trata-parametro-vazio`    |
+| `docs/`     | Atualização de documentação                          | `docs/atualiza-roadmap-polos`  |
+| `style/`    | Ajustes visuais de CSS ou formatação                 | `style/layout-painel-lateral`  |
+| `refactor/` | Melhoria interna de código sem alterar comportamento | `refactor/simplifica-grafo`    |
+| `chore/`    | Configurações de ferramentas, dependências ou CI     | `chore/atualiza-regras-eslint` |
 
 ---
 
 ## 4. Padrão de Commits Semânticos (_Conventional Commits_)
 
-O repositório utiliza **Commitlint** e **Husky** com uma abordagem **leve e educativa**.
+O repositório utiliza **Commitlint** e **Husky** com postura educativa:
 
-> 💡 **Postura Leve:** Pequenos desvios (como letras maiúsculas, tipos alternativos ou ponto no final) geram apenas **alertas consultivos (warnings)** no terminal e **NÃO bloqueiam o commit**.  
-> 🛑 **Único Bloqueio Efetivo:** Commits vazios ou com descrições sem sentido/vagas (como `feat(web): ok`).
+> [!TIP]
+> Pequenos desvios geram apenas **warnings consultivos** no terminal. O **único bloqueio efetivo** ocorre em commits vazios ou descrições vagas com menos de 6 caracteres (ex.: `feat(web): ok`).
 
-### 📌 Estrutura Sugerida (Modelo Híbrido LTD):
+### Estrutura Padrão
 
-- **Tipo e Escopo em Inglês:** Padrão canônico universal (`feat`, `fix`, `docs`, `web`, `core`, etc.).
-- **Descrição em Português:** O que foi feito em português claro.
+- **Tipo e Escopo em Inglês:** `feat`, `fix`, `docs`, `style`, `refactor`, `chore` com escopos como `web`, `map`, `geo`, `data`, `core`, `docs`.
+- **Descrição em Português:** Clara, objetiva e no infinitivo ou presente.
 
 ```text
-<tipo>(<escopo>): <o que foi feito em português>
+<tipo>(<escopo>): <descrição objetiva em português>
 ```
 
-### Exemplos Válidos (Aprovados sem bloqueio):
+**Exemplos válidos:**
 
 ```text
 feat(web): adicionar seletor de pavimentos no mapa
 feat(map): renderizar camada do terreo com openlayers
-feat(geo): integrar calculo de proximidade com geolib
-feat(core): implementar calculo de menor caminho com dijkstra
-chore(data): exportar featurecollection geojson do bloco f
-fix(web): corrigir contraste de cores no tema claro
-docs(readme): atualizar instrucoes de onboarding da equipe
-```
-
-### O Que é Bloqueado (Erro Crítico):
-
-```text
-❌ feat(web): ok              (Bloqueado: descrição vaga com menos de 6 letras)
-❌ ok                         (Bloqueado: sem tipo e sem descrição)
-❌ feat(web):                 (Bloqueado: descrição vazia)
+feat(data): disponibilizar esqueleto geojson do polo via corpvs
+fix(web): corrigir projecao de segmento em juncao de corredor
+docs(readme): atualizar frentes tecnicas e lideranca
 ```
 
 ---
 
 ## 5. Scripts e Comandos de Qualidade (Bun)
 
-Antes de abrir seu Pull Request, execute os comandos abaixo com o Bun para validar seu código localmente:
+Antes de abrir seu Pull Request, execute os comandos na **raiz do repositório**:
 
 ```bash
-# ⚡ Validação rápida completa (Formatação + Lint + Testes) de uma só vez:
+# ⚡ Validação completa (Prettier + ESLint + Testes Bun)
 bun run check
-# 🛠️ Corrige automaticamente a formatação e pequenos ajustes de linter:
-bun run check:fix
-# Ou execute individualmente se preferir:
-bun run lint          # Apenas checagem do linter
-bun run format:check  # Apenas checagem de formatação
-bun test              # Apenas suíte de testes unitários
 
-# 🗺️ Scripts da Camada de Dados & Pipeline PostGIS (Tech Lead / Modelagem v3):
-bun run layers:generate  # Regenera deterministicamente as 10 camadas GeoLibre (00 a 09)
-bun run db:ingest        # Ingere camadas 00..08 no PostGIS local (docker-compose.db.yml)
-bun run db:export        # Exporta GeoJSONs (p0..p2, 09) e grafos JSON para apps/web/public/data/
+# 🛠️ Correção automática de formatação e regras de lint
+bun run check:fix
+
+# Comandos individuais:
+bun run format:check
+bun run lint
+bun test
 ```
 
 ---
 
 ## 6. Processo de Abertura de Pull Request (PR)
 
-1. Faça o push da sua branch para o repositório remoto:
-
+1. Envie sua branch para o repositório remoto:
    ```bash
    git push -u origin feat/sua-funcionalidade
    ```
-
-2. Abra o Pull Request na interface do GitHub apontando para a branch `main`.
-3. Preencha o Pull Request utilizando o guia orientativo contínuo (`.github/pull_request_template.md`):
-   - **Resumo:** Descreva o que foi implementado e a motivação técnica/estudo.
-   - **Evidências:** Explique como validar e anexe capturas de tela ou logs de execução sempre que possível.
-   - **Kanban:** Vincule a Issue correspondente utilizando `Closes #ID` para fechar o card automaticamente no quadro.
-4. Verifique a execução do **GitHub Actions CI (Bun)**:
-   - O pipeline executará automaticamente o ESLint, Prettier e validação de testes sob o ambiente Bun.
-   - Apenas PRs com status 🟢 **PASS** estão elegíveis para merge.
-5. Solicite a revisão do Tech Lead (`@PauloHenrrq`) e/ou do colega responsável pela frente de atuação.
-6. Após aprovação formal, o PR será mesclado via **Squash and Merge**, mantendo o histórico da `main` conciso e linear.
+2. Abra o **Pull Request** no GitHub apontando para `main`.
+3. Preencha o template oficial ([`.github/pull_request_template.md`](.github/pull_request_template.md)):
+   - **Resumo:** O que foi alterado e qual problema resolve.
+   - **Evidências:** Passos de teste, capturas de tela ou logs de `bun run check`.
+   - **Kanban:** Vincule a issue com `Closes #ID`.
+4. Confirme que o **GitHub Actions CI (Bun)** finalizou com status 🟢 **PASS**.
+5. Solicite revisão do **Tech Leader (Hermeson Alessandro)** e/ou do responsável técnico da frente relacionada.
+6. Após aprovação, o merge é feito via **Squash and Merge** para manter o histórico da `main` limpo e linear.
 
 ---
 
-## 7. Guia Rápido das 3 Skills de IA da Equipe (`study`, `dev`, `exec`)
+## 7. Guia Rápido das Skills de IA da Equipe (`study`, `dev`, `exec`)
 
-O repositório já conta com **3 Skills oficiais** na pasta [`skills/`](skills/) para apoiar o estudo individual/em grupo, o desenvolvimento guiado e a validação pré-envio:
+O repositório inclui **3 Skills oficiais** em [`skills/`](skills/) para apoiar estudo, implementação e revisão pré-commit:
 
-| Skill          | Quando Acionar                                                                                                                | O Que Ela Faz na Prática                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| :------------- | :---------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 📚 **`study`** | Antes de codar ou quando quiser aprender/revisar qualquer tecnologia, algoritmo ou conceito usando o projeto como referência. | Faz um diagnóstico rápido do seu nível e estilo de aprendizado, mostra a ementa completa antes de começar, consulta a documentação oficial (Context7/Web), salva todo o estudo e suas dúvidas respondidas em arquivos modulares dentro de `ESTUDO/<Assunto>/` (pasta local ignorada pelo Git que **nunca sobe para o GitHub**) e fecha cada tópico com resumo, sabatina rápida e opção de gerar **Kit NotebookLM (Podcast)** ou **Slides de Apresentação**. |
-| 🛠️ **`dev`**   | Durante a construção de funcionalidades, modelagem do grafo, criação de telas, estilização CSS ou testes.                     | Atua como co-piloto técnico e professor mentor respeitando os princípios **KISS** e **YAGNI**, adaptando as explicações à frente de cada integrante e recomendando a skill `exec` ao finalizar a implementação.                                                                                                                                                                                                                                             |
-| 🛡️ **`exec`**  | Sempre que terminar uma tarefa e quiser validar se está tudo pronto antes de fazer `git commit` e abrir o Pull Request.       | Executa o HealthCheck neutro em 4 dimensões (verifica se você está fora da `main`, garante que a pasta local `ESTUDO/` não entre no commit, roda `bun test` e checa aderência à Sprint), devolvendo um mini-resumo e os comandos prontos de commit semântico e push.                                                                                                                                                                                        |
-
-### Fluxo Recomendado no Dia a Dia:
+| Skill          | Quando Acionar                                             | O Que Entrega na Prática                                                                                                             |
+| :------------- | :--------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| 📚 **`study`** | Antes de codar ou ao revisar conceitos do projeto          | Diagnóstico do nível, roteiro de estudo, consulta a docs oficiais e registro local em `ESTUDO/<Assunto>/` (pasta ignorada pelo Git). |
+| 🛠️ **`dev`**   | Durante desenvolvimento de telas, camadas GeoJSON ou rotas | Co-piloto técnico focado em **KISS** e **YAGNI**, adaptado à frente do integrante.                                                   |
+| 🛡️ **`exec`**  | Ao concluir uma tarefa, antes de commitar e abrir PR       | Auditoria em 4 dimensões (branch, bloqueio da pasta `ESTUDO/`, `bun test` e aderência ao escopo) com comandos prontos de commit.     |
 
 ```text
 [ 📚 1. study ] ────────► [ 🛠️ 2. dev ] ────────► [ 🛡️ 3. exec ]
