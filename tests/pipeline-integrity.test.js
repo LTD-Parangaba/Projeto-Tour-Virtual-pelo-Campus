@@ -131,6 +131,13 @@ describe('Quality Gate: Integridade Topológica e Sanidade do Pipeline (5 Gaps)'
     expect(camadasP0.rotulos_salas.features.length).toBe(44);
     expect(camadasP0.corredores.features.length).toBeGreaterThanOrEqual(60);
 
+    // Valida alinhamento v4: DML (Bloco D) substituindo sigla legada DHL
+    const dmlFeature = camadasP0.rotulos_salas.features.find((f) => f.id === 'PAR-T-DML');
+    expect(dmlFeature).toBeDefined();
+    expect(dmlFeature.properties.rotulo).toBe('DML');
+    expect(dmlFeature.properties.tipo).toBe('servico');
+    expect(nodeIds.has('PAR-T-DHL')).toBe(false);
+
     // Valida posicionamento atualizado do NAE em frente ao SEP e Escada NAE
     const naeFeature = camadasP0.rotulos_salas.features.find((f) => f.id === 'PAR-T-NAE');
     expect(naeFeature).toBeDefined();
