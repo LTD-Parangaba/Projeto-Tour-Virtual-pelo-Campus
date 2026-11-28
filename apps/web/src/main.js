@@ -1,4 +1,8 @@
-import './style.css';
+import './css/base.css';
+import './css/layout.css';
+import './css/modal.css';
+import './css/mobile.css';
+import 'ol/ol.css';
 import 'ol/ol.css';
 import Map from 'ol/Map';
 import View from 'ol/View';
@@ -14,6 +18,9 @@ import { normalizarTexto } from './constants.js';
 import { estiloPlanta, estiloRotulosBlocos, estiloUsuario, estiloRota } from './styles.js';
 import { planejarRotaCompleta } from './routing.js';
 import { criarControladorUI } from './ui.js';
+
+const hubSection = document.getElementById('hub-section');
+const mapSection = document.getElementById('map-section');
 
 const formatoGeoJSON = new GeoJSON({
   dataProjection: 'EPSG:4326',
@@ -62,6 +69,38 @@ const map = new Map({
   }),
 });
 
+window.addEventListener('resize', () => {
+  map.updateSize();
+});
+
+function animarView(opcoes) {
+  const duracao = ui.isAnimacaoReduzida() ? 0 : (opcoes.duration ?? 400);
+  map.getView().animate({ ...opcoes, duration: duracao });
+}
+
+function abrirMapaNoMobile() {
+  map.updateSize();
+  if (window.innerWidth <= 768 && mapSection) {
+    mapSection.scrollIntoView({
+      behavior: ui.isAnimacaoReduzida() ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    setTimeout(() => {
+      map.updateSize();
+      map.renderSync();
+    }, 150);
+  }
+}
+
+function fecharMapaNoMobile() {
+  if (hubSection) {
+    hubSection.scrollIntoView({
+      behavior: ui.isAnimacaoReduzida() ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }
+}
+
 async function lerGeoJSONSeguro(url) {
   try {
     const resp = await fetch(url);
@@ -70,7 +109,7 @@ async function lerGeoJSONSeguro(url) {
     }
     const texto = await resp.text();
     if (texto.trim().startsWith('<')) {
-      return []; // Ignora fallback HTML do Vite se o arquivo ainda não existir
+      return [];
     }
     return formatoGeoJSON.readFeatures(JSON.parse(texto));
   } catch {
@@ -126,7 +165,27 @@ const ui = criarControladorUI({
   onTracarRota: tracarRotaPara,
   onLimparRota: limparRota,
   onFocarCoordenada: (coord, zoom = 20) => {
-    map.getView().animate({ center: coord, zoom, duration: 400 });
+    animarView({ center: coord, zoom, duration: 400 });
+  },
+  onAlterarTema: () => {
+    Object.values(camadasAndares).forEach((layer) => layer.changed());
+    if (camadaRotulosBlocos) {
+      camadaRotulosBlocos.changed();
+    }
+    camadaRota.changed();
+  },
+  onAbrirMapaMobile: abrirMapaNoMobile,
+  onFecharMapaMobile: fecharMapaNoMobile,
+  onSelecionarBloco: (bloco) => {
+    abrirMapaNoMobile();
+    selecionarAndar(bloco.andarFoco, false);
+    const refLocal = catalogoLocais.find(
+      (c) =>
+        c.andar === bloco.andarFoco && c.buscaNormalizada.includes(normalizarTexto(bloco.termoFoco))
+    );
+    if (refLocal) {
+      animarView({ center: refLocal.coord, zoom: 20.2, duration: 400 });
+    }
   },
 });
 
@@ -142,9 +201,9 @@ function selecionarAndar(numeroAndar, ajustarZoomRota = false) {
 
   if (ajustarZoomRota && sourceRota.getFeatures().length > 0) {
     map.getView().fit(sourceRota.getExtent(), {
-      padding: [85, 85, 85, 85],
-      maxZoom: 20.6,
-      duration: 450,
+      padding: [95, 45, 70, 45],
+      maxZoom: 20.4,
+      duration: ui.isAnimacaoReduzida() ? 0 : 450,
     });
   }
 }
@@ -157,7 +216,7 @@ function definirOrigem(local) {
   ui.setSelectOrigem(local.id);
   featureUsuario.setGeometry(new Point(local.coord));
   selecionarAndar(local.andar);
-  map.getView().animate({ center: local.coord, zoom: 20, duration: 400 });
+  animarView({ center: local.coord, zoom: 20, duration: 400 });
 }
 
 function tracarRotaPara(local) {
@@ -209,7 +268,6 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
   sourceRota.clear();
   catalogoLocais.length = 0;
 
-  // Remove camadas anteriores
   Object.values(camadasAndares).forEach((layer) => map.removeLayer(layer));
   if (camadaRotulosBlocos) {
     map.removeLayer(camadaRotulosBlocos);
@@ -281,7 +339,6 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
   });
   map.addLayer(camadaRotulosBlocos);
 
-  // Usa a coordenada oficial da Entrada Principal (PAR-T-ENTRADA) definida em campuses.js
   const entradaGeo = catalogoLocais.find(
     (c) =>
       c.andar === 0 &&
@@ -305,7 +362,7 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
     ui.resetarRotaUI(
       `Planta da unidade ${campusAtual.nome} aguardando arquivos GeoJSON em public/geojson/${campusAtual.id}/.`
     );
-    map.getView().animate({ center: campusAtual.coordCentro, zoom: 18, duration: 400 });
+    animarView({ center: campusAtual.coordCentro, zoom: 18, duration: 400 });
     return;
   }
 
@@ -317,7 +374,6 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
     map.getView().fit(extTerreo, { padding: [45, 45, 45, 45], maxZoom: 20.5 });
   }
 
-  // Aplica parâmetros da URL se vieram de QR Code
   if (opcoesIniciais.origem) {
     const locOrigem = buscarLocalPorChave(opcoesIniciais.origem);
     if (locOrigem) {
@@ -358,7 +414,7 @@ map.on('singleclick', (evt) => {
 const btnOrientation = document.getElementById('btn-toggle-orientation');
 btnOrientation.addEventListener('click', () => {
   entradaEmbaixoAtiva = !entradaEmbaixoAtiva;
-  map.getView().animate({
+  animarView({
     rotation: entradaEmbaixoAtiva ? campusAtual.rotacaoEntradaBaixo : 0,
     duration: 400,
   });
@@ -367,10 +423,9 @@ btnOrientation.addEventListener('click', () => {
 
 document.getElementById('btn-center-user').addEventListener('click', () => {
   selecionarAndar(origemAtual.andar);
-  map.getView().animate({ center: origemAtual.coord, zoom: 20, duration: 450 });
+  animarView({ center: origemAtual.coord, zoom: 20, duration: 450 });
 });
 
-// Inicialização lendo eventual QR Code (?campus=...&origem=...&destino=...&pcd=1)
 const params = new URLSearchParams(window.location.search);
 if (params.get('pcd') === '1' || params.get('pcd') === 'true') {
   ui.setModoPCD(true);

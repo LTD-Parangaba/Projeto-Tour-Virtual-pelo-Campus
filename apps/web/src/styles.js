@@ -1,9 +1,17 @@
 import { Style, Fill, Stroke, Text, Circle as CircleStyle } from 'ol/style';
 import { CORES_POR_TIPO } from './constants.js';
 
+function isModoEscuro() {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+
+function isAltoContraste() {
+  return document.documentElement.getAttribute('data-contrast') === 'high';
+}
+
 function formatarNomeSala(texto, zoomMuitoProximo) {
   const limpo = texto
-    .replace(/\s*\((Térreo|1º\s*Andar|2º\s*Andar|QR)\)/gi, '')
+    .replace(/\s*\((Térreo\vert{}1º\s*Andar\vert{}2º\s*Andar\vert{}QR)\)/gi, '')
     .replace(/\s*->\s*/g, ' → ')
     .trim();
 
@@ -24,6 +32,8 @@ function formatarNomeSala(texto, zoomMuitoProximo) {
 }
 
 export function estiloPlanta(feature, resolution) {
+  const escuro = isModoEscuro();
+  const altoContraste = isAltoContraste();
   const geomType = feature.getGeometry()?.getType();
   const tipo = (feature.get('Tipo') || feature.get('tipo') || '').toLowerCase();
   const rotuloBruto =
@@ -37,16 +47,21 @@ export function estiloPlanta(feature, resolution) {
 
   if (geomType === 'Polygon' || geomType === 'MultiPolygon') {
     return new Style({
-      fill: new Fill({ color: 'rgba(255, 255, 255, 0.94)' }),
-      stroke: new Stroke({ color: '#86EFAC', width: 1.5 }),
+      fill: new Fill({
+        color: escuro ? 'rgba(30, 41, 59, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+      }),
+      stroke: new Stroke({
+        color: altoContraste ? (escuro ? '#34D399' : '#065F46') : escuro ? '#059669' : '#86EFAC',
+        width: altoContraste ? 2.2 : 1.5,
+      }),
     });
   }
 
   if (geomType === 'LineString' || geomType === 'MultiLineString') {
     return new Style({
       stroke: new Stroke({
-        color: 'rgba(5, 150, 105, 0.25)',
-        width: 1.2,
+        color: escuro ? 'rgba(52, 211, 153, 0.32)' : 'rgba(5, 150, 105, 0.25)',
+        width: 1.3,
         lineDash: [4, 4],
       }),
     });
@@ -71,15 +86,20 @@ export function estiloPlanta(feature, resolution) {
     image: new CircleStyle({
       radius: 4.5,
       fill: new Fill({ color: corDestaque }),
-      stroke: new Stroke({ color: '#FFFFFF', width: 1.5 }),
+      stroke: new Stroke({ color: escuro ? '#0F172A' : '#FFFFFF', width: 1.5 }),
     }),
     text: mostrarTexto
       ? new Text({
           text: formatarNomeSala(texto, zoomMuitoProximo),
           font: '600 11px system-ui, sans-serif',
-          fill: new Fill({ color: '#0F172A' }),
-          backgroundFill: new Fill({ color: 'rgba(255, 255, 255, 0.94)' }),
-          backgroundStroke: new Stroke({ color: '#BBF7D0', width: 1 }),
+          fill: new Fill({ color: escuro ? '#F8FAFC' : '#0F172A' }),
+          backgroundFill: new Fill({
+            color: escuro ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.95)',
+          }),
+          backgroundStroke: new Stroke({
+            color: escuro ? '#10B981' : '#86EFAC',
+            width: altoContraste ? 1.5 : 1,
+          }),
           padding: [2, 6, 2, 6],
           offsetY: -14,
         })
@@ -88,6 +108,7 @@ export function estiloPlanta(feature, resolution) {
 }
 
 export function estiloRotulosBlocos(feature) {
+  const escuro = isModoEscuro();
   const textoBloco =
     feature.get('Rótulo') ||
     feature.get('rotulo') ||
@@ -100,9 +121,14 @@ export function estiloRotulosBlocos(feature) {
     text: new Text({
       text: String(textoBloco).toUpperCase(),
       font: '800 11px system-ui, sans-serif',
-      fill: new Fill({ color: '#065F46' }),
-      backgroundFill: new Fill({ color: 'rgba(255, 255, 255, 0.96)' }),
-      backgroundStroke: new Stroke({ color: '#059669', width: 1.4 }),
+      fill: new Fill({ color: escuro ? '#34D399' : '#065F46' }),
+      backgroundFill: new Fill({
+        color: escuro ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+      }),
+      backgroundStroke: new Stroke({
+        color: escuro ? '#10B981' : '#059669',
+        width: 1.4,
+      }),
       padding: [3, 8, 3, 8],
     }),
   });
@@ -126,13 +152,14 @@ export const estiloUsuario = new Style({
 });
 
 export function estiloRota(feature) {
+  const escuro = isModoEscuro();
   const tipoMarcador = feature.get('marcadorTipo');
 
   if (tipoMarcador === 'destino') {
     return new Style({
       image: new CircleStyle({
         radius: 8,
-        fill: new Fill({ color: '#059669' }),
+        fill: new Fill({ color: '#10B981' }),
         stroke: new Stroke({ color: '#FFFFFF', width: 2.5 }),
       }),
       text: new Text({
@@ -157,9 +184,9 @@ export function estiloRota(feature) {
       text: new Text({
         text: `↕ ${feature.get('label')}`,
         font: '800 10px system-ui, sans-serif',
-        fill: new Fill({ color: '#064E3B' }),
-        backgroundFill: new Fill({ color: '#CCFBF1' }),
-        backgroundStroke: new Stroke({ color: '#0D9488', width: 1.2 }),
+        fill: new Fill({ color: escuro ? '#CCFBF1' : '#064E3B' }),
+        backgroundFill: new Fill({ color: escuro ? '#115E59' : '#CCFBF1' }),
+        backgroundStroke: new Stroke({ color: '#14B8A6', width: 1.2 }),
         padding: [3, 7, 3, 7],
         offsetY: -16,
       }),
@@ -168,10 +195,17 @@ export function estiloRota(feature) {
 
   return [
     new Style({
-      stroke: new Stroke({ color: 'rgba(16, 185, 129, 0.28)', width: 9 }),
+      stroke: new Stroke({
+        color: escuro ? 'rgba(52, 211, 153, 0.35)' : 'rgba(16, 185, 129, 0.28)',
+        width: 9,
+      }),
     }),
     new Style({
-      stroke: new Stroke({ color: '#059669', width: 4, lineDash: [10, 7] }),
+      stroke: new Stroke({
+        color: escuro ? '#34D399' : '#059669',
+        width: 4,
+        lineDash: [10, 7],
+      }),
     }),
   ];
 }

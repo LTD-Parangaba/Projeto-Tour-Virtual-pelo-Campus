@@ -1,5 +1,26 @@
 import { NOMES_ANDARES, normalizarTexto } from './constants.js';
 
+const STORAGE_SETTINGS_KEY = 'tour-virtual-settings-v1';
+
+const CONFIG_PADRAO = {
+  theme: 'light',
+  reduceMotion: false,
+  fontScale: 'default',
+  contrast: 'normal',
+};
+
+const LABELS_FONTE = {
+  default: 'Padrão',
+  medium: 'Médio',
+  large: 'Grande',
+};
+
+const LABELS_CONTRASTE = {
+  normal: 'Normal',
+  reinforced: 'Reforçado',
+  high: 'Alto',
+};
+
 export function criarControladorUI({
   catalogoLocais,
   getEstado,
@@ -9,11 +30,28 @@ export function criarControladorUI({
   onTracarRota,
   onLimparRota,
   onFocarCoordenada,
+  onAlterarTema,
+  onAbrirMapaMobile,
+  onFecharMapaMobile,
+  onSelecionarBloco,
 }) {
   const campusSelect = document.getElementById('campus-select');
   const originSelect = document.getElementById('origin-select');
+  const originCardBox = document.getElementById('origin-card-box');
   const floorGrid = document.getElementById('floor-grid');
+  const mobileFloorGrid = document.getElementById('mobile-floor-grid');
+  const mobileBlocksGrid = document.getElementById('mobile-blocks-grid');
+  const mobileBlocksCount = document.getElementById('mobile-blocks-count');
   const pcdCheckbox = document.getElementById('pcd-checkbox');
+  const modalPcdCheckbox = document.getElementById('modal-pcd-checkbox');
+  const modalDarkCheckbox = document.getElementById('modal-dark-checkbox');
+  const modalMotionCheckbox = document.getElementById('modal-motion-checkbox');
+  const modalDarkDesc = document.getElementById('modal-dark-desc');
+  const modalMotionDesc = document.getElementById('modal-motion-desc');
+  const fontScaleLabel = document.getElementById('font-scale-label');
+  const contrastLabel = document.getElementById('contrast-label');
+  const settingsModal = document.getElementById('settings-modal');
+
   const routeStatus = document.getElementById('route-status');
   const routeDesc = document.getElementById('route-desc');
   const routeMetrics = document.getElementById('route-metrics');
@@ -28,6 +66,74 @@ export function criarControladorUI({
   const btnClearSearch = document.getElementById('btn-clear-search');
   const mapWatermark = document.querySelector('.map-watermark span');
 
+  let configAtual = carregarConfiguracoes();
+
+  function carregarConfiguracoes() {
+    try {
+      const salvo = JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY) || '{}');
+      return { ...CONFIG_PADRAO, ...salvo };
+    } catch {
+      return { ...CONFIG_PADRAO };
+    }
+  }
+
+  function salvarConfiguracoes() {
+    localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(configAtual));
+  }
+
+  function aplicarConfiguracoesNaTela() {
+    const root = document.documentElement;
+    const escuro = configAtual.theme === 'dark';
+
+    root.setAttribute('data-theme', escuro ? 'dark' : 'light');
+    root.setAttribute('data-font-scale', configAtual.fontScale);
+    root.setAttribute('data-contrast', configAtual.contrast);
+    root.setAttribute('data-reduce-motion', configAtual.reduceMotion ? 'true' : 'false');
+
+    if (modalDarkCheckbox) {
+      modalDarkCheckbox.checked = escuro;
+    }
+    if (modalDarkDesc) {
+      modalDarkDesc.textContent = escuro ? 'Modo escuro ativado' : 'Modo claro padrão';
+    }
+    if (modalMotionCheckbox) {
+      modalMotionCheckbox.checked = configAtual.reduceMotion;
+    }
+    if (modalMotionDesc) {
+      modalMotionDesc.textContent = configAtual.reduceMotion
+        ? 'Animações e rolagem suave desativadas'
+        : 'Desativar efeitos visuais';
+    }
+    if (fontScaleLabel) {
+      fontScaleLabel.textContent = LABELS_FONTE[configAtual.fontScale] || 'Padrão';
+    }
+    if (contrastLabel) {
+      contrastLabel.textContent = LABELS_CONTRASTE[configAtual.contrast] || 'Normal';
+    }
+
+    document.querySelectorAll('[data-font-choice]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.fontChoice === configAtual.fontScale);
+    });
+    document.querySelectorAll('[data-contrast-choice]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.contrastChoice === configAtual.contrast);
+    });
+
+    if (onAlterarTema) {
+      onAlterarTema();
+    }
+  }
+
+  function sincronizarPCD(ativo) {
+    if (pcdCheckbox) {
+      pcdCheckbox.checked = ativo;
+    }
+    if (modalPcdCheckbox) {
+      modalPcdCheckbox.checked = ativo;
+    }
+  }
+
+  aplicarConfiguracoesNaTela();
+
   function configurarCampusNaUI(campus) {
     if (campusSelect) {
       campusSelect.value = campus.id;
@@ -36,20 +142,55 @@ export function criarControladorUI({
       mapWatermark.textContent = campus.watermark;
     }
 
-    // Cria os botões de andar conforme a configuração da unidade
-    floorGrid.innerHTML = campus.andares
+    const botoesHTML = campus.andares
       .map(
         (andar, idx) =>
           `<button type="button" class="btn-floor ${idx === 0 ? 'active' : ''}" data-floor="${andar.id}">${andar.label}</button>`
       )
       .join('');
 
-    floorGrid.querySelectorAll('.btn-floor').forEach((btn) => {
+    floorGrid.innerHTML = botoesHTML;
+    if (mobileFloorGrid) {
+      mobileFloorGrid.innerHTML = botoesHTML;
+    }
+
+    document.querySelectorAll('.btn-floor').forEach((btn) => {
       btn.addEventListener('click', () => {
         const { rotaAtiva } = getEstado();
         onSelecionarAndar(Number(btn.dataset.floor), Boolean(rotaAtiva));
       });
     });
+
+    if (mobileBlocksGrid) {
+      const blocos = campus.blocos || [];
+      if (mobileBlocksCount) {
+        mobileBlocksCount.textContent =
+          blocos.length > 0 ? `Mapa e ${blocos.length} blocos` : 'Explorar planta';
+      }
+
+      mobileBlocksGrid.innerHTML = blocos
+        .map(
+          (bloco, idx) => `
+          <button type="button" class="block-card" data-bloco-idx="${idx}">
+            <div class="block-card-top">
+              <span class="block-card-title">${bloco.nome}</span>
+              <span class="block-card-badge">${bloco.badge}</span>
+            </div>
+            <span class="block-card-desc">${bloco.descricao}</span>
+          </button>
+        `
+        )
+        .join('');
+
+      mobileBlocksGrid.querySelectorAll('.block-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const bloco = blocos[Number(card.dataset.blocoIdx)];
+          if (bloco && onSelecionarBloco) {
+            onSelecionarBloco(bloco);
+          }
+        });
+      });
+    }
   }
 
   function atualizarSelectOrigem() {
@@ -79,7 +220,7 @@ export function criarControladorUI({
   function atualizarEstadoAndarUI(numeroAndar) {
     const { rotaAtiva } = getEstado();
 
-    floorGrid.querySelectorAll('.btn-floor').forEach((btn) => {
+    document.querySelectorAll('.btn-floor').forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.floor) === numeroAndar);
     });
 
@@ -146,6 +287,10 @@ export function criarControladorUI({
     routeMetrics.hidden = false;
     btnClearRoute.hidden = false;
     renderizarPassosRota(passos);
+
+    if (onAbrirMapaMobile) {
+      onAbrirMapaMobile();
+    }
   }
 
   function resetarRotaUI(mensagemPersonalizada) {
@@ -214,10 +359,124 @@ export function criarControladorUI({
     });
   }
 
+  // Eventos Gerais e Mobile Hub
   if (campusSelect) {
     campusSelect.addEventListener('change', () => {
       onTrocarCampus(campusSelect.value);
     });
+  }
+
+  const btnToggleOriginDrawer = document.getElementById('btn-toggle-origin-drawer');
+  if (btnToggleOriginDrawer && originCardBox) {
+    btnToggleOriginDrawer.addEventListener('click', () => {
+      originCardBox.classList.toggle('is-open');
+    });
+  }
+
+  const btnMobileOpenMap = document.getElementById('btn-mobile-open-map');
+  if (btnMobileOpenMap && onAbrirMapaMobile) {
+    btnMobileOpenMap.addEventListener('click', onAbrirMapaMobile);
+    btnMobileOpenMap.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onAbrirMapaMobile();
+      }
+    });
+  }
+
+  const btnMobileBackHub = document.getElementById('btn-mobile-back-hub');
+  if (btnMobileBackHub && onFecharMapaMobile) {
+    btnMobileBackHub.addEventListener('click', onFecharMapaMobile);
+  }
+
+  // Modal de Configurações
+  function abrirModalConfig() {
+    if (settingsModal) {
+      settingsModal.hidden = false;
+    }
+  }
+
+  function fecharModalConfig() {
+    if (settingsModal) {
+      settingsModal.hidden = true;
+    }
+  }
+
+  const btnOpenSettings = document.getElementById('btn-open-settings');
+  if (btnOpenSettings) {
+    btnOpenSettings.addEventListener('click', abrirModalConfig);
+  }
+
+  const btnCloseSettings = document.getElementById('btn-close-settings');
+  if (btnCloseSettings) {
+    btnCloseSettings.addEventListener('click', fecharModalConfig);
+  }
+
+  if (settingsModal) {
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) {
+        fecharModalConfig();
+      }
+    });
+  }
+
+  if (modalDarkCheckbox) {
+    modalDarkCheckbox.addEventListener('change', () => {
+      configAtual.theme = modalDarkCheckbox.checked ? 'dark' : 'light';
+      salvarConfiguracoes();
+      aplicarConfiguracoesNaTela();
+    });
+  }
+
+  if (modalMotionCheckbox) {
+    modalMotionCheckbox.addEventListener('change', () => {
+      configAtual.reduceMotion = modalMotionCheckbox.checked;
+      salvarConfiguracoes();
+      aplicarConfiguracoesNaTela();
+    });
+  }
+
+  document.querySelectorAll('[data-font-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      configAtual.fontScale = btn.dataset.fontChoice;
+      salvarConfiguracoes();
+      aplicarConfiguracoesNaTela();
+    });
+  });
+
+  document.querySelectorAll('[data-contrast-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      configAtual.contrast = btn.dataset.contrastChoice;
+      salvarConfiguracoes();
+      aplicarConfiguracoesNaTela();
+    });
+  });
+
+  const btnRestoreSettings = document.getElementById('btn-restore-settings');
+  if (btnRestoreSettings) {
+    btnRestoreSettings.addEventListener('click', () => {
+      configAtual = { ...CONFIG_PADRAO };
+      sincronizarPCD(false);
+      salvarConfiguracoes();
+      aplicarConfiguracoesNaTela();
+      const { destinoSelecionado } = getEstado();
+      if (destinoSelecionado) {
+        onTracarRota(destinoSelecionado);
+      }
+    });
+  }
+
+  function handleAlteracaoPCD(ativo) {
+    sincronizarPCD(ativo);
+    const { destinoSelecionado } = getEstado();
+    if (destinoSelecionado) {
+      onTracarRota(destinoSelecionado);
+    }
+  }
+
+  pcdCheckbox.addEventListener('change', () => handleAlteracaoPCD(pcdCheckbox.checked));
+  if (modalPcdCheckbox) {
+    modalPcdCheckbox.addEventListener('change', () => handleAlteracaoPCD(modalPcdCheckbox.checked));
   }
 
   btnSwitchRouteFloor.addEventListener('click', () => {
@@ -332,13 +591,6 @@ export function criarControladorUI({
     }
   });
 
-  pcdCheckbox.addEventListener('change', () => {
-    const { destinoSelecionado } = getEstado();
-    if (destinoSelecionado) {
-      onTracarRota(destinoSelecionado);
-    }
-  });
-
   btnClearRoute.addEventListener('click', onLimparRota);
 
   return {
@@ -354,8 +606,9 @@ export function criarControladorUI({
       originSelect.value = id;
     },
     setModoPCD: (ativo) => {
-      pcdCheckbox.checked = ativo;
+      sincronizarPCD(ativo);
     },
     isModoPCD: () => pcdCheckbox.checked,
+    isAnimacaoReduzida: () => configAtual.reduceMotion,
   };
 }

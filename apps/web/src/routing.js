@@ -249,23 +249,24 @@ export function planejarRotaCompleta({
   } else {
     direcao = destino.andar > origem.andar ? 'Suba' : 'Desça';
 
-    const transicoesGeoJSON = catalogoLocais
-      .filter(
-        (item) =>
-          (item.andar === origem.andar || item.andar === destino.andar) &&
-          (item.tipo === 'elevador' ||
-            item.tipo === 'escada' ||
-            /rampa|elevador|escada/i.test(item.buscaNormalizada))
-      )
-      .map((item) => ({
-        id: item.id,
-        rotulo: item.rotulo,
-        coord: item.coord,
-        andares: [origem.andar, destino.andar],
-        acessivelPCD: item.tipo === 'elevador' || /rampa|elevador|pcd/i.test(item.buscaNormalizada),
-      }));
+    const baseConectores =
+      transicoesVerticais.length > 0
+        ? transicoesVerticais
+        : catalogoLocais
+            .filter(
+              (item) =>
+                (item.andar === origem.andar || item.andar === destino.andar) &&
+                (item.tipo === 'elevador' || item.tipo === 'escada')
+            )
+            .map((item) => ({
+              id: item.id,
+              rotulo: item.rotulo,
+              coord: item.coord,
+              andares: [origem.andar, destino.andar],
+              acessivelPCD: item.tipo === 'elevador',
+            }));
 
-    const candidatas = [...transicoesVerticais, ...transicoesGeoJSON].filter(
+    const candidatas = baseConectores.filter(
       (t) =>
         t.andares.includes(origem.andar) &&
         t.andares.includes(destino.andar) &&
@@ -278,8 +279,8 @@ export function planejarRotaCompleta({
         distancia2D(a.coord, destino.coord) -
         (distancia2D(origem.coord, b.coord) + distancia2D(b.coord, destino.coord))
     )[0] ||
-      transicoesVerticais[0] || {
-        rotulo: modoPCD ? 'Elevador / Rampa' : 'Escada / Elevador',
+      baseConectores[0] || {
+        rotulo: modoPCD ? 'Elevador Central' : 'Escada Central',
         coord: destino.coord,
       };
 
@@ -313,7 +314,7 @@ export function planejarRotaCompleta({
       {
         andar: destino.andar,
         titulo: `${direcao} para o ${NOMES_ANDARES[destino.andar]}`,
-        detalhe: `Via ${transicaoEscolhida.rotulo}`,
+        detalhe: `Use ${transicaoEscolhida.rotulo}`,
         coord: transicaoEscolhida.coord,
       },
       {

@@ -4,43 +4,105 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tour Virtual - Estácio | LTD</title>
-    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <div id="app">
       <header class="header-institucional">
-        <div>
+        <div class="header-brand-desktop">
           <span class="header-subtitle">Bem-vindo ao</span>
           <h1 class="header-title">TOUR VIRTUAL</h1>
         </div>
 
+        <div class="mobile-campus-pill">
+          <span class="status-dot-green"></span>
+          <select id="campus-select" class="campus-select-native" aria-label="Unidade Estácio">
+            <option value="parangaba" selected>Estácio Parangaba</option>
+            <option value="viacorpvs">Estácio Via Corpvs</option>
+          </select>
+        </div>
+
         <div class="header-info-group">
-          <div class="info-block">
+          <div class="info-block desktop-only-flex">
             <span class="ltd-title">LABORATÓRIO DE TRANSFORMAÇÃO DIGITAL</span>
             <span class="ltd-sub">LTD • Estácio Ceará</span>
           </div>
-          <div class="divider"></div>
-          <div class="info-block">
+          <div class="divider desktop-only-flex"></div>
+          <div class="info-block desktop-only-flex">
             <span class="estacio-title">Estácio</span>
             <span class="estacio-sub">Centro Universitário</span>
           </div>
+
+          <button
+            id="btn-open-settings"
+            type="button"
+            class="btn-settings-icon"
+            title="Configurações e acessibilidade"
+            aria-label="Configurações"
+          >
+            ⚙️
+          </button>
         </div>
       </header>
 
       <main class="main-container">
-        <aside class="sidebar">
+        <aside id="hub-section" class="sidebar">
           <div class="sidebar-scroll">
-            <!-- Seletor de Unidade Estácio -->
-            <div class="card-box">
-              <label class="label-title" for="campus-select">Unidade Estácio:</label>
-              <select id="campus-select" class="custom-select">
-                <option value="parangaba" selected>🏛️ Campus Parangaba</option>
-                <option value="viacorpvs">🏛️ Campus Via Corpvs</option>
-              </select>
+            <h2 class="mobile-hub-title">Para onde você quer ir?</h2>
+
+            <!-- Busca de Destino + Atalho QR/Origem -->
+            <div class="search-group">
+              <label class="label-title desktop-only-block" for="search-input">Destino:</label>
+              <div class="search-row-mobile">
+                <div class="relative-box search-flex">
+                  <svg
+                    class="search-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input
+                    id="search-input"
+                    type="text"
+                    class="custom-input"
+                    placeholder="Sala, bloco ou setor (ex: D01, F201...)"
+                    autocomplete="off"
+                  />
+                  <button id="btn-clear-search" class="btn-clear" title="Limpar busca" hidden>
+                    &times;
+                  </button>
+                  <ul id="search-results" class="search-dropdown" hidden></ul>
+                </div>
+
+                <button
+                  id="btn-toggle-origin-drawer"
+                  type="button"
+                  class="btn-qr-square"
+                  title="Definir ponto de partida / Link QR"
+                  aria-label="Ponto de partida e QR Code"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"></path>
+                  </svg>
+                </button>
+              </div>
             </div>
 
-            <!-- Ponto de Origem (permite subir ou descer de qualquer sala + QR Code) -->
-            <div class="card-box">
+            <!-- Ponto de Origem -->
+            <div id="origin-card-box" class="card-box origin-card-collapsible">
               <div class="origin-header">
                 <label class="label-title" for="origin-select">Você está em (Origem):</label>
                 <button
@@ -57,42 +119,110 @@
               </select>
             </div>
 
-            <!-- Busca de Destino -->
-            <div class="search-group">
-              <label class="label-title" for="search-input">Destino:</label>
-              <div class="relative-box">
-                <svg
-                  class="search-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <input
-                  id="search-input"
-                  type="text"
-                  class="custom-input"
-                  placeholder="Para onde quer ir? (Ex: D01, F101, H201)"
-                  autocomplete="off"
-                />
-                <button id="btn-clear-search" class="btn-clear" title="Limpar busca" hidden>
-                  &times;
+            <!-- Acessibilidade PCD -->
+            <label class="pcd-toggle-box" for="pcd-checkbox">
+              <div class="pcd-left-group">
+                <span class="pcd-icon-badge">♿</span>
+                <div class="pcd-labels">
+                  <span class="pcd-text">Rota acessível PCD</span>
+                  <span class="pcd-subtext">Priorizar rampas e elevadores</span>
+                </div>
+              </div>
+              <span class="switch-control">
+                <input id="pcd-checkbox" type="checkbox" class="switch-input" />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+
+            <!-- Buscas Rápidas (Visível no Mobile e no Desktop) -->
+            <div class="section-block">
+              <span class="label-title">Buscas rápidas:</span>
+              <div class="quick-grid">
+                <button type="button" class="btn-quick" data-target="coordenação">
+                  🏛️ Coordenação
                 </button>
-                <ul id="search-results" class="search-dropdown" hidden></ul>
+                <button type="button" class="btn-quick" data-target="banheiro">🚻 Banheiros</button>
+                <button type="button" class="btn-quick" data-target="biblioteca">
+                  📚 Biblioteca
+                </button>
+                <button type="button" class="btn-quick" data-target="auditório">
+                  🎤 Auditório
+                </button>
+                <button type="button" class="btn-quick" data-target="nae">🎓 NAE</button>
+                <button type="button" class="btn-quick" data-target="estacionamento">
+                  🚗 Estacionamento
+                </button>
               </div>
             </div>
 
-            <!-- Acessibilidade PCD -->
-            <label class="pcd-toggle-box" for="pcd-checkbox">
-              <span class="pcd-text">♿ Rota acessível PCD (Rampas e Elevadores)</span>
-              <input id="pcd-checkbox" type="checkbox" class="custom-checkbox" />
-            </label>
+            <!-- Explorar Polo (Hub Mobile) -->
+            <div class="mobile-explore-section">
+              <div class="explore-header">
+                <span class="explore-title">EXPLORAR POLO</span>
+                <span id="mobile-blocks-count" class="explore-meta">Mapa e 6 blocos</span>
+              </div>
 
-            <!-- Navegação por Pisos (populada dinamicamente pelo ui.js) -->
-            <div class="section-block">
+              <div id="btn-mobile-open-map" class="explore-map-card" role="button" tabindex="0">
+                <div class="explore-map-thumb">
+                  <svg viewBox="0 0 48 36" width="46" height="34" fill="none">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="16"
+                      height="12"
+                      rx="2.5"
+                      stroke="#059669"
+                      stroke-width="1.8"
+                    />
+                    <rect
+                      x="21"
+                      y="4"
+                      width="12"
+                      height="10"
+                      rx="2.5"
+                      stroke="#0D9488"
+                      stroke-width="1.8"
+                    />
+                    <rect
+                      x="35"
+                      y="4"
+                      width="10"
+                      height="26"
+                      rx="2.5"
+                      stroke="#64748B"
+                      stroke-width="1.6"
+                    />
+                    <rect
+                      x="3"
+                      y="20"
+                      width="28"
+                      height="10"
+                      rx="2.5"
+                      stroke="#64748B"
+                      stroke-width="1.6"
+                    />
+                    <path
+                      d="M11 16v9h16v-11"
+                      stroke="#10B981"
+                      stroke-width="1.8"
+                      stroke-dasharray="2.5 2"
+                    />
+                    <circle cx="11" cy="25" r="2.3" fill="#EA580C" />
+                    <circle cx="27" cy="9" r="2.3" fill="#10B981" />
+                  </svg>
+                </div>
+                <div class="explore-map-info">
+                  <strong>Explorar mapa do campus</strong>
+                  <span>Descer para navegar pelos pisos livremente</span>
+                </div>
+                <span class="btn-open-pill">Abrir ↓</span>
+              </div>
+
+              <div id="mobile-blocks-grid" class="mobile-blocks-grid"></div>
+            </div>
+
+            <!-- Navegação por Pisos (Desktop) -->
+            <div class="section-block desktop-only-block">
               <span class="label-title">Navegação por pisos:</span>
               <div id="floor-grid" class="floor-grid">
                 <button type="button" class="btn-floor active" data-floor="0">Térreo</button>
@@ -100,25 +230,10 @@
                 <button type="button" class="btn-floor" data-floor="2">2º andar</button>
               </div>
             </div>
-
-            <!-- Navegação Rápida -->
-            <div class="section-block">
-              <span class="label-title">Navegação rápida:</span>
-              <div class="quick-grid">
-                <button type="button" class="btn-quick" data-target="coordenação">
-                  Coordenação
-                </button>
-                <button type="button" class="btn-quick" data-target="banheiro">Banheiros</button>
-                <button type="button" class="btn-quick" data-target="estacionamento">
-                  Estacionamento
-                </button>
-                <button type="button" class="btn-quick" data-target="auditório">Auditório</button>
-              </div>
-            </div>
           </div>
 
-          <!-- Card de Status e Ação da Rota -->
-          <div class="sidebar-footer">
+          <!-- Card de Status e Passos da Rota -->
+          <div id="route-card-container" class="sidebar-footer">
             <div class="route-card">
               <div class="route-header-row">
                 <div class="route-icon">🧭</div>
@@ -138,7 +253,6 @@
 
               <ol id="route-steps" class="route-steps" hidden></ol>
 
-              <!-- Botão dinâmico para alternar entre andar de saída e andar de chegada -->
               <button
                 id="btn-switch-route-floor"
                 type="button"
@@ -154,13 +268,20 @@
               </div>
             </div>
 
-            <footer class="footer-copy">LTD ESTÁCIO © 2026</footer>
+            <footer class="footer-copy desktop-only-block">LTD ESTÁCIO © 2026</footer>
           </div>
         </aside>
 
         <!-- Área Principal do Mapa -->
-        <section class="content-area">
+        <section id="map-section" class="content-area">
           <div class="map-container">
+            <div class="mobile-map-topbar">
+              <button id="btn-mobile-back-hub" type="button" class="mobile-back-btn">
+                ↑ Busca e Blocos
+              </button>
+              <div id="mobile-floor-grid" class="mobile-floor-pills"></div>
+            </div>
+
             <div id="map" class="map-target"></div>
 
             <div class="map-top-controls">
@@ -195,6 +316,99 @@
           </div>
         </section>
       </main>
+    </div>
+
+    <!-- Modal de Configurações -->
+    <div id="settings-modal" class="modal-backdrop" hidden>
+      <div class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="settings-header">
+          <h3 id="settings-title">Configurações</h3>
+          <button id="btn-close-settings" type="button" class="btn-close-modal" aria-label="Fechar">
+            &times;
+          </button>
+        </div>
+
+        <div class="settings-body">
+          <label class="settings-row" for="modal-pcd-checkbox">
+            <div class="settings-row-left">
+              <span class="settings-badge badge-blue">♿</span>
+              <div>
+                <strong>Rota acessível PCD</strong>
+                <span>Priorizar rampas e elevadores</span>
+              </div>
+            </div>
+            <span class="switch-control">
+              <input id="modal-pcd-checkbox" type="checkbox" class="switch-input" />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <label class="settings-row" for="modal-dark-checkbox">
+            <div class="settings-row-left">
+              <span class="settings-badge badge-amber">🌙</span>
+              <div>
+                <strong>Tema escuro</strong>
+                <span id="modal-dark-desc">Modo claro padrão</span>
+              </div>
+            </div>
+            <span class="switch-control">
+              <input id="modal-dark-checkbox" type="checkbox" class="switch-input" />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <label class="settings-row" for="modal-motion-checkbox">
+            <div class="settings-row-left">
+              <span class="settings-badge badge-orange">⏸</span>
+              <div>
+                <strong>Reduzir animações</strong>
+                <span id="modal-motion-desc">Desativar efeitos visuais</span>
+              </div>
+            </div>
+            <span class="switch-control">
+              <input id="modal-motion-checkbox" type="checkbox" class="switch-input" />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <div class="settings-segment-block">
+            <div class="segment-header">
+              <span><strong>Aa</strong> Tamanho do texto</span>
+              <span id="font-scale-label" class="segment-value">Padrão</span>
+            </div>
+            <div class="segment-group" role="group" aria-label="Tamanho do texto">
+              <button type="button" class="segment-btn active" data-font-choice="default">
+                Padrão
+              </button>
+              <button type="button" class="segment-btn" data-font-choice="medium">Médio</button>
+              <button type="button" class="segment-btn" data-font-choice="large">Grande</button>
+            </div>
+          </div>
+
+          <div class="settings-segment-block">
+            <div class="segment-header">
+              <span><strong>◐</strong> Contraste visual</span>
+              <span id="contrast-label" class="segment-value">Normal</span>
+            </div>
+            <div class="segment-group" role="group" aria-label="Contraste visual">
+              <button type="button" class="segment-btn active" data-contrast-choice="normal">
+                Normal
+              </button>
+              <button type="button" class="segment-btn" data-contrast-choice="reinforced">
+                Reforçado
+              </button>
+              <button type="button" class="segment-btn" data-contrast-choice="high">Alto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <span class="settings-saved-note">Salvo neste dispositivo</span>
+          <button id="btn-restore-settings" type="button" class="btn-restore-link">
+            Restaurar padrões
+          </button>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="/src/main.js"></script>

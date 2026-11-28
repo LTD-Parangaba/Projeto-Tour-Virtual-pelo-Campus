@@ -14,6 +14,56 @@ export const CAMPUSES = {
       { id: 2, label: '2º andar', url: '/geojson/andar_2_segundo.geojson' },
     ],
     urlBlocos: '/geojson/09_rotulos_blocos.geojson',
+    blocos: [
+      {
+        id: 'bloco-a',
+        nome: 'Bloco A',
+        badge: 'T · 1º',
+        descricao: 'Entrada, NAE, Secretaria',
+        andarFoco: 0,
+        termoFoco: 'nae',
+      },
+      {
+        id: 'bloco-c',
+        nome: 'Bloco C',
+        badge: 'Térreo',
+        descricao: 'Coordenação, Labs C01–C02',
+        andarFoco: 0,
+        termoFoco: 'coordenacao',
+      },
+      {
+        id: 'bloco-d',
+        nome: 'Bloco D',
+        badge: 'Térreo',
+        descricao: 'Labs D01–D04, DHL',
+        andarFoco: 0,
+        termoFoco: 'd01',
+      },
+      {
+        id: 'bloco-e',
+        nome: 'Bloco E',
+        badge: '3 pisos',
+        descricao: 'Auditório, Biblioteca, NTI',
+        andarFoco: 0,
+        termoFoco: 'biblioteca',
+      },
+      {
+        id: 'bloco-f',
+        nome: 'Bloco F',
+        badge: '3 pisos',
+        descricao: 'Labs F01–F04, F101+',
+        andarFoco: 0,
+        termoFoco: 'f01',
+      },
+      {
+        id: 'bloco-h',
+        nome: 'Bloco H',
+        badge: '3 pisos',
+        descricao: 'Torre Central, H101–H205',
+        andarFoco: 1,
+        termoFoco: 'h101',
+      },
+    ],
     transicoesVerticais: [
       {
         id: 'ELEVADOR-CENTRAL',
@@ -57,7 +107,6 @@ export const CAMPUSES = {
     id: 'viacorpvs',
     nome: 'Estácio Via Corpvs',
     watermark: 'MAPA DA ESTÁCIO • VIA CORPVS',
-    // Coordenadas base da unidade Via Corpvs (a câmera ajusta sozinha ao carregar o GeoJSON)
     coordEntrada: fromLonLat([-38.4805, -3.7545]),
     coordCentro: fromLonLat([-38.4805, -3.7545]),
     rotacaoEntradaBaixo: 0,
@@ -67,7 +116,8 @@ export const CAMPUSES = {
       { id: 2, label: '2º andar', url: '/geojson/viacorpvs/andar_2_segundo.geojson' },
     ],
     urlBlocos: '/geojson/viacorpvs/rotulos_blocos.geojson',
-    transicoesVerticais: [], // Preenchido automaticamente pelos elevadores/escadas do GeoJSON
+    blocos: [],
+    transicoesVerticais: [],
   },
 };
 
