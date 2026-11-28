@@ -1,237 +1,185 @@
-# Tour Virtual pelo Campus
+# 🧭 Tour Virtual pelo Campus
 
 > **Laboratório de Transformação Digital (LTD) — Estácio Ceará**  
-> **Trilha Oficial:** Trilha 04 — Estudos Guiados (Wayfinding Indoor & Acessibilidade)  
-> **Coordenação Geral:** Professor Abraão Henrique  
+> **Trilha 04:** Wayfinding Indoor, Cartografia 2D & Acessibilidade Universal  
+> **Coordenação Geral:** Prof. Abraão Henrique  
 > **Repositório Oficial:** [`LTD-Parangaba/Projeto-Tour-Virtual-pelo-Campus`](https://github.com/LTD-Parangaba/Projeto-Tour-Virtual-pelo-Campus.git)
+
+![Runtime](https://img.shields.io/badge/Runtime-Bun_1.2+-000000?style=flat-square&logo=bun)
+![Frontend](https://img.shields.io/badge/Frontend-Vite_%2B_OpenLayers_10-1F6B75?style=flat-square&logo=openlayers)
+![Spatial DB](https://img.shields.io/badge/GeoData-PostGIS_%2B_GeoJSON-336791?style=flat-square&logo=postgresql)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
 ---
 
 ## 📑 Sumário
 
 1. [Visão Geral & Desafio de Wayfinding](#-visão-geral--desafio-de-wayfinding)
-2. [Arquitetura Modular Monorepo](#-arquitetura-modular-monorepo)
+2. [Arquitetura & Estado Atual do Monorepo](#-arquitetura--estado-atual-do-monorepo)
 3. [Como Executar o Projeto](#-como-executar-o-projeto)
 4. [Equipe & Frentes Técnicas](#-equipe--frentes-técnicas)
-5. [Trilha Pedagógica & Estudos Guiados (Sprint 1)](#-trilha-pedagógica--estudos-guiados-sprint-1)
-6. [Perguntas Conceituais Obrigatórias (Trilha 04)](#-perguntas-conceituais-obrigatórias-trilha-04)
-7. [Ritmo dos 7 Dias & Defesa perante a Banca](#-ritmo-dos-7-dias--defesa-perante-a-banca)
-8. [Mapa de Navegação da Documentação](#-mapa-de-navegação-da-documentação)
+5. [Trilha Técnica & Capacitação da Equipe](#-trilha-técnica--capacitação-da-equipe)
+6. [Fundamentos & Perguntas-Chave da Arquitetura](#-fundamentos--perguntas-chave-da-arquitetura)
+7. [Mapa de Navegação da Documentação](#-mapa-de-navegação-da-documentação)
 
 ---
 
 ## 🗺️ Visão Geral & Desafio de Wayfinding
 
-O **Tour Virtual pelo Campus** é uma aplicação web mobile-first, ultraleve e orientada à acessibilidade universal para orientação espacial (_wayfinding indoor_) nas instalações dos campi da Estácio, iniciando como piloto na unidade **Parangaba**.
+O **Tour Virtual pelo Campus** é uma aplicação web _mobile-first_ voltada para orientação espacial interna (_wayfinding indoor_) e acessibilidade universal nos campi da Estácio Ceará, com piloto funcional na unidade **Parangaba** e arquitetura preparada para expansão multi-campus (como **Via Corpvs** e demais polos).
 
 ### O Problema Real
 
-No início de cada semestre letivo, novos alunos (calouros), visitantes e pessoas com deficiência enfrentam severa desorientação ao transitar pelo campus. Os pontos de maior atrito mapeados incluem a localização de laboratórios de informática e saúde, coordenações de curso e sanitários acessíveis.
+No início de cada semestre letivo, calouros, visitantes e pessoas com deficiência (PCD) enfrentam desorientação ao transitar pelas instalações do campus. Os principais pontos de atrito mapeados envolvem a localização de laboratórios de informática e saúde, coordenações de curso, secretarias e sanitários acessíveis.
 
-### Diretrizes de Engenharia sob Restrições de Campus
+### Pilares de Engenharia sob Restrições de Campus
 
-Para superar os desafios de infraestrutura física mapeados em campo:
-
-1. **Descarte Definitivo de GPS Indoor:**  
-   O sinal de satélite civil sofre atenuação severa em estruturas cobertas de concreto e alvenaria, apresentando margem de erro inaceitável de 30 a 50 metros. Toda a ancoragem espacial é realizada por **QR Codes físicos estáticos** posicionados em pontos de decisão do campus.
-2. **Captura de Origem sem Permissões Intrusivas via URL:**  
-   Ao apontar a câmera do smartphone para o QR Code na parede, o navegador abre a URL injetando a origem diretamente na Query String:  
-   `http://.../?polo=parangaba&origem=portaria_principal`.  
-   A aplicação captura o ponto de partida instantaneamente via `URLSearchParams`, sem exigir login, download de aplicativo ou acesso a sensores.
-3. **Resiliência a Conexões Oscilantes ("Internet Fraca"):**  
-   Para garantir carregamento rápido mesmo nas áreas com sinal 3G/Wi-Fi fraco nos corredores, a solução é estritamente **ultraleve (< 50 KB)**, utilizando HTML5 semântico, CSS puro e JavaScript nativo, incluindo um modo de rota em texto de emergência.
-4. **Cálculo de Menor Caminho com Acessibilidade Mandatória (PCD):**  
-   O campus é modelado como um grafo ponderado $G = (V, E, w)$. O cálculo do trajeto utiliza o **Algoritmo de Dijkstra** com suporte obrigatório a rotas alternativas sem escadas (acessíveis via rampas e elevadores).
+| Pilar                         | Decisão Técnica                                       | Justificativa Prática                                                                                                              |
+| :---------------------------- | :---------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| **Ancoragem sem GPS**         | **QR Codes físicos estáticos** em pontos estratégicos | O GPS sofre atenuação severa em estruturas de concreto e alvenaria (erro de 30m a 50m).                                            |
+| **Zero Fricção na Origem**    | Captura via **Query String** (`URLSearchParams`)      | Ao ler o QR Code (`?polo=parangaba&origem=...`), o ponto de partida é preenchido sem login, app nativo ou permissões de sensores.  |
+| **Resiliência a Rede Fraca**  | **GeoJSON estático (Cenário B)** no cliente           | Elimina consultas em tempo real ao banco de dados durante o trajeto, garantindo resposta rápida em áreas de sombra de Wi-Fi/3G.    |
+| **Acessibilidade Mandatória** | **Grafo ponderado + Filtro PCD**                      | O cálculo de menor caminho (Dijkstra) permite alternar instantaneamente para rotas livres de escadas (apenas elevadores e rampas). |
 
 ---
 
-## 🏗️ Arquitetura Modular Monorepo
+## 🏗️ Arquitetura & Estado Atual do Monorepo
 
-O repositório adota uma arquitetura modular desacoplada inspirada em monorepos de engenharia de software de ponta. Essa separação garante desenvolvimento paralelo sem conflitos de mesclagem no Git e viabiliza o reaproveitamento futuro da lógica matemática em outras plataformas (ex: aplicativo móvel React Native na V2):
+O repositório segue uma organização modular em monorepo, separando a interface cartográfica web (`apps/web`), o núcleo algorítmico isomórfico (`packages/core`), a pipeline espacial PostGIS/GeoLibre multi-polo (`packages/data`) e a documentação de governança:
 
 ```text
 Projeto-Tour-Virtual-pelo-Campus/
 ├── apps/
-│   └── web/
-│       └── public/data/      # 📦 Artefatos Offline v3: GeoJSONs (p0, p1, p2, 09) e Grafos JSON
+│   └── web/                      # 🎨 Aplicação Web (Vite + OpenLayers + ES Modules)
+│       ├── public/data/          # 🧠 GeoJSONs e grafos offline exportados pelo PostGIS (Cenário B)
+│       ├── public/geojson/       # 🗺️ Plantas GeoJSON por andar (Térreo, 1º, 2º) e rótulos de blocos
+│       ├── src/                  # 🧭 Interface OpenLayers, seletores, estilos e roteamento no cliente
+│       └── index.html            # 📄 Estrutura semântica mobile-first
 ├── packages/
-│   ├── core/
-│   │   ├── dijkstra.js       # ⚙️ Motor Algorítmico: Dijkstra multi-andar PCD com cache WeakMap
-│   │   └── snapping.js       # 📐 Snapping Trigonométrico: Haversine, findNearest e QR Code
-│   └── data/
-│       ├── camadas-geolibre/ # 🗺️ Modelagem v3: 10 camadas (00 a 09) + gerador determinístico
-│       ├── scripts/          # 🔄 Pipeline PostGIS: ingest.js (ACID) e export.js (Cenário B)
-│       ├── sql/              # 🗄️ Schema Espacial: 01_schema.sql (PostGIS + índices GiST)
-│       └── layers.js         # 🧩 Separador de camadas GeoLibre e filtro de nós navegáveis
-├── tests/
-│   ├── architecture-contracts.test.js # 🏛️ Contratos HTTP semântico, isomorfismo e invariantes PCD
-│   ├── pipeline-integrity.test.js     # 🧪 Integridade topológica PostGIS -> GeoJSON/Grafo v3
-│   ├── wayfinding-stress.test.js      # ⚡ Estresse multi-andar, isolamento Secretaria e Snapping
-│   └── smoke.test.js                  # ✅ Sanidade de runtime Bun
-├── docs/                     # 📚 Base de governança ágil e pesquisa matemática formal
-├── skills/                   # 🤖 Skills de IA da equipe (study, dev, exec)
-├── Dockerfile                # 🐳 Containerização Bun Alpine ultraleve (~100 MB) + .dockerignore
-├── docker-compose.yml        # 🚀 Execução da aplicação web em 1 comando na porta 3000
-├── docker-compose.db.yml     # 🐘 Bancada PostGIS 16-3.4 Alpine isolada (Tech Lead)
-└── server.js                 # 🌐 Servidor HTTP nativo Bun com 404 semântico
+│   ├── core/                     # ⚙️ Motor algorítmico puro (dijkstra.js multiandar PCD e snapping.js)
+│   └── data/                     # 🗺️ Pipeline espacial multi-polo (polos.js, layers.js, gerar_camadas.js, PostGIS)
+├── tests/                        # 🧪 Suíte automatizada Bun (contratos, integridade, estresse PCD, multi-polo)
+├── docs/
+│   ├── GOVERNANCA.md             # 📋 Matriz de frentes, rituais, Kanban MoSCoW e DoR/DoD
+│   └── pesquisa/                 # 📐 Modelagem matemática formal (PESQUISA.md)
+├── Dockerfile                    # 🐳 Containerização Bun Alpine
+├── docker-compose.yml            # 🚀 Orquestração local da aplicação na porta 3000
+├── docker-compose.db.yml         # 🐘 Banco espacial PostgreSQL + PostGIS (curadoria de dados)
+└── server.js                     # 🌐 Servidor HTTP estático blindado (Cache-Control, nosniff, 404 JSON)
 ```
 
-> **🛡️ Estado Atual da Arquitetura (`v3` Homologada):**  
-> Os módulos `packages/core/` e `packages/data/` já contam com a **Modelagem Espacial GeoLibre v3** completa (**10 camadas `00` a `09`**, **19 polígonos estruturais**, **231 segmentos de corredores nó-a-nó** e **223 nós navegáveis** sem arestas sintéticas `AUTO-*`), pipeline **PostGIS Cenário B** exportado em `apps/web/public/data/`, motor **Dijkstra multi-andar PCD** com cache `WeakMap` e **25 testes automatizados** validados em esteira dupla no GitHub Actions.
+> [!NOTE]
+> **Estado Atual de Desenvolvimento:** A `main` já conta com o motor algorítmico multiandar PCD (`packages/core`), a pipeline PostGIS/GeoLibre multi-polo (`packages/data`, 223 nós e 231 trechos no piloto Parangaba) e 3 esteiras de CI no GitHub Actions (Bun, Auditoria Geral e Integração PostGIS Real). A frente `apps/web` evolui em paralelo com **Vite + OpenLayers** para renderização 2D, busca rápida e suporte multi-campus.
 
 ---
 
 ## 🚀 Como Executar o Projeto
 
-O repositório oferece duas formas de execução local com paridade total de ambiente:
+### 1. Aplicação Web Interativa (Vite + OpenLayers)
 
-### Opção 1: Execução em 1 Comando com Docker (Recomendado)
-
-Não requer a instalação de nenhum runtime ou dependência local além do [Docker Desktop](https://www.docker.com/products/docker-desktop/):
+Para rodar a interface cartográfica com _Hot Module Replacement (HMR)_ utilizando **Bun (`v1.2+`)**:
 
 ```bash
-docker compose up
-```
-
-Acesse **`http://localhost:3000`** no navegador. O container possui suporte a _live-reload_ automático.
-
-### Opção 2: Execução Nativa com Bun
-
-Caso prefira rodar no terminal utilizando o runtime **Bun** (`v1.2+`):
-
-```bash
-# 1. Instala dependências e ativa hooks do Husky
+# 1. Na raiz do repositório, instale as dependências de governança e hooks
 bun install
-bun run prepare
-# 2. Inicia o servidor local de desenvolvimento
+
+# 2. Acesse o módulo web, instale as dependências do front-end e inicie o Vite
+cd apps/web
+bun install
 bun run dev
 ```
 
-### Validação Instantânea de Qualidade (Quality Gate)
+Acesse a URL exibida pelo Vite no terminal (por padrão `http://localhost:5173`).
 
-Para verificar formatação (Prettier), análise estática (ESLint Flat Config) e testes automatizados em menos de 20 milissegundos:
+### 2. Ambiente Containerizado (Docker) ou Servidor Raiz (Bun)
+
+Para validar o ambiente padronizado da raiz na porta `3000`:
 
 ```bash
-# ⚡ Verificação completa:
+# Via Docker Compose (recomendado para paridade de ambiente):
+docker compose up
+
+# Ou nativamente via Bun na raiz:
+bun run dev
+```
+
+### 3. Simulação de Leitura de QR Code
+
+Para testar a ancoragem automática de origem via URL, adicione os parâmetros na barra de endereços (substituindo pela porta em uso):
+
+```text
+http://localhost:5173/?polo=parangaba&origem=ENTRADA
+```
+
+### 4. Quality Gate Automatizado
+
+Execute na raiz do repositório antes de abrir Pull Requests:
+
+```bash
+# ⚡ Valida Prettier + ESLint + Testes (Bun)
 bun run check
-# 🛠️ Correção automática de formatação:
+
+# 🛠️ Corrige automaticamente formatação e regras de lint
 bun run check:fix
-# 🗺️ Regeneração determinística das 10 camadas GeoLibre v3 (00 a 09):
-bun run layers:generate
-# 🐘 Ingestão ACID e exportação estática PostGIS -> apps/web/public/data/:
-bun run db:ingest
-bun run db:export
-```
-
-### Simulação de Leitura de QR Code
-
-Para simular a leitura física no campus Parangaba, acesse a URL passando os parâmetros de origem:
-
-```text
-http://localhost:3000/?polo=parangaba&origem=portaria_principal
 ```
 
 ---
 
-## 👥 Equipe & Frentes Técnicas (Alinhamento Homologado em 27/10/2026)
+## 👥 Equipe & Frentes Técnicas
 
-O projeto opera sob o modelo de **desenvolvimento simultâneo de três aplicações**, com colaboração nivelada e responsabilidades nominais definidas:
+O projeto opera em frentes paralelas e integradas pelo contrato canônico de dados **GeoJSON**, permitindo autonomia técnica sem bloqueios entre equipes:
 
-- **Coordenação Geral:** Professor Abraão Henrique (Laboratório de Transformação Digital — Estácio Ceará)
-- **Liderança Técnica (Tech Lead):** Paulo Henrique de Araújo Rodrigues (Banco de Dados Espacial PostGIS, exportação GeoJSON Cenário B, infraestrutura Docker/WSL2 e governança)
-- **Articulação Institucional & Gestão:** Hermeson Alessandro Melo de Sousa & Ítalo Lima
+- **Coordenação Geral:** Prof. Abraão Henrique (LTD — Estácio Ceará)
+- **Tech Leader & Delegação de Tarefas e Realizações:** Hermeson Alessandro Melo de Sousa
+- **Articulação Institucional & Gestão:** Ítalo Lima & Hermeson Alessandro Melo de Sousa
 
-### Divisão Oficial de Atividades & Aplicações Simultâneas:
-
-1. **Aplicação 1: Base de Dados Espacial & Infraestrutura (PostGIS / PostgreSQL)**
-   - **Responsável:** Paulo Henrique
-   - **Escopo:** Modelagem espacial do campus, cálculo de centerlines com `ST_Length`, exportação do contrato GeoJSON (Cenário B offline), esteira Docker e atualização do Roadmap.
-2. **Aplicação 2: Modelagem Espacial em Camadas (GeoLibre / geolib)**
-   - **Responsável:** Yuri Lima
-   - **Escopo:** Construção do plano da estação em camadas independentes com nomes, rótulos e entradas no GeoLibre; testes de snapping trigonométrico com a biblioteca `geolib`.
-3. **Aplicação 3: Interface Cartográfica Web do Site (OpenLayers)**
-   - **Responsáveis:** Hermeson Alessandro, Isabelle Lara e Victor Valentim (VH)
-   - **Escopo:** Desenvolvimento do site em HTML5, CSS3 e JavaScript puro com OpenLayers, consumindo o GeoJSON canônico; responsividade mobile-first e seletor de pavimentos.
-4. **Motor Algorítmico & Design MVP:**
-   - **Responsável:** Victor Valentim (VH)
-   - **Escopo:** Design do produto mínimo viável (busca rápida, preenchimento de origem, rota PCD em destaque, mapa e painel lateral) e implementação do algoritmo de Dijkstra determinístico.
-
-> 🟢 **Quality Gate & Esteira Dupla Ativa:** A fundação geoespacial `v3` (`packages/data/` e `packages/core/`) encontra-se homologada com **25 testes automatizados** e auditoria contínua em duas esteiras no GitHub Actions (`Quality Gate Base` + `Auditoria Geral & Painel de Governança`).
+| Frente Técnica                              | Responsável(is)                                | Escopo & Entregas                                                                                                                                                            |
+| :------------------------------------------ | :--------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Base de Dados Espacial & Infra**          | **Paulo Henrique**                             | Modelagem espacial no PostgreSQL/PostGIS, cálculo de _centerlines_ (`ST_Length`), exportação do contrato GeoJSON (Cenário B), Docker e governança.                           |
+| **Construção Esquelética dos Polos**        | **Isabelle Lara**                              | Construção esquelética estrutural dos polos/campi (plantas base, blocos, pavimentos e pontos estruturais) e disponibilização organizada da base para o mapeamento detalhado. |
+| **Modelagem Espacial em Camadas**           | **Yuri Lima**                                  | Construção do plano da estação em camadas independentes no GeoLibre (nomes, rótulos e entradas) e testes geométricos/snapping com `geolib`.                                  |
+| **Interface Cartográfica Web (OpenLayers)** | **Hermeson Alessandro & Victor Valentim (VH)** | Desenvolvimento da aplicação web em `apps/web` com OpenLayers, consumindo o GeoJSON canônico, com responsividade _mobile-first_ e seletor de andares.                        |
+| **Motor Algorítmico & Design MVP**          | **Victor Valentim (VH)**                       | Concepção do design MVP (busca rápida, preenchimento de origem, botão PCD em destaque e painel de rota) e algoritmo determinístico de menor caminho.                         |
 
 ---
 
-## 📚 Trilha Pedagógica & Estudos Guiados (Sprint 1)
+## 📚 Trilha Técnica & Capacitação da Equipe
 
-Conforme estabelecido nas páginas 10 e 11 do documento oficial do LTD (_Sprint 1 — Trilhas de Estudos Guiados_):
+A capacitação da equipe acompanha diretamente as demandas reais do produto, conectando prática em código com domínio dos conceitos de **cartografia digital**, **roteamento em grafos** e **engenharia de software colaborativa**:
 
-> _"A proposta é permitir que o aluno leia um QR Code, informe ou selecione a sala e receba uma rota até o destino. Nesta primeira sprint, a equipe deve dominar primeiro a lógica de uma aplicação web e entender como representar os ambientes do campus como pontos conectados."_
+| Eixo de Capacitação            | Foco Prático no Repositório                                                                    | Aplicação Direta                                                                                          |
+| :----------------------------- | :--------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| **1. Interface Web & Estado**  | HTML5 semântico, CSS responsivo e módulos ES6 (`ui.js`, `main.js`)                             | Seletores de campus, busca de salas, leitura de `URLSearchParams` e geração de links QR.                  |
+| **2. Cartografia & GeoJSON**   | OpenLayers (`ol`), camadas vetoriais por pavimento e estilização (`styles.js`)                 | Renderização das plantas do Térreo, 1º e 2º andares, blocos e marcador do usuário.                        |
+| **3. Grafos & Roteamento PCD** | Construção de grafo de corredores, projeção em segmentos e transições verticais (`routing.js`) | Cálculo de menor caminho entre andares com filtro obrigatório de acessibilidade (elevadores vs. escadas). |
+| **4. Dados Espaciais & Infra** | PostgreSQL/PostGIS, GeoLibre/`geolib`, Docker e Quality Gate (`bun run check`)                 | Exportação canônica em GeoJSON (Cenário B), padronização multi-campus e revisão via PRs.                  |
 
-### Método de Estudo Ativo em 5 Etapas
-
-A equipe adota o método preconizado pelo LTD:
-
-1. **ESTUDAR:** Compreender o conceito teórico antes de iniciar a codificação.
-2. **TESTAR:** Executar exemplos pequenos e isolados, observando o comportamento.
-3. **EXPLICAR:** Descrever com as próprias palavras o funcionamento de cada linha.
-4. **REGISTRAR:** Documentar dificuldades, erros corrigidos e aprendizados.
-5. **APLICAR:** Implementar a lógica sobre a topologia real dos campi da Estácio.
+> [!TIP]
+> **Prática Orientada ao Produto:** O repositório também conta com guias internos em `skills/` (`study`, `dev` e `exec`) para apoiar estudos individuais, desenvolvimento padronizado e validação de entregas.
 
 ---
 
-## 🧠 Perguntas Conceituais Obrigatórias (Trilha 04)
+## 🧠 Fundamentos & Perguntas-Chave da Arquitetura
 
-Respostas técnicas e fundamentadas da equipe às 8 perguntas oficiais do LTD (página 10 do PDF):
+Principais decisões técnicas que sustentam o funcionamento real do **Tour Virtual pelo Campus**:
 
-|   Nº   | Pergunta Oficial da Trilha 04                                            | Fundamentação Técnica no Projeto                                                                                                                                                                                                        |
-| :----: | :----------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **25** | _Como uma página web recebe uma escolha do usuário?_                     | Através de elementos semânticos de formulário HTML (`<select>`, `<input>`) capturados no JavaScript por escutadores de eventos (`addEventListener('change')` ou `'submit'`).                                                            |
-| **26** | _O que um QR Code armazena?_                                             | Armazena uma cadeia de texto alfanumérica, que no projeto é a URL direta da aplicação acrescida de parâmetros de consulta (ex: `https://.../?polo=parangaba&origem=portaria_principal`).                                                |
-| **27** | _Como identificar a origem do aluno?_                                    | Lendo a Query String no carregamento da página através da interface nativa `window.location.search` e da API `URLSearchParams`, sem necessidade de GPS ou login.                                                                        |
-| **28** | _O que representa um nó no campus?_                                      | Um ponto notável ou de decisão no espaço físico: portas de salas, cruzamentos de corredores, portarias, coordenações, pés de escada e patamares de elevadores.                                                                          |
-| **29** | _O que representa uma aresta?_                                           | A conexão transitável e contínua entre dois nós adjacentes (um trecho de corredor, rampa ou escada), contendo peso (distância em metros) e propriedades físicas.                                                                        |
-| **30** | _Como representar corredores, escadas e salas?_                          | Salas e cruzamentos são nós ($V$). O corredor plano é uma aresta bidirecional acessível. A escada é uma aresta com atributo `acessivel: false`. O elevador ou rampa é uma aresta com `acessivel: true`.                                 |
-| **31** | _O que significa menor caminho?_                                         | O trajeto ordenado entre a origem e o destino cujo somatório acumulado dos pesos das arestas percorridas ($\sum w$) resulta no menor valor numérico possível.                                                                           |
-| **32** | _Por que Dijkstra só faz sentido depois de modelar o campus como grafo?_ | Porque o algoritmo opera exclusivamente sobre matrizes ou listas de adjacência matemáticas abstratas. Ele exige que o espaço físico seja previamente traduzido em nós e conexões ponderadas para calcular o relaxamento das distâncias. |
-
----
-
-## ⏱️ Ritmo dos 7 Dias & Defesa perante a Banca
-
-O cronograma de estudos da Sprint 1 segue rigorosamente o ritmo semanal do LTD:
-
-```text
-[Dia 1: Web Básica] ──► [Dia 2: JavaScript] ──► [Dia 3: QR Code & URL] ──► [Dia 4: Grafos]
-        │                       │                       │                       │
-        ▼                       ▼                       ▼                       ▼
-Página semântica com     Manipulação de eventos  Leitura de origem via   Modelagem de nós e
-destinos simulados       e atualização do DOM    URLSearchParams         arestas de Parangaba
-                                                                                 │
-                                                                                 ▼
-[Dia 7: Apresentação] ◄── [Dia 6: Algoritmo] ◄── [Dia 5: Menor Caminho] ◄──────┘
-        │                       │                       │
-        ▼                       ▼                       ▼
-Defesa em banca de 5min   Adaptação de Dijkstra   Resolução manual de
-com todos os 4 membros    com filtro PCD          rotas na matriz
-```
-
-- **Dia 1 (Web Básica):** Estrutura HTML semântica e opções de destino.
-- **Dia 2 (JavaScript):** Leitura de seleções do usuário e atualização dinâmica do DOM.
-- **Dia 3 (QR Code & URL):** Geração e leitura de parâmetros de origem via URL.
-- **Dia 4 (Grafos):** Desenho da topologia de Parangaba e estruturação do catálogo de nós em JSON.
-- **Dia 5 (Menor Caminho):** Resolução manual de trajetos sobre o grafo para fixação conceitual.
-- **Dia 6 (Algoritmo):** Implementação didática de Dijkstra com suporte à chave de rota acessível.
-- **Dia 7 (Demonstração & Consolidação):** Apresentação ao vivo de 5 minutos perante a banca examinadora do LTD, com **participação ativa de todos os 4 integrantes falando**, seguida da entrega do repositório.
+| Tópico                     | Pergunta-Chave                                             | Solução Implementada no Projeto                                                                                                                                                                 |
+| :------------------------- | :--------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Origem via QR Code**     | _Como o sistema sabe onde o aluno está sem usar GPS?_      | Cada QR Code aponta para a URL da aplicação com parâmetros de consulta (`?polo=parangaba&origem=...`), lidos via `URLSearchParams` no carregamento.                                             |
+| **Multi-Campus**           | _Como o projeto suporta mais de uma unidade Estácio?_      | O arquivo `apps/web/src/campuses.js` centraliza o catálogo de campi (`parangaba`, `viacorpvs`), coordenadas base, andares e transições verticais.                                               |
+| **Representação Espacial** | _Como as plantas e corredores são armazenados e exibidos?_ | As plantas são exportadas em arquivos **GeoJSON** estáticos por pavimento (`andar_0_terreo.geojson`, `andar_1_primeiro.geojson`, `andar_2_segundo.geojson`) e renderizadas pelo **OpenLayers**. |
+| **Grafo de Navegação**     | _Como a rota é calculada sobre os corredores da planta?_   | O módulo `routing.js` extrai os segmentos de corredor, registra vértices únicos, divide junções em T por projeção geométrica e executa a busca do menor caminho.                                |
+| **Navegação Multiandar**   | _Como funcionam as rotas entre pavimentos diferentes?_     | As transições verticais (elevadores e escadas) conectam os andares no grafo, permitindo gerar trechos contínuos do andar de origem até o andar de destino.                                      |
+| **Acessibilidade (PCD)**   | _Como a rota evita escadas quando o modo PCD está ativo?_  | Cada transição vertical possui a propriedade booleana `acessivelPCD`; quando o filtro PCD está habilitado, escadas são descartadas e apenas elevadores/rampas entram no cálculo.                |
+| **Resiliência Offline**    | _Por que os mapas usam GeoJSON estático no front-end?_     | Para eliminar dependência de consultas contínuas ao banco em áreas de sinal instável no campus, garantindo carregamento rápido e previsível.                                                    |
 
 ---
 
 ## 📚 Mapa de Navegação da Documentação
 
-A documentação do repositório é organizada de forma modular, eliminando redundâncias e centralizando cada assunto em sua fonte oficial:
-
-| Documento                                                                                  | Eixo               | Conteúdo Principal & Responsabilidade                                                                                    |
-| :----------------------------------------------------------------------------------------- | :----------------- | :----------------------------------------------------------------------------------------------------------------------- |
-| [**`ROADMAP.md`**](ROADMAP.md)                                                             | 📅 Linha do Tempo  | Planejamento temporal completo das Fases 0 a 5, rituais da equipe e especificação dos 5 GitHub Milestones.               |
-| [**`CONTRIBUTING.md`**](CONTRIBUTING.md)                                                   | 🛠️ Onboarding      | Guia de execução local (Docker e Bun), padrão de branches (`feat/* -> main`), Conventional Commits e PRs.                |
-| [**`docs/GOVERNANCA.md`**](docs/GOVERNANCA.md)                                             | 📋 Governança Ágil | Matriz de frentes modulares, rituais, modelo Kanban Multi-Views no GitHub Projects (MoSCoW), DoR/DoD e matriz de riscos. |
-| [**`docs/pesquisa/PESQUISA.md`**](docs/pesquisa/PESQUISA.md)                               | 📐 Modelagem       | Formalização matemática do grafo $G=(V, E, w)$, matriz topológica, subgrafo PCD e análise do Dijkstra.                   |
-| [**`packages/data/camadas-geolibre/README.md`**](packages/data/camadas-geolibre/README.md) | 🗺️ Camadas v3      | Especificação das 10 camadas GeoJSON (`00` a `09`), matriz de transição vertical e fluxo de atualização PostGIS.         |
+| Documento                                                    | Eixo               | Responsabilidade                                                                    |
+| :----------------------------------------------------------- | :----------------- | :---------------------------------------------------------------------------------- |
+| [**`ROADMAP.md`**](ROADMAP.md)                               | 📅 Linha do Tempo  | Planejamento das Fases 0 a 5, rituais semanais e os 5 GitHub Milestones.            |
+| [**`CONTRIBUTING.md`**](CONTRIBUTING.md)                     | 🛠️ Onboarding      | Guia de ambiente (Docker/Bun), fluxo de branches, Conventional Commits e PRs.       |
+| [**`docs/GOVERNANCA.md`**](docs/GOVERNANCA.md)               | 📋 Governança Ágil | Matriz de frentes, rituais, Kanban Multi-Views (MoSCoW), DoR/DoD e riscos.          |
+| [**`docs/pesquisa/PESQUISA.md`**](docs/pesquisa/PESQUISA.md) | 📐 Modelagem       | Formalização matemática do grafo $G=(V, E, w)$, subgrafo PCD e análise do Dijkstra. |
