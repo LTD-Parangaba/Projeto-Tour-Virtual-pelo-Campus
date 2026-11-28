@@ -35,7 +35,7 @@ export const CAMPUSES = {
         id: 'bloco-d',
         nome: 'Bloco D',
         badge: 'Térreo',
-        descricao: 'Labs D01–D04, DHL',
+        descricao: 'Labs D01–D04, DML',
         andarFoco: 0,
         termoFoco: 'd01',
       },
