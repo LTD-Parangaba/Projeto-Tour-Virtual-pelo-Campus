@@ -243,6 +243,7 @@
     padding: 0.4rem 0.75rem;
     font-size: 0.74rem;
     font-weight: 800;
+    white-space: nowrap;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
     cursor: pointer;
   }
@@ -262,11 +263,33 @@
     border-radius: 999px;
     padding: 0.32rem 0.6rem;
     font-size: 0.72rem;
+    white-space: nowrap;
   }
 
   .map-top-controls {
-    top: 3.4rem;
+    top: 3.45rem;
     right: 0.65rem;
+    left: 0.65rem;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .ol-zoom {
+    top: auto;
+    bottom: 0.75rem;
+    left: 0.65rem;
+    right: auto;
+  }
+
+  .ol-rotate {
+    top: auto;
+    bottom: 0.75rem;
+    right: 0.65rem;
+    left: auto;
+  }
+
+  .ol-attribution {
+    display: none;
   }
 
   .map-legend,
@@ -288,25 +311,4 @@
     padding: 0.4rem 0.6rem;
     font-size: 0.72rem;
   }
-}
-.content-area {
-  order: 2;
-  width: 100%;
-  height: 460px;
-  min-height: 420px;
-  flex: none;
-  border-top: 2px solid var(--border-primary);
-  scroll-margin-top: 56px;
-}
-
-.map-container {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  background-color: #f8fafc;
-}
-
-.map-target {
-  width: 100%;
-  height: 100%;
 }

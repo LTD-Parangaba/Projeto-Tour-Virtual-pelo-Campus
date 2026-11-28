@@ -37,6 +37,10 @@ html[data-reduce-motion='true'] *::after {
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body,
 html,
 #app {

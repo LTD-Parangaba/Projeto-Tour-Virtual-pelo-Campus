@@ -101,10 +101,11 @@ function construirGrafoCorredores(linhas) {
     }
   });
 
+  // Fecha apenas pequenas folgas de digitalização entre nós muito próximos
   for (let i = 0; i < nos.length; i++) {
     for (let j = i + 1; j < nos.length; j++) {
       const d = distancia2D(nos[i], nos[j]);
-      if (d > 0.8 && d <= 4.5) {
+      if (d > 0.8 && d <= 1.8) {
         adj[i].push({ to: j, w: d });
         adj[j].push({ to: i, w: d });
         arestasFinais.push([i, j]);
@@ -128,18 +129,18 @@ function encontrarMelhorSnap(coord, nos, arestasFinais) {
 
 export function calcularCaminhoNoAndar(origemCoord, destinoCoord, linhasCorredor) {
   if (!linhasCorredor || linhasCorredor.length === 0) {
-    return [origemCoord, destinoCoord];
+    return { coords: [origemCoord, destinoCoord], conectado: false };
   }
 
   const { nos, adj, arestasFinais } = construirGrafoCorredores(linhasCorredor);
   if (nos.length === 0 || arestasFinais.length === 0) {
-    return [origemCoord, destinoCoord];
+    return { coords: [origemCoord, destinoCoord], conectado: false };
   }
 
   const snapOrigem = encontrarMelhorSnap(origemCoord, nos, arestasFinais);
   const snapDestino = encontrarMelhorSnap(destinoCoord, nos, arestasFinais);
   if (!snapOrigem || !snapDestino) {
-    return [origemCoord, destinoCoord];
+    return { coords: [origemCoord, destinoCoord], conectado: false };
   }
 
   const nosTemp = [...nos, snapOrigem.point, snapDestino.point];
@@ -196,7 +197,11 @@ export function calcularCaminhoNoAndar(origemCoord, destinoCoord, linhasCorredor
   }
 
   if (dist[idxEnd] === Infinity) {
-    return [origemCoord, snapOrigem.point, snapDestino.point, destinoCoord];
+    // Sem caminho contínuo no grafo: conecta cada ponta ao seu snap mais próximo sem puxar reta longa
+    return {
+      coords: [origemCoord, snapOrigem.point],
+      conectado: false,
+    };
   }
 
   const caminhoCorredor = [];
@@ -206,7 +211,36 @@ export function calcularCaminhoNoAndar(origemCoord, destinoCoord, linhasCorredor
     atual = prev[atual];
   }
 
-  return [origemCoord, ...caminhoCorredor, destinoCoord];
+  return {
+    coords: [origemCoord, ...caminhoCorredor, destinoCoord],
+    conectado: true,
+  };
+}
+
+function avaliarTransicao(transicao, origem, destino, segmentosCorredorPorAndar) {
+  const resSaida = calcularCaminhoNoAndar(
+    origem.coord,
+    transicao.coord,
+    segmentosCorredorPorAndar[origem.andar]
+  );
+  const resChegada = calcularCaminhoNoAndar(
+    transicao.coord,
+    destino.coord,
+    segmentosCorredorPorAndar[destino.andar]
+  );
+
+  const penalidadeDesconexao =
+    (resSaida.conectado ? 0 : 10000) + (resChegada.conectado ? 0 : 10000);
+  const custo =
+    getLength(new LineString(resSaida.coords)) +
+    getLength(new LineString(resChegada.coords)) +
+    penalidadeDesconexao;
+
+  return {
+    custo,
+    trechoSaida: resSaida.coords,
+    trechoChegada: resChegada.coords,
+  };
 }
 
 export function planejarRotaCompleta({
@@ -224,7 +258,7 @@ export function planejarRotaCompleta({
   const passos = [];
 
   if (origem.andar === destino.andar) {
-    const coords = calcularCaminhoNoAndar(
+    const { coords } = calcularCaminhoNoAndar(
       origem.coord,
       destino.coord,
       segmentosCorredorPorAndar[destino.andar]
@@ -273,27 +307,35 @@ export function planejarRotaCompleta({
         (!modoPCD || t.acessivelPCD)
     );
 
-    transicaoEscolhida = candidatas.sort(
-      (a, b) =>
-        distancia2D(origem.coord, a.coord) +
-        distancia2D(a.coord, destino.coord) -
-        (distancia2D(origem.coord, b.coord) + distancia2D(b.coord, destino.coord))
-    )[0] ||
-      baseConectores[0] || {
-        rotulo: modoPCD ? 'Elevador Central' : 'Escada Central',
-        coord: destino.coord,
-      };
+    const listaAvaliacao = candidatas.length > 0 ? candidatas : baseConectores;
+    let melhorOpcao = null;
 
-    const trechoSaida = calcularCaminhoNoAndar(
-      origem.coord,
-      transicaoEscolhida.coord,
-      segmentosCorredorPorAndar[origem.andar]
-    );
-    const trechoChegada = calcularCaminhoNoAndar(
-      transicaoEscolhida.coord,
-      destino.coord,
-      segmentosCorredorPorAndar[destino.andar]
-    );
+    for (const candidata of listaAvaliacao) {
+      const avaliada = avaliarTransicao(candidata, origem, destino, segmentosCorredorPorAndar);
+      if (!melhorOpcao || avaliada.custo < melhorOpcao.custo) {
+        melhorOpcao = { transicao: candidata, ...avaliada };
+      }
+    }
+
+    transicaoEscolhida = melhorOpcao?.transicao || {
+      rotulo: modoPCD ? 'Elevador Central' : 'Escada Central',
+      coord: destino.coord,
+    };
+
+    const trechoSaida =
+      melhorOpcao?.trechoSaida ||
+      calcularCaminhoNoAndar(
+        origem.coord,
+        transicaoEscolhida.coord,
+        segmentosCorredorPorAndar[origem.andar]
+      ).coords;
+    const trechoChegada =
+      melhorOpcao?.trechoChegada ||
+      calcularCaminhoNoAndar(
+        transicaoEscolhida.coord,
+        destino.coord,
+        segmentosCorredorPorAndar[destino.andar]
+      ).coords;
 
     trechosPorAndar[origem.andar] = trechoSaida;
     trechosPorAndar[destino.andar] = trechoChegada;

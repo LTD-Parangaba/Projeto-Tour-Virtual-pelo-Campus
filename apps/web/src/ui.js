@@ -28,6 +28,7 @@ export function criarControladorUI({
   onDefinirOrigem,
   onSelecionarAndar,
   onTracarRota,
+  onLimparDestino,
   onLimparRota,
   onFocarCoordenada,
   onAlterarTema,
@@ -262,6 +263,9 @@ export function criarControladorUI({
         const passo = passos[Number(el.dataset.stepIdx)];
         if (!passo) {
           return;
+        }
+        if (onAbrirMapaMobile) {
+          onAbrirMapaMobile();
         }
         onSelecionarAndar(passo.andar, false);
         onFocarCoordenada(passo.coord, 20.5);
@@ -533,10 +537,95 @@ export function criarControladorUI({
     });
   }
 
-  searchInput.addEventListener('input', (e) => renderizarSugestoes(e.target.value));
+  function buscarMelhorLocalPorTexto(texto) {
+    const q = normalizarTexto(texto);
+    if (!q) {
+      return null;
+    }
+
+    const priorizarSala = (lista) =>
+      lista.find((c) => c.camada === 'rotulos_salas') || lista[0] || null;
+
+    const exatoId = catalogoLocais.filter((c) => normalizarTexto(c.id) === q);
+    if (exatoId.length > 0) {
+      return priorizarSala(exatoId);
+    }
+
+    const exatoRotulo = catalogoLocais.filter((c) => normalizarTexto(c.rotulo) === q);
+    if (exatoRotulo.length > 0) {
+      return priorizarSala(exatoRotulo);
+    }
+
+    const comecaCom = catalogoLocais.filter((c) => normalizarTexto(c.rotulo).startsWith(q));
+    if (comecaCom.length > 0) {
+      return priorizarSala(comecaCom);
+    }
+
+    const contem = catalogoLocais.filter((c) => c.buscaNormalizada.includes(q));
+    return priorizarSala(contem);
+  }
+
+  function executarTracadoPorUI() {
+    const { destinoSelecionado } = getEstado();
+    const texto = searchInput.value.trim();
+
+    if (
+      destinoSelecionado &&
+      (!texto || normalizarTexto(texto) === normalizarTexto(destinoSelecionado.rotulo))
+    ) {
+      searchResults.hidden = true;
+      onTracarRota(destinoSelecionado);
+      return;
+    }
+
+    if (texto) {
+      const encontrado = buscarMelhorLocalPorTexto(texto);
+      if (encontrado) {
+        searchInput.value = encontrado.rotulo;
+        btnClearSearch.hidden = false;
+        searchResults.hidden = true;
+        onTracarRota(encontrado);
+        return;
+      }
+
+      routeStatus.textContent = 'Destino não encontrado';
+      routeDesc.textContent = `Nenhum local encontrado para "${texto}". Selecione um item da lista de busca.`;
+      renderizarSugestoes(texto);
+      if (onFecharMapaMobile && window.innerWidth <= 768) {
+        onFecharMapaMobile();
+      }
+      searchInput.focus();
+      return;
+    }
+
+    routeStatus.textContent = 'Selecione um destino';
+    routeDesc.textContent = 'Digite uma sala, bloco ou serviço na busca acima para traçar a rota.';
+    if (onFecharMapaMobile && window.innerWidth <= 768) {
+      onFecharMapaMobile();
+    }
+    searchInput.focus();
+  }
+
+  searchInput.addEventListener('input', (e) => {
+    const { destinoSelecionado } = getEstado();
+    if (
+      destinoSelecionado &&
+      normalizarTexto(e.target.value) !== normalizarTexto(destinoSelecionado.rotulo) &&
+      onLimparDestino
+    ) {
+      onLimparDestino();
+    }
+    renderizarSugestoes(e.target.value);
+  });
   searchInput.addEventListener('focus', (e) => {
     if (e.target.value.trim()) {
       renderizarSugestoes(e.target.value);
+    }
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      executarTracadoPorUI();
     }
   });
 
@@ -550,6 +639,9 @@ export function criarControladorUI({
     searchInput.value = '';
     searchResults.hidden = true;
     btnClearSearch.hidden = true;
+    if (onLimparDestino) {
+      onLimparDestino();
+    }
   });
 
   document.querySelectorAll('.btn-quick').forEach((btn) => {
@@ -558,38 +650,27 @@ export function criarControladorUI({
       const alvo = normalizarTexto(btn.dataset.target);
       const modoPCD = pcdCheckbox.checked;
       const candidatos = catalogoLocais.filter((item) => item.buscaNormalizada.includes(alvo));
+      const salasCandidatas = candidatos.filter((item) => item.camada === 'rotulos_salas');
+      const pool = salasCandidatas.length > 0 ? salasCandidatas : candidatos;
 
       const escolhido =
         (modoPCD &&
-          candidatos.find(
-            (c) => c.andar === origemAtual.andar && c.buscaNormalizada.includes('pcd')
-          )) ||
-        (modoPCD && candidatos.find((c) => c.buscaNormalizada.includes('pcd'))) ||
-        candidatos.find((c) => c.andar === origemAtual.andar) ||
-        candidatos.find((c) => c.andar === 0) ||
-        candidatos[0];
+          pool.find((c) => c.andar === origemAtual.andar && c.buscaNormalizada.includes('pcd'))) ||
+        (modoPCD && pool.find((c) => c.buscaNormalizada.includes('pcd'))) ||
+        pool.find((c) => c.andar === origemAtual.andar) ||
+        pool.find((c) => c.andar === 0) ||
+        pool[0];
 
       if (escolhido) {
         searchInput.value = escolhido.rotulo;
+        btnClearSearch.hidden = false;
+        searchResults.hidden = true;
         onTracarRota(escolhido);
       }
     });
   });
 
-  document.getElementById('btn-trace-route').addEventListener('click', () => {
-    const { destinoSelecionado } = getEstado();
-    if (destinoSelecionado) {
-      onTracarRota(destinoSelecionado);
-    } else if (searchInput.value.trim()) {
-      const q = normalizarTexto(searchInput.value);
-      const encontrado = catalogoLocais.find((c) => c.buscaNormalizada.includes(q));
-      if (encontrado) {
-        onTracarRota(encontrado);
-      }
-    } else {
-      searchInput.focus();
-    }
-  });
+  document.getElementById('btn-trace-route').addEventListener('click', executarTracadoPorUI);
 
   btnClearRoute.addEventListener('click', onLimparRota);
 
@@ -601,6 +682,7 @@ export function criarControladorUI({
     resetarRotaUI,
     setTextoBusca: (texto) => {
       searchInput.value = texto;
+      btnClearSearch.hidden = !String(texto || '').trim();
     },
     setSelectOrigem: (id) => {
       originSelect.value = id;
