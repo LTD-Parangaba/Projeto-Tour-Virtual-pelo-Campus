@@ -11,7 +11,7 @@ function isAltoContraste() {
 
 function formatarNomeSala(texto, zoomMuitoProximo) {
   const limpo = texto
-    .replace(/\s*\((Térreo\vert{}1º\s*Andar\vert{}2º\s*Andar\vert{}QR)\)/gi, '')
+    .replace(/\s*\((Térreo|1º\s*Andar|2º\s*Andar|QR)\)/gi, '')
     .replace(/\s*->\s*/g, ' → ')
     .trim();
 
@@ -70,7 +70,9 @@ export function estiloPlanta(feature, resolution) {
   const ehDuplicadoOuRuido =
     tipo === 'acesso' ||
     tipo === 'corredor' ||
-    /^(acesso|corredor|bloco\s+[a-z]|praça principal|área de mesas|campus estácio|torre central|estacionamento)/i.test(
+    tipo === 'rotulo_bloco' ||
+    (tipo === 'intersecao' && !/\bqr\b/i.test(texto)) ||
+    /^(acesso|corredor|juncao|junção|bloco\s+[a-z]|praça principal|área de mesas|campus estácio|torre central|estacionamento)/i.test(
       texto
     );
 

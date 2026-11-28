@@ -9,11 +9,23 @@ export const CAMPUSES = {
     coordCentro: fromLonLat([-38.574916, -3.766781]), // PAR-T-PATIO
     rotacaoEntradaBaixo: 2.18,
     andares: [
-      { id: 0, label: 'Térreo', url: '/geojson/andar_0_terreo.geojson' },
-      { id: 1, label: '1º andar', url: '/geojson/andar_1_primeiro.geojson' },
-      { id: 2, label: '2º andar', url: '/geojson/andar_2_segundo.geojson' },
+      {
+        id: 0,
+        label: 'Térreo',
+        url: '/data/campus_parangaba_p0.geojson',
+      },
+      {
+        id: 1,
+        label: '1º andar',
+        url: '/data/campus_parangaba_p1.geojson',
+      },
+      {
+        id: 2,
+        label: '2º andar',
+        url: '/data/campus_parangaba_p2.geojson',
+      },
     ],
-    urlBlocos: '/geojson/09_rotulos_blocos.geojson',
+    urlBlocos: '/data/09_rotulos_blocos.geojson',
     blocos: [
       {
         id: 'bloco-a',
@@ -66,35 +78,42 @@ export const CAMPUSES = {
     ],
     transicoesVerticais: [
       {
-        id: 'ELEVADOR-CENTRAL',
-        rotulo: 'Elevador Central',
-        coord: fromLonLat([-38.574815, -3.766976]),
+        id: 'PAR-T-RAMPA-F',
+        rotulo: 'Rampa NTI 1º/2º (PCD)',
+        coord: fromLonLat([-38.575143, -3.766736]),
         andares: [0, 1, 2],
         acessivelPCD: true,
       },
       {
-        id: 'ESCADA-CENTRAL',
+        id: 'PAR-T-ESCADA-F',
         rotulo: 'Escada Central',
         coord: fromLonLat([-38.574802, -3.766982]),
         andares: [0, 1, 2],
         acessivelPCD: false,
       },
       {
-        id: 'ELEVADOR-SECRETARIA',
+        id: 'PAR-T-RAMPA-PCD-1',
+        rotulo: 'Rampa PCD 1',
+        coord: fromLonLat([-38.574681, -3.766947]),
+        andares: [0, 1],
+        acessivelPCD: true,
+      },
+      {
+        id: 'PAR-T-ELEVADOR-SECRETARIA',
         rotulo: 'Elevador (Secretaria / Ala Esquerda)',
         coord: fromLonLat([-38.574582, -3.766701]),
         andares: [0, 1],
         acessivelPCD: true,
       },
       {
-        id: 'ESCADA-SECRETARIA',
+        id: 'PAR-T-ESCADA-SECRETARIA',
         rotulo: 'Escada Secretaria',
         coord: fromLonLat([-38.574573, -3.766737]),
         andares: [0, 1],
         acessivelPCD: false,
       },
       {
-        id: 'ELEVADOR-BLOCO-H',
+        id: 'PAR-1-ELEVADOR-H',
         rotulo: 'Elevador Bloco H',
         coord: fromLonLat([-38.574877, -3.767255]),
         andares: [1, 2],
@@ -111,11 +130,11 @@ export const CAMPUSES = {
     coordCentro: fromLonLat([-38.4805, -3.7545]),
     rotacaoEntradaBaixo: 0,
     andares: [
-      { id: 0, label: 'Térreo', url: '/geojson/viacorpvs/andar_0_terreo.geojson' },
-      { id: 1, label: '1º andar', url: '/geojson/viacorpvs/andar_1_primeiro.geojson' },
-      { id: 2, label: '2º andar', url: '/geojson/viacorpvs/andar_2_segundo.geojson' },
+      { id: 0, label: 'Térreo', url: '/data/viacorpvs/campus_viacorpvs_p0.geojson' },
+      { id: 1, label: '1º andar', url: '/data/viacorpvs/campus_viacorpvs_p1.geojson' },
+      { id: 2, label: '2º andar', url: '/data/viacorpvs/campus_viacorpvs_p2.geojson' },
     ],
-    urlBlocos: '/geojson/viacorpvs/rotulos_blocos.geojson',
+    urlBlocos: '/data/viacorpvs/09_rotulos_blocos.geojson',
     blocos: [],
     transicoesVerticais: [],
   },

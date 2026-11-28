@@ -3,7 +3,6 @@ import './css/layout.css';
 import './css/modal.css';
 import './css/mobile.css';
 import 'ol/ol.css';
-import 'ol/ol.css';
 import Map from 'ol/Map';
 import View from 'ol/View';
 import Feature from 'ol/Feature';
@@ -12,7 +11,6 @@ import LineString from 'ol/geom/LineString';
 import VectorLayer from 'ol/layer/Vector';
 import VectorSource from 'ol/source/Vector';
 import GeoJSON from 'ol/format/GeoJSON';
-import { getCenter } from 'ol/extent';
 import { CAMPUSES, CAMPUS_PADRAO } from './campuses.js';
 import { normalizarTexto } from './constants.js';
 import { estiloPlanta, estiloRotulosBlocos, estiloUsuario, estiloRota } from './styles.js';
@@ -21,6 +19,7 @@ import { criarControladorUI } from './ui.js';
 
 const hubSection = document.getElementById('hub-section');
 const mapSection = document.getElementById('map-section');
+const btnOrientation = document.getElementById('btn-toggle-orientation');
 
 const formatoGeoJSON = new GeoJSON({
   dataProjection: 'EPSG:4326',
@@ -43,6 +42,7 @@ let origemAtual = {
 let camadasAndares = {};
 let camadaRotulosBlocos = null;
 const catalogoLocais = [];
+const origensQROcultas = [];
 const segmentosCorredorPorAndar = {};
 
 const featureUsuario = new Feature({ geometry: new Point(campusAtual.coordEntrada) });
@@ -163,6 +163,9 @@ const ui = criarControladorUI({
   onDefinirOrigem: definirOrigem,
   onSelecionarAndar: selecionarAndar,
   onTracarRota: tracarRotaPara,
+  onLimparDestino: () => {
+    destinoSelecionado = null;
+  },
   onLimparRota: limparRota,
   onFocarCoordenada: (coord, zoom = 20) => {
     animarView({ center: coord, zoom, duration: 400 });
@@ -200,6 +203,7 @@ function selecionarAndar(numeroAndar, ajustarZoomRota = false) {
   ui.atualizarEstadoAndarUI(numeroAndar);
 
   if (ajustarZoomRota && sourceRota.getFeatures().length > 0) {
+    map.updateSize();
     map.getView().fit(sourceRota.getExtent(), {
       padding: [95, 45, 70, 45],
       maxZoom: 20.4,
@@ -250,11 +254,20 @@ function buscarLocalPorChave(termo) {
     return null;
   }
   const q = normalizarTexto(termo);
-  if (q === 'entrada' || q === 'par-t-entrada') {
+  if (
+    q === 'entrada' ||
+    q === 'par-t-entrada' ||
+    q === 'portaria_principal' ||
+    q === 'par-t-portaria'
+  ) {
     return origemAtual.id === 'ENTRADA' ? origemAtual : null;
   }
   return (
     catalogoLocais.find((c) => normalizarTexto(c.id) === q) ||
+    catalogoLocais.find((c) => normalizarTexto(c.slugQrcode) === q) ||
+    origensQROcultas.find(
+      (c) => normalizarTexto(c.id) === q || normalizarTexto(c.slugQrcode) === q
+    ) ||
     catalogoLocais.find((c) => normalizarTexto(c.rotulo) === q) ||
     catalogoLocais.find((c) => c.buscaNormalizada.includes(q)) ||
     null
@@ -267,6 +280,7 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
   destinoSelecionado = null;
   sourceRota.clear();
   catalogoLocais.length = 0;
+  origensQROcultas.length = 0;
 
   Object.values(camadasAndares).forEach((layer) => map.removeLayer(layer));
   if (camadaRotulosBlocos) {
@@ -282,7 +296,15 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
   for (const andarCfg of campusAtual.andares) {
     const andar = andarCfg.id;
     segmentosCorredorPorAndar[andar] = [];
-    const features = await lerGeoJSONSeguro(andarCfg.url);
+    const features = [...(await lerGeoJSONSeguro(andarCfg.url))];
+
+    if (Array.isArray(andarCfg.camadasExtras)) {
+      for (const extraUrl of andarCfg.camadasExtras) {
+        const extraFeats = await lerGeoJSONSeguro(extraUrl);
+        features.push(...extraFeats);
+      }
+    }
+
     totalFeicoes += features.length;
 
     features.forEach((feat) => {
@@ -300,24 +322,57 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
         });
       }
 
+      const camada = String(feat.get('camada') || '').toLowerCase();
+      const idBruto = String(feat.get('ID') || feat.get('id') || '').trim();
       const rotulo = feat.get('Rótulo') || feat.get('rotulo') || '';
       const nome = feat.get('Nome') || feat.get('nome') || rotulo;
       const tipo = (feat.get('Tipo') || feat.get('tipo') || '').toLowerCase();
+      const slugQrcode = feat.get('slug_qrcode') || '';
 
-      if (!nome || /^corredor/i.test(nome)) {
+      if (
+        gType !== 'Point' ||
+        camada === 'corredores' ||
+        camada === 'estruturas' ||
+        camada === 'rotulos_blocos' ||
+        tipo === 'corredor' ||
+        tipo === 'rotulo_bloco' ||
+        tipo === 'bloco' ||
+        !nome ||
+        /^corredor/i.test(String(nome).trim())
+      ) {
         return;
       }
 
-      const coord = gType === 'Point' ? geom.getCoordinates() : getCenter(geom.getExtent());
-      catalogoLocais.push({
-        id: String(feat.get('ID') || feat.get('id') || `${andar}-${nome}`).trim(),
+      const idBase = idBruto || `${andar}-${nome}`;
+      const jaExisteMesmoId = catalogoLocais.some((item) => item.id === idBase);
+      const idFinal = jaExisteMesmoId ? `${idBase}-andar-${andar}` : idBase;
+      const coord = geom.getCoordinates();
+      const itemLocal = {
+        id: idFinal,
+        camada,
+        slugQrcode: String(slugQrcode).trim(),
         rotulo: String(rotulo || nome).trim(),
         nome: String(nome).trim(),
         tipo,
         andar,
         coord,
         buscaNormalizada: normalizarTexto(`${rotulo} ${nome} ${tipo}`),
-      });
+      };
+
+      const ehJuncaoInterna =
+        tipo === 'intersecao' ||
+        /junc/i.test(idBase) ||
+        /<->/.test(String(rotulo)) ||
+        /^jun[cç][aã]o/i.test(normalizarTexto(nome));
+
+      if (ehJuncaoInterna) {
+        if (slugQrcode) {
+          origensQROcultas.push(itemLocal);
+        }
+        return;
+      }
+
+      catalogoLocais.push(itemLocal);
     });
 
     const layer = new VectorLayer({
@@ -357,10 +412,11 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
 
   entradaEmbaixoAtiva = true;
   map.getView().setRotation(campusAtual.rotacaoEntradaBaixo);
+  btnOrientation.textContent = '🧭 Entrada embaixo';
 
   if (totalFeicoes === 0) {
     ui.resetarRotaUI(
-      `Planta da unidade ${campusAtual.nome} aguardando arquivos GeoJSON em public/geojson/${campusAtual.id}/.`
+      `Planta da unidade ${campusAtual.nome} aguardando arquivos GeoJSON em public/data/${campusAtual.id}/.`
     );
     animarView({ center: campusAtual.coordCentro, zoom: 18, duration: 400 });
     return;
@@ -371,7 +427,11 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
 
   const extTerreo = camadasAndares[0]?.getSource().getExtent();
   if (extTerreo && !extTerreo.includes(Infinity)) {
-    map.getView().fit(extTerreo, { padding: [45, 45, 45, 45], maxZoom: 20.5 });
+    const isMobile = window.innerWidth <= 768;
+    map.getView().fit(extTerreo, {
+      padding: isMobile ? [95, 36, 40, 36] : [55, 55, 55, 55],
+      maxZoom: 20.5,
+    });
   }
 
   if (opcoesIniciais.origem) {
@@ -393,13 +453,22 @@ map.on('singleclick', (evt) => {
   map.forEachFeatureAtPixel(
     evt.pixel,
     (feature) => {
-      const rotulo = feature.get('Rótulo') || feature.get('rotulo') || feature.get('Nome');
-      if (!rotulo) {
+      if (feature.getGeometry()?.getType() !== 'Point') {
         return false;
       }
-      const encontrado = catalogoLocais.find(
-        (c) => c.andar === andarAtual && c.rotulo === String(rotulo).trim()
-      );
+      const featId = String(feature.get('id') || feature.get('ID') || '').trim();
+      const rotulo =
+        feature.get('Rótulo') ||
+        feature.get('rotulo') ||
+        feature.get('Nome') ||
+        feature.get('nome');
+      if (!featId && !rotulo) {
+        return false;
+      }
+      const encontrado =
+        (featId && catalogoLocais.find((c) => c.andar === andarAtual && c.id === featId)) ||
+        (rotulo &&
+          catalogoLocais.find((c) => c.andar === andarAtual && c.rotulo === String(rotulo).trim()));
       if (encontrado) {
         ui.setTextoBusca(encontrado.rotulo);
         tracarRotaPara(encontrado);
@@ -407,11 +476,10 @@ map.on('singleclick', (evt) => {
       }
       return false;
     },
-    { hitTolerance: 8 }
+    { hitTolerance: 10 }
   );
 });
 
-const btnOrientation = document.getElementById('btn-toggle-orientation');
 btnOrientation.addEventListener('click', () => {
   entradaEmbaixoAtiva = !entradaEmbaixoAtiva;
   animarView({
@@ -431,7 +499,7 @@ if (params.get('pcd') === '1' || params.get('pcd') === 'true') {
   ui.setModoPCD(true);
 }
 
-carregarCampus(params.get('campus') || CAMPUS_PADRAO, {
+carregarCampus(params.get('campus') || params.get('polo') || CAMPUS_PADRAO, {
   origem: params.get('origem'),
   destino: params.get('destino'),
 });
