@@ -6,9 +6,12 @@ const BASE_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 };
 
+const ARQUIVOS_INTERNOS_BLOQUEADOS = new Set(['package.json', 'bun.lock', 'package-lock.json']);
+
 /**
  * Resolve uma rota HTTP para um caminho físico estritamente contido em `apps/web`,
- * bloqueando tentativas de Path Traversal (inclusive com `..` codificado em URL).
+ * bloqueando tentativas de Path Traversal (inclusive com `..` codificado em URL) e
+ * arquivos internos de build/manifesto (dotfiles, `package.json`, `bun.lock`, `node_modules`).
  *
  * @param {string} rawPathname Pathname da URL requisitada
  * @returns {{ valido: boolean, pathname: string, filePath?: string }} Resultado da resolução segura
@@ -36,11 +39,28 @@ export function resolverCaminhoSeguro(rawPathname) {
     return { valido: false, pathname };
   }
 
+  const segmentos = path.relative(WEB_ROOT, resolvedPath).split(path.sep).filter(Boolean);
+
+  const ehInterno = segmentos.some(
+    (seg) =>
+      seg.startsWith('.') ||
+      seg === 'node_modules' ||
+      seg.startsWith('vite.config') ||
+      ARQUIVOS_INTERNOS_BLOQUEADOS.has(seg)
+  );
+
+  if (ehInterno) {
+    return { valido: false, pathname };
+  }
+
   return { valido: true, pathname, filePath: resolvedPath };
 }
 
 function obterCacheControl(pathname) {
-  if (pathname.startsWith('/public/data/')) {
+  if (pathname === '/index.html') {
+    return 'no-store';
+  }
+  if (pathname.startsWith('/public/data/') || pathname.startsWith('/public/geojson/')) {
     return 'public, max-age=3600, stale-while-revalidate=86400';
   }
   return 'public, max-age=300';
