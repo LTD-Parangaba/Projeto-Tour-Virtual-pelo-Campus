@@ -55,7 +55,7 @@
 - **Objetivo:** Consolidar o mapeamento detalhado a partir das bases esqueléticas dos polos e expandir a cobertura do aplicativo para além do campus Parangaba.
 - **Atividades Práticas:**
   - Recebimento das bases esqueléticas dos polos (Isabelle Lara) e mapeamento completo de salas, corredores e transições verticais.
-  - Expansão da camada de dados GeoJSON para a unidade **Via Corpvs** (`apps/web/public/geojson/viacorpvs/`) e demais polos previstos em `apps/web/src/campuses.js`.
+  - Expansão da camada de dados GeoJSON para a unidade **Via Corpvs** (`apps/web/public/data/viacorpvs/`) e demais polos previstos em `apps/web/src/campuses.js`.
   - Refinamento do layout 60/30/10, responsividade mobile-first e precisão de projeção/snapping nas junções de corredores em `apps/web/src/routing.js`.
   - Extração progressiva de lógica pura para `packages/core` e catálogos para `packages/data` conforme necessidade de reuso.
 

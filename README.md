@@ -51,8 +51,7 @@ O repositório segue uma organização modular em monorepo, separando a interfac
 Projeto-Tour-Virtual-pelo-Campus/
 ├── apps/
 │   └── web/                      # 🎨 Aplicação Web (Vite + OpenLayers + ES Modules)
-│       ├── public/data/          # 🧠 GeoJSONs e grafos offline exportados pelo PostGIS (Cenário B)
-│       ├── public/geojson/       # 🗺️ Plantas GeoJSON por andar (Térreo, 1º, 2º) e rótulos de blocos
+│       ├── public/data/          # 🧠 GeoJSONs por andar, rótulos de blocos e grafos offline (Cenário B)
 │       ├── src/                  # 🧭 Interface OpenLayers, seletores, estilos e roteamento no cliente
 │       └── index.html            # 📄 Estrutura semântica mobile-first
 ├── packages/
@@ -163,15 +162,15 @@ A capacitação da equipe acompanha diretamente as demandas reais do produto, co
 
 Principais decisões técnicas que sustentam o funcionamento real do **Tour Virtual pelo Campus**:
 
-| Tópico                     | Pergunta-Chave                                             | Solução Implementada no Projeto                                                                                                                                                                 |
-| :------------------------- | :--------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Origem via QR Code**     | _Como o sistema sabe onde o aluno está sem usar GPS?_      | Cada QR Code aponta para a URL da aplicação com parâmetros de consulta (`?polo=parangaba&origem=...`), lidos via `URLSearchParams` no carregamento.                                             |
-| **Multi-Campus**           | _Como o projeto suporta mais de uma unidade Estácio?_      | O arquivo `apps/web/src/campuses.js` centraliza o catálogo de campi (`parangaba`, `viacorpvs`), coordenadas base, andares e transições verticais.                                               |
-| **Representação Espacial** | _Como as plantas e corredores são armazenados e exibidos?_ | As plantas são exportadas em arquivos **GeoJSON** estáticos por pavimento (`andar_0_terreo.geojson`, `andar_1_primeiro.geojson`, `andar_2_segundo.geojson`) e renderizadas pelo **OpenLayers**. |
-| **Grafo de Navegação**     | _Como a rota é calculada sobre os corredores da planta?_   | O módulo `routing.js` extrai os segmentos de corredor, registra vértices únicos, divide junções em T por projeção geométrica e executa a busca do menor caminho.                                |
-| **Navegação Multiandar**   | _Como funcionam as rotas entre pavimentos diferentes?_     | As transições verticais (elevadores e escadas) conectam os andares no grafo, permitindo gerar trechos contínuos do andar de origem até o andar de destino.                                      |
-| **Acessibilidade (PCD)**   | _Como a rota evita escadas quando o modo PCD está ativo?_  | Cada transição vertical possui a propriedade booleana `acessivelPCD`; quando o filtro PCD está habilitado, escadas são descartadas e apenas elevadores/rampas entram no cálculo.                |
-| **Resiliência Offline**    | _Por que os mapas usam GeoJSON estático no front-end?_     | Para eliminar dependência de consultas contínuas ao banco em áreas de sinal instável no campus, garantindo carregamento rápido e previsível.                                                    |
+| Tópico                     | Pergunta-Chave                                             | Solução Implementada no Projeto                                                                                                                                                                                                                     |
+| :------------------------- | :--------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Origem via QR Code**     | _Como o sistema sabe onde o aluno está sem usar GPS?_      | Cada QR Code aponta para a URL da aplicação com parâmetros de consulta (`?polo=parangaba&origem=...`), lidos via `URLSearchParams` no carregamento.                                                                                                 |
+| **Multi-Campus**           | _Como o projeto suporta mais de uma unidade Estácio?_      | O arquivo `apps/web/src/campuses.js` centraliza o catálogo de campi (`parangaba`, `viacorpvs`), coordenadas base, andares e transições verticais.                                                                                                   |
+| **Representação Espacial** | _Como as plantas e corredores são armazenados e exibidos?_ | As plantas são exportadas em arquivos **GeoJSON** estáticos por pavimento em `apps/web/public/data/` (`campus_parangaba_p0.geojson`, `campus_parangaba_p1.geojson`, `campus_parangaba_p2.geojson`) e renderizadas pelo **OpenLayers** via `/data/`. |
+| **Grafo de Navegação**     | _Como a rota é calculada sobre os corredores da planta?_   | O módulo `routing.js` extrai os segmentos de corredor, registra vértices únicos, divide junções em T por projeção geométrica e executa a busca do menor caminho.                                                                                    |
+| **Navegação Multiandar**   | _Como funcionam as rotas entre pavimentos diferentes?_     | As transições verticais (elevadores e escadas) conectam os andares no grafo, permitindo gerar trechos contínuos do andar de origem até o andar de destino.                                                                                          |
+| **Acessibilidade (PCD)**   | _Como a rota evita escadas quando o modo PCD está ativo?_  | Cada transição vertical possui a propriedade booleana `acessivelPCD`; quando o filtro PCD está habilitado, escadas são descartadas e apenas elevadores/rampas entram no cálculo.                                                                    |
+| **Resiliência Offline**    | _Por que os mapas usam GeoJSON estático no front-end?_     | Para eliminar dependência de consultas contínuas ao banco em áreas de sinal instável no campus, garantindo carregamento rápido e previsível.                                                                                                        |
 
 ---
 

@@ -9,7 +9,7 @@ Este guia estabelece os padrões de engenharia, configuração de ambiente, gove
 ## 1. Configuração do Ambiente Local
 
 > [!IMPORTANT]
-> **Regra de Ouro da Camada de Dados (Cenário B):** Os integrantes das frentes de Front-end Web, Construção Esquelética dos Polos e Modelagem Geométrica **não precisam instalar PostgreSQL nem PostGIS**. O banco espacial opera apenas no ambiente de curadoria de dados (Paulo Henrique), que exporta os arquivos **GeoJSON** estáticos diretamente para [`apps/web/public/geojson/`](apps/web/public/geojson/).
+> **Regra de Ouro da Camada de Dados (Cenário B):** Os integrantes das frentes de Front-end Web, Construção Esquelética dos Polos e Modelagem Geométrica **não precisam instalar PostgreSQL nem PostGIS**. O banco espacial opera apenas no ambiente de curadoria de dados (Paulo Henrique), que exporta os arquivos **GeoJSON** e grafos estáticos diretamente para [`apps/web/public/data/`](apps/web/public/data/).
 
 ### ⚡ Opção A: Execução da Aplicação Web (Vite + OpenLayers) — Recomendado para Desenvolvimento
 
