@@ -2,16 +2,34 @@ import fs from 'fs';
 import path from 'path';
 
 const WEB_ROOT = path.resolve(import.meta.dir, 'apps/web');
+const DIST_ROOT = path.resolve(WEB_ROOT, 'dist');
+const PUBLIC_DATA_ROOT = path.resolve(WEB_ROOT, 'public/data');
+
 const BASE_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 };
 
 const ARQUIVOS_INTERNOS_BLOQUEADOS = new Set(['package.json', 'bun.lock', 'package-lock.json']);
 
+function estaDentroDe(caminho, base) {
+  return caminho === base || caminho.startsWith(`${base}${path.sep}`);
+}
+
+function possuiSegmentoInterno(base, caminhoResolvido) {
+  const segmentos = path.relative(base, caminhoResolvido).split(path.sep).filter(Boolean);
+  return segmentos.some(
+    (seg) =>
+      seg.startsWith('.') ||
+      seg === 'node_modules' ||
+      seg.startsWith('vite.config') ||
+      ARQUIVOS_INTERNOS_BLOQUEADOS.has(seg)
+  );
+}
+
 /**
- * Resolve uma rota HTTP para um caminho físico estritamente contido em `apps/web`,
- * bloqueando tentativas de Path Traversal (inclusive com `..` codificado em URL) e
- * arquivos internos de build/manifesto (dotfiles, `package.json`, `bun.lock`, `node_modules`).
+ * Resolve uma rota HTTP para um caminho físico estritamente contido no build de produção
+ * (`apps/web/dist`) ou na base de dados estática (`/data/*` -> `apps/web/public/data/*`),
+ * bloqueando Path Traversal (inclusive codificado em URL), null-byte e arquivos internos.
  *
  * @param {string} rawPathname Pathname da URL requisitada
  * @returns {{ valido: boolean, pathname: string, filePath?: string }} Resultado da resolução segura
@@ -30,26 +48,40 @@ export function resolverCaminhoSeguro(rawPathname) {
 
   const pathname = decodedPath === '/' ? '/index.html' : decodedPath;
   const relativePath = pathname.replace(/^\/+/, '');
-  const resolvedPath = path.resolve(WEB_ROOT, relativePath);
+  const distDisponivel = fs.existsSync(path.join(DIST_ROOT, 'index.html'));
 
-  const dentroDeWebRoot =
-    resolvedPath === WEB_ROOT || resolvedPath.startsWith(`${WEB_ROOT}${path.sep}`);
+  // Contrato canônico unificado entre Vite e servidor de produção: /data/*
+  if (pathname === '/data' || pathname.startsWith('/data/')) {
+    const subCaminho = pathname.replace(/^\/data\/?/, '');
+    const candidatoDist = path.resolve(DIST_ROOT, 'data', subCaminho);
+    const candidatoPublic = path.resolve(PUBLIC_DATA_ROOT, subCaminho);
 
-  if (!dentroDeWebRoot) {
-    return { valido: false, pathname };
+    if (
+      !estaDentroDe(candidatoDist, path.join(DIST_ROOT, 'data')) ||
+      !estaDentroDe(candidatoPublic, PUBLIC_DATA_ROOT)
+    ) {
+      return { valido: false, pathname };
+    }
+
+    if (
+      possuiSegmentoInterno(PUBLIC_DATA_ROOT, candidatoPublic) ||
+      possuiSegmentoInterno(path.join(DIST_ROOT, 'data'), candidatoDist)
+    ) {
+      return { valido: false, pathname };
+    }
+
+    const filePath =
+      distDisponivel && fs.existsSync(candidatoDist) && fs.statSync(candidatoDist).isFile()
+        ? candidatoDist
+        : candidatoPublic;
+
+    return { valido: true, pathname, filePath };
   }
 
-  const segmentos = path.relative(WEB_ROOT, resolvedPath).split(path.sep).filter(Boolean);
+  const raizAtiva = distDisponivel ? DIST_ROOT : WEB_ROOT;
+  const resolvedPath = path.resolve(raizAtiva, relativePath);
 
-  const ehInterno = segmentos.some(
-    (seg) =>
-      seg.startsWith('.') ||
-      seg === 'node_modules' ||
-      seg.startsWith('vite.config') ||
-      ARQUIVOS_INTERNOS_BLOQUEADOS.has(seg)
-  );
-
-  if (ehInterno) {
+  if (!estaDentroDe(resolvedPath, raizAtiva) || possuiSegmentoInterno(raizAtiva, resolvedPath)) {
     return { valido: false, pathname };
   }
 
@@ -60,10 +92,23 @@ function obterCacheControl(pathname) {
   if (pathname === '/index.html') {
     return 'no-store';
   }
-  if (pathname.startsWith('/public/data/') || pathname.startsWith('/public/geojson/')) {
+  if (pathname.startsWith('/data/')) {
     return 'public, max-age=3600, stale-while-revalidate=86400';
   }
+  if (pathname.startsWith('/assets/')) {
+    return 'public, max-age=31536000, immutable';
+  }
   return 'public, max-age=300';
+}
+
+function obterContentType(filePath, bunFile) {
+  if (filePath.endsWith('.geojson')) {
+    return 'application/geo+json; charset=utf-8';
+  }
+  if (bunFile.type) {
+    return bunFile.type;
+  }
+  return null;
 }
 
 /**
@@ -99,45 +144,12 @@ export async function handleRequest(req) {
   if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     const file = Bun.file(filePath);
     const headers = new Headers(BASE_SECURITY_HEADERS);
-    if (file.type) {
-      headers.set('Content-Type', file.type);
+    const contentType = obterContentType(filePath, file);
+    if (contentType) {
+      headers.set('Content-Type', contentType);
     }
     headers.set('Cache-Control', obterCacheControl(pathname));
     return new Response(file, { headers });
-  }
-
-  if (pathname === '/index.html') {
-    return new Response(
-      `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tour Virtual LTD — Ambiente Pronto</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0c0c0e; color: #f4f4f6; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-    .card { text-align: center; border: 1px solid rgba(255,255,255,0.1); padding: 2.5rem; border-radius: 12px; background: #141417; max-width: 480px; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
-    h1 { color: #ff2a2a; margin-top: 0; font-size: 1.5rem; }
-    p { color: #a1a1aa; line-height: 1.6; }
-    code { background: #202025; color: #fff; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.9em; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>🚀 LTD Parangaba — Tour Virtual</h1>
-    <p>Ambiente de desenvolvimento Bun & Docker ativo na porta ${Number(process.env.PORT) || 3000}.</p>
-    <p>Pronto para receber a interface da Sprint 1 em <code>apps/web/index.html</code>.</p>
-  </div>
-</body>
-</html>`,
-      {
-        headers: {
-          ...BASE_SECURITY_HEADERS,
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-store',
-        },
-      }
-    );
   }
 
   return new Response(
