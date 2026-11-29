@@ -3,6 +3,8 @@ dist
 build
 builds
 coverage
+playwright-report
+test-results
 .husky
 package-lock.json
 *.min.js
