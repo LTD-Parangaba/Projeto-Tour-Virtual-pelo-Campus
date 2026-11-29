@@ -1,8 +1,8 @@
+import 'ol/ol.css';
 import './css/base.css';
 import './css/layout.css';
 import './css/modal.css';
 import './css/mobile.css';
-import 'ol/ol.css';
 import Map from 'ol/Map';
 import View from 'ol/View';
 import Feature from 'ol/Feature';
@@ -11,14 +11,15 @@ import LineString from 'ol/geom/LineString';
 import VectorLayer from 'ol/layer/Vector';
 import VectorSource from 'ol/source/Vector';
 import GeoJSON from 'ol/format/GeoJSON';
+import { fromLonLat } from 'ol/proj';
 import { CAMPUSES, CAMPUS_PADRAO } from './campuses.js';
 import { normalizarTexto } from './constants.js';
 import { estiloPlanta, estiloRotulosBlocos, estiloUsuario, estiloRota } from './styles.js';
 import { planejarRotaCompleta } from './routing.js';
 import { criarControladorUI } from './ui.js';
 
-const hubSection = document.getElementById('hub-section');
-const mapSection = document.getElementById('map-section');
+const viewHome = document.getElementById('view-home');
+const viewMap = document.getElementById('view-map');
 const btnOrientation = document.getElementById('btn-toggle-orientation');
 
 const formatoGeoJSON = new GeoJSON({
@@ -31,6 +32,7 @@ let andarAtual = 0;
 let entradaEmbaixoAtiva = true;
 let destinoSelecionado = null;
 let rotaAtiva = null;
+let dadosCampusAtual = null;
 let origemAtual = {
   id: 'ENTRADA',
   rotulo: 'Entrada Principal (Catracas)',
@@ -78,26 +80,25 @@ function animarView(opcoes) {
   map.getView().animate({ ...opcoes, duration: duracao });
 }
 
-function abrirMapaNoMobile() {
-  map.updateSize();
-  if (window.innerWidth <= 768 && mapSection) {
-    mapSection.scrollIntoView({
-      behavior: ui.isAnimacaoReduzida() ? 'auto' : 'smooth',
-      block: 'start',
-    });
-    setTimeout(() => {
-      map.updateSize();
-      map.renderSync();
-    }, 150);
+function abrirMapaSobDemanda() {
+  if (viewHome) {
+    viewHome.hidden = true;
   }
+  if (viewMap) {
+    viewMap.hidden = false;
+  }
+  requestAnimationFrame(() => {
+    map.updateSize();
+    map.renderSync();
+  });
 }
 
-function fecharMapaNoMobile() {
-  if (hubSection) {
-    hubSection.scrollIntoView({
-      behavior: ui.isAnimacaoReduzida() ? 'auto' : 'smooth',
-      block: 'start',
-    });
+function voltarParaHome() {
+  if (viewMap) {
+    viewMap.hidden = true;
+  }
+  if (viewHome) {
+    viewHome.hidden = false;
   }
 }
 
@@ -117,24 +118,86 @@ async function lerGeoJSONSeguro(url) {
   }
 }
 
+function normalizarCoordParaMapa(coord) {
+  if (!Array.isArray(coord) || coord.length < 2) {
+    return null;
+  }
+  const [x, y] = coord;
+  if (typeof x !== 'number' || typeof y !== 'number') {
+    return null;
+  }
+  return Math.abs(x) <= 180 && Math.abs(y) <= 90 ? fromLonLat([x, y]) : [x, y];
+}
+
+async function lerGrafoSeguro(url) {
+  if (!url) {
+    return null;
+  }
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      return null;
+    }
+    const texto = await resp.text();
+    if (texto.trim().startsWith('<')) {
+      return null;
+    }
+    const bruto = JSON.parse(texto);
+    if (!Array.isArray(bruto?.pontos) || !Array.isArray(bruto?.conexoes)) {
+      return null;
+    }
+
+    const pontos = bruto.pontos.map((p) => {
+      const coordBruta =
+        p.coord ||
+        (typeof p.lon === 'number' && typeof p.lat === 'number' ? [p.lon, p.lat] : null) ||
+        (typeof p.lng === 'number' && typeof p.lat === 'number' ? [p.lng, p.lat] : null);
+      return {
+        ...p,
+        coord: normalizarCoordParaMapa(coordBruta),
+      };
+    });
+
+    return {
+      ...bruto,
+      pontos,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function renderizarRotaNoAndar(andar) {
   sourceRota.clear();
-  if (!rotaAtiva) {
+  if (!rotaAtiva || rotaAtiva.sucesso === false) {
     return;
   }
 
-  const { origem, destino, transicao, trechosPorAndar, direcao } = rotaAtiva;
-  const coordsTrecho = trechosPorAndar[andar];
+  const { origem, destino, transicao, etapas, trechosPorAndar, direcao } = rotaAtiva;
+
+  let coordsTrecho = null;
+
+  if (trechosPorAndar && trechosPorAndar[andar]?.length >= 2) {
+    coordsTrecho = trechosPorAndar[andar];
+  } else if (Array.isArray(etapas) && etapas.length > 0) {
+    const coordsEtapaAndar = etapas
+      .filter((e) => e.andar === andar && e.coord && e.conectado !== false)
+      .map((e) => e.coord);
+
+    if (coordsEtapaAndar.length >= 2) {
+      coordsTrecho = coordsEtapaAndar;
+    }
+  }
 
   if (coordsTrecho && coordsTrecho.length >= 2) {
     sourceRota.addFeature(new Feature({ geometry: new LineString(coordsTrecho) }));
   }
 
-  if (transicao && (andar === origem.andar || andar === destino.andar)) {
+  if (transicao?.coord && (andar === origem.andar || andar === destino.andar)) {
     const acaoTexto =
       andar === origem.andar
-        ? `${direcao} via ${transicao.rotulo}`
-        : `Chegada (${transicao.rotulo})`;
+        ? `${direcao} via ${transicao.rotulo || transicao.nome || 'Acesso'}`
+        : `Chegada (${transicao.rotulo || transicao.nome || 'Acesso'})`;
 
     sourceRota.addFeature(
       new Feature({
@@ -145,7 +208,7 @@ function renderizarRotaNoAndar(andar) {
     );
   }
 
-  if (andar === destino.andar) {
+  if (andar === destino.andar && destino.coord) {
     sourceRota.addFeature(
       new Feature({
         geometry: new Point(destino.coord),
@@ -177,10 +240,10 @@ const ui = criarControladorUI({
     }
     camadaRota.changed();
   },
-  onAbrirMapaMobile: abrirMapaNoMobile,
-  onFecharMapaMobile: fecharMapaNoMobile,
+  onAbrirMapaMobile: abrirMapaSobDemanda,
+  onFecharMapaMobile: voltarParaHome,
   onSelecionarBloco: (bloco) => {
-    abrirMapaNoMobile();
+    abrirMapaSobDemanda();
     selecionarAndar(bloco.andarFoco, false);
     const refLocal = catalogoLocais.find(
       (c) =>
@@ -203,11 +266,13 @@ function selecionarAndar(numeroAndar, ajustarZoomRota = false) {
   ui.atualizarEstadoAndarUI(numeroAndar);
 
   if (ajustarZoomRota && sourceRota.getFeatures().length > 0) {
-    map.updateSize();
-    map.getView().fit(sourceRota.getExtent(), {
-      padding: [95, 45, 70, 45],
-      maxZoom: 20.4,
-      duration: ui.isAnimacaoReduzida() ? 0 : 450,
+    requestAnimationFrame(() => {
+      map.updateSize();
+      map.getView().fit(sourceRota.getExtent(), {
+        padding: [95, 45, 70, 45],
+        maxZoom: 20.4,
+        duration: ui.isAnimacaoReduzida() ? 0 : 450,
+      });
     });
   }
 }
@@ -223,21 +288,64 @@ function definirOrigem(local) {
   animarView({ center: local.coord, zoom: 20, duration: 400 });
 }
 
+function resolverIdNoGrafo(local) {
+  if (!local || !dadosCampusAtual?.pontos) {
+    return local?.id;
+  }
+  const pontos = dadosCampusAtual.pontos;
+  if (local.id === 'ENTRADA') {
+    const entradaNoGrafo = pontos.find(
+      (p) =>
+        normalizarTexto(p.id) === 'par-t-entrada' ||
+        normalizarTexto(p.id) === 'par-t-portaria' ||
+        /entrada|portaria/i.test(normalizarTexto(p.nome || p.id))
+    );
+    return entradaNoGrafo ? entradaNoGrafo.id : local.id;
+  }
+  const exato = pontos.find((p) => p.id === local.id);
+  return exato ? exato.id : local.id;
+}
+
 function tracarRotaPara(local) {
   if (!local) {
     return;
   }
   destinoSelecionado = local;
-  rotaAtiva = planejarRotaCompleta({
-    origem: origemAtual,
-    destino: local,
+
+  const origemComIdGrafo = {
+    ...origemAtual,
+    id: resolverIdNoGrafo(origemAtual),
+  };
+  const destinoComIdGrafo = {
+    ...local,
+    id: resolverIdNoGrafo(local),
+  };
+
+  const resultado = planejarRotaCompleta({
+    origem: origemComIdGrafo,
+    destino: destinoComIdGrafo,
     modoPCD: ui.isModoPCD(),
+    dadosCampus: dadosCampusAtual,
     segmentosCorredorPorAndar,
     catalogoLocais,
     transicoesVerticais: campusAtual.transicoesVerticais,
   });
 
-  ui.exibirRotaNaUI(rotaAtiva);
+  if (resultado.sucesso === false) {
+    rotaAtiva = null;
+    sourceRota.clear();
+    ui.exibirErroRota(resultado.erro || 'Não foi possível traçar a rota.');
+    return;
+  }
+
+  rotaAtiva = resultado;
+
+  const passosParaUI =
+    Array.isArray(resultado.etapas) && resultado.etapas.length > 0
+      ? resultado.etapas
+      : resultado.passos || [];
+
+  ui.exibirRotaNaUI({ ...resultado, passos: passosParaUI });
   selecionarAndar(origemAtual.andar, true);
 }
 
@@ -247,6 +355,7 @@ function limparRota() {
   sourceRota.clear();
   ui.resetarRotaUI();
   selecionarAndar(origemAtual.andar);
+  voltarParaHome();
 }
 
 function buscarLocalPorChave(termo) {
@@ -278,6 +387,7 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
   campusAtual = CAMPUSES[campusId] || CAMPUSES[CAMPUS_PADRAO];
   rotaAtiva = null;
   destinoSelecionado = null;
+  dadosCampusAtual = null;
   sourceRota.clear();
   catalogoLocais.length = 0;
   origensQROcultas.length = 0;
@@ -290,6 +400,7 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
   Object.keys(segmentosCorredorPorAndar).forEach((k) => delete segmentosCorredorPorAndar[k]);
 
   ui.configurarCampusNaUI(campusAtual);
+  dadosCampusAtual = await lerGrafoSeguro(campusAtual.urlGrafo);
 
   let totalFeicoes = 0;
 
@@ -438,6 +549,7 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
     const locOrigem = buscarLocalPorChave(opcoesIniciais.origem);
     if (locOrigem) {
       definirOrigem(locOrigem);
+      abrirMapaSobDemanda();
     }
   }
   if (opcoesIniciais.destino) {
@@ -500,6 +612,6 @@ if (params.get('pcd') === '1' || params.get('pcd') === 'true') {
 }
 
 carregarCampus(params.get('campus') || params.get('polo') || CAMPUS_PADRAO, {
-  origem: params.get('origem'),
+  origem: params.get('origem') || params.get('loc'),
   destino: params.get('destino'),
 });

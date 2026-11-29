@@ -26,6 +26,7 @@ export const CAMPUSES = {
       },
     ],
     urlBlocos: '/data/09_rotulos_blocos.geojson',
+    urlGrafo: '/data/grafo_parangaba_completo.json',
     blocos: [
       {
         id: 'bloco-a',
@@ -135,6 +136,7 @@ export const CAMPUSES = {
       { id: 2, label: '2º andar', url: '/data/viacorpvs/campus_viacorpvs_p2.geojson' },
     ],
     urlBlocos: '/data/viacorpvs/09_rotulos_blocos.geojson',
+    urlGrafo: '/data/viacorpvs/grafo_viacorpvs_completo.json',
     blocos: [],
     transicoesVerticais: [],
   },

@@ -1,13 +1,22 @@
 :root {
-  --bg-dominant: #ffffff;
-  --bg-secondary: #f0fdf4;
-  --bg-secondary-hover: #dcfce7;
-  --accent-primary: #059669;
-  --accent-hover: #047857;
-  --text-primary: #0f172a;
+  /* Paleta Oficial Estácio (#1450c8 / #0099a8) + LTD (#072840 / #009670) */
+  --estacio-blue: #1450c8;
+  --estacio-blue-dark: #0f3fa1;
+  --estacio-cyan: #0099a8;
+  --ltd-navy: #072840;
+  --ltd-emerald: #009670;
+  --ltd-mint: #12b886;
+
+  --bg-dominant: #f8fafc;
+  --bg-secondary: #eff6ff;
+  --bg-secondary-hover: #dbeafe;
+  --accent-primary: #1450c8;
+  --accent-hover: #072840;
+  --accent-secondary: #009670;
+  --text-primary: #072840;
   --text-secondary: #475569;
   --border-primary: #cbd5e1;
-  --border-secondary: #bbf7d0;
+  --border-secondary: #bfdbfe;
   --surface-card: #ffffff;
 }
 
@@ -63,21 +72,22 @@ html,
   flex-direction: column;
 }
 
-/* HEADER */
+/* HEADER INSTITUCIONAL (Estácio + LTD) */
 .header-institucional {
-  height: 64px;
+  height: 60px;
   padding: 0 1.25rem;
-  background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+  background: linear-gradient(125deg, #072840 0%, #1450c8 68%, #00827f 100%);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
   z-index: 30;
+  border-bottom: 1px solid rgba(18, 184, 134, 0.35);
 }
 
 .header-subtitle {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.85;
@@ -85,7 +95,7 @@ html,
 }
 
 .header-title {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: 0.03em;
 }
@@ -94,17 +104,18 @@ html,
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: rgba(7, 40, 64, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
-  padding: 0.35rem 0.85rem;
+  padding: 0.32rem 0.8rem;
 }
 
 .status-dot-green {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #34d399;
+  background-color: #12b886;
+  box-shadow: 0 0 8px rgba(18, 184, 134, 0.8);
   flex-shrink: 0;
 }
 
@@ -112,14 +123,14 @@ html,
   background: transparent;
   border: none;
   color: #ffffff;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
   outline: none;
 }
 
 .campus-select-native option {
-  color: #0f172a;
+  color: #072840;
   background: #ffffff;
 }
 
@@ -154,13 +165,13 @@ html,
 }
 
 .btn-settings-icon {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background-color: rgba(7, 40, 64, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
-  font-size: 1.05rem;
+  font-size: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -169,36 +180,37 @@ html,
 }
 
 .btn-settings-icon:hover {
-  background-color: rgba(255, 255, 255, 0.28);
+  background-color: rgba(18, 184, 134, 0.3);
 }
 
-/* MODO NOTURNO (60% Ardósia Profundo / 30% Ardósia Elevado / 10% Esmeralda) */
+/* MODO NOTURNO (Marinho LTD #072840 + Azul Estácio #3b82f6 + Esmeralda LTD #12b886) */
 [data-theme='dark'] {
-  --bg-dominant: #0b1120;
-  --bg-secondary: #151e32;
-  --bg-secondary-hover: #1e293b;
-  --accent-primary: #10b981;
-  --accent-hover: #059669;
+  --bg-dominant: #061829;
+  --bg-secondary: #0c263f;
+  --bg-secondary-hover: #133556;
+  --accent-primary: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-secondary: #12b886;
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --border-primary: #26334d;
-  --border-secondary: #1e293b;
-  --surface-card: #131c31;
+  --border-primary: #1b3b5a;
+  --border-secondary: #163350;
+  --surface-card: #0a2036;
 }
 
 [data-theme='dark'] .header-institucional {
-  background: #0f172a;
-  border-bottom: 1px solid #1e293b;
+  background: linear-gradient(125deg, #051322 0%, #0b2d5e 75%, #064e3b 100%);
+  border-bottom: 1px solid #1b3b5a;
 }
 
 [data-theme='dark'] .mobile-campus-pill,
 [data-theme='dark'] .btn-settings-icon {
-  background-color: #151e32;
-  border-color: #26334d;
+  background-color: rgba(12, 38, 63, 0.85);
+  border-color: #1e4366;
 }
 
 [data-theme='dark'] .campus-select-native option {
-  background-color: #0f172a;
+  background-color: #072840;
   color: #f8fafc;
 }
 
@@ -206,35 +218,35 @@ html,
 [data-contrast='reinforced'] {
   --text-secondary: #1e293b;
   --border-primary: #475569;
-  --border-secondary: #10b981;
+  --border-secondary: #1450c8;
 }
 
 [data-theme='dark'][data-contrast='reinforced'] {
   --text-secondary: #cbd5e1;
   --border-primary: #64748b;
-  --border-secondary: #10b981;
+  --border-secondary: #3b82f6;
 }
 
 [data-contrast='high'] {
   --bg-dominant: #ffffff;
-  --bg-secondary: #ecfdf5;
+  --bg-secondary: #eff6ff;
   --text-primary: #000000;
   --text-secondary: #000000;
   --border-primary: #000000;
-  --border-secondary: #065f46;
+  --border-secondary: #1450c8;
   --surface-card: #ffffff;
-  --accent-primary: #047857;
+  --accent-primary: #1450c8;
 }
 
 [data-theme='dark'][data-contrast='high'] {
   --bg-dominant: #000000;
-  --bg-secondary: #0a1914;
+  --bg-secondary: #07192e;
   --text-primary: #ffffff;
   --text-secondary: #ffffff;
-  --border-primary: #34d399;
-  --border-secondary: #34d399;
+  --border-primary: #38bdf8;
+  --border-secondary: #38bdf8;
   --surface-card: #000000;
-  --accent-primary: #34d399;
+  --accent-primary: #38bdf8;
 }
 
 [data-contrast='high'] .card-box,

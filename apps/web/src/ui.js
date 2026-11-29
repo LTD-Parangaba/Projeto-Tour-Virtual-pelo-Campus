@@ -21,6 +21,24 @@ const LABELS_CONTRASTE = {
   high: 'Alto',
 };
 
+function criarElemento(tag, { className, text, attrs } = {}) {
+  const el = document.createElement(tag);
+  if (className) {
+    el.className = className;
+  }
+  if (text !== undefined && text !== null) {
+    el.textContent = String(text);
+  }
+  if (attrs) {
+    Object.entries(attrs).forEach(([chave, valor]) => {
+      if (valor !== undefined && valor !== null) {
+        el.setAttribute(chave, String(valor));
+      }
+    });
+  }
+  return el;
+}
+
 export function criarControladorUI({
   catalogoLocais,
   getEstado,
@@ -40,6 +58,7 @@ export function criarControladorUI({
   const originSelect = document.getElementById('origin-select');
   const originCardBox = document.getElementById('origin-card-box');
   const floorGrid = document.getElementById('floor-grid');
+  const floorGridMap = document.getElementById('floor-grid-map');
   const mobileFloorGrid = document.getElementById('mobile-floor-grid');
   const mobileBlocksGrid = document.getElementById('mobile-blocks-grid');
   const mobileBlocksCount = document.getElementById('mobile-blocks-count');
@@ -53,6 +72,12 @@ export function criarControladorUI({
   const contrastLabel = document.getElementById('contrast-label');
   const settingsModal = document.getElementById('settings-modal');
 
+  const routePillBar = document.getElementById('route-pill-bar');
+  const routePillOrigem = document.getElementById('route-pill-origem');
+  const routePillDestino = document.getElementById('route-pill-destino');
+  const btnEditRoute = document.getElementById('btn-edit-route');
+  const btnBackHome = document.getElementById('btn-back-home');
+
   const routeStatus = document.getElementById('route-status');
   const routeDesc = document.getElementById('route-desc');
   const routeMetrics = document.getElementById('route-metrics');
@@ -60,6 +85,16 @@ export function criarControladorUI({
   const metricTime = document.getElementById('metric-time');
   const metricFloor = document.getElementById('metric-floor');
   const routeStepsList = document.getElementById('route-steps');
+
+  const routeStepper = document.getElementById('route-stepper');
+  const stepperCounter = document.getElementById('stepper-counter');
+  const stepperDots = document.getElementById('stepper-dots');
+  const stepperBadge = document.getElementById('stepper-badge');
+  const stepperTitle = document.getElementById('stepper-title');
+  const stepperDetail = document.getElementById('stepper-detail');
+  const btnStepPrev = document.getElementById('btn-step-prev');
+  const btnStepNext = document.getElementById('btn-step-next');
+
   const btnClearRoute = document.getElementById('btn-clear-route');
   const btnSwitchRouteFloor = document.getElementById('btn-switch-route-floor');
   const searchInput = document.getElementById('search-input');
@@ -68,6 +103,8 @@ export function criarControladorUI({
   const mapWatermark = document.querySelector('.map-watermark span');
 
   let configAtual = carregarConfiguracoes();
+  let passosAtivos = [];
+  let indicePassoAtual = 0;
 
   function carregarConfiguracoes() {
     try {
@@ -135,6 +172,25 @@ export function criarControladorUI({
 
   aplicarConfiguracoesNaTela();
 
+  function preencherBotoesAndar(container, andares) {
+    if (!container) {
+      return;
+    }
+    container.replaceChildren();
+    andares.forEach((andar, idx) => {
+      const btn = criarElemento('button', {
+        className: `btn-floor ${idx === 0 ? 'active' : ''}`,
+        text: andar.label,
+        attrs: { type: 'button', 'data-floor': andar.id },
+      });
+      btn.addEventListener('click', () => {
+        const { rotaAtiva } = getEstado();
+        onSelecionarAndar(Number(andar.id), Boolean(rotaAtiva));
+      });
+      container.appendChild(btn);
+    });
+  }
+
   function configurarCampusNaUI(campus) {
     if (campusSelect) {
       campusSelect.value = campus.id;
@@ -143,24 +199,9 @@ export function criarControladorUI({
       mapWatermark.textContent = campus.watermark;
     }
 
-    const botoesHTML = campus.andares
-      .map(
-        (andar, idx) =>
-          `<button type="button" class="btn-floor ${idx === 0 ? 'active' : ''}" data-floor="${andar.id}">${andar.label}</button>`
-      )
-      .join('');
-
-    floorGrid.innerHTML = botoesHTML;
-    if (mobileFloorGrid) {
-      mobileFloorGrid.innerHTML = botoesHTML;
-    }
-
-    document.querySelectorAll('.btn-floor').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const { rotaAtiva } = getEstado();
-        onSelecionarAndar(Number(btn.dataset.floor), Boolean(rotaAtiva));
-      });
-    });
+    preencherBotoesAndar(floorGrid, campus.andares);
+    preencherBotoesAndar(floorGridMap, campus.andares);
+    preencherBotoesAndar(mobileFloorGrid, campus.andares);
 
     if (mobileBlocksGrid) {
       const blocos = campus.blocos || [];
@@ -169,27 +210,28 @@ export function criarControladorUI({
           blocos.length > 0 ? `Mapa e ${blocos.length} blocos` : 'Explorar planta';
       }
 
-      mobileBlocksGrid.innerHTML = blocos
-        .map(
-          (bloco, idx) => `
-          <button type="button" class="block-card" data-bloco-idx="${idx}">
-            <div class="block-card-top">
-              <span class="block-card-title">${bloco.nome}</span>
-              <span class="block-card-badge">${bloco.badge}</span>
-            </div>
-            <span class="block-card-desc">${bloco.descricao}</span>
-          </button>
-        `
-        )
-        .join('');
-
-      mobileBlocksGrid.querySelectorAll('.block-card').forEach((card) => {
+      mobileBlocksGrid.replaceChildren();
+      blocos.forEach((bloco, idx) => {
+        const card = criarElemento('button', {
+          className: 'block-card',
+          attrs: { type: 'button', 'data-bloco-idx': idx },
+        });
+        const top = criarElemento('div', { className: 'block-card-top' });
+        top.append(
+          criarElemento('span', { className: 'block-card-title', text: bloco.nome }),
+          criarElemento('span', { className: 'block-card-badge', text: bloco.badge })
+        );
+        const desc = criarElemento('span', {
+          className: 'block-card-desc',
+          text: bloco.descricao,
+        });
+        card.append(top, desc);
         card.addEventListener('click', () => {
-          const bloco = blocos[Number(card.dataset.blocoIdx)];
-          if (bloco && onSelecionarBloco) {
+          if (onSelecionarBloco) {
             onSelecionarBloco(bloco);
           }
         });
+        mobileBlocksGrid.appendChild(card);
       });
     }
   }
@@ -207,14 +249,24 @@ export function criarControladorUI({
       })
       .sort((a, b) => a.andar - b.andar || a.rotulo.localeCompare(b.rotulo));
 
-    originSelect.innerHTML =
-      `<option value="ENTRADA">📍 Entrada Principal (Catracas — Térreo)</option>` +
-      ordenados
-        .map(
-          (item) =>
-            `<option value="${item.id}">${item.rotulo} (${NOMES_ANDARES[item.andar] || `${item.andar}º Andar`})</option>`
-        )
-        .join('');
+    originSelect.replaceChildren();
+    originSelect.appendChild(
+      criarElemento('option', {
+        text: '📍 Entrada Principal (Catracas — Térreo)',
+        attrs: { value: 'ENTRADA' },
+      })
+    );
+
+    ordenados.forEach((item) => {
+      const nomeAndar = NOMES_ANDARES[item.andar] || `${item.andar}º Andar`;
+      originSelect.appendChild(
+        criarElemento('option', {
+          text: `${item.rotulo} (${nomeAndar})`,
+          attrs: { value: item.id },
+        })
+      );
+    });
+
     originSelect.value = 'ENTRADA';
   }
 
@@ -237,49 +289,155 @@ export function criarControladorUI({
     }
   }
 
-  function renderizarPassosRota(passos) {
-    if (!routeStepsList) {
+  function atualizarPilulaRota(origem, destino) {
+    if (!routePillBar) {
+      return;
+    }
+    if (!origem || !destino) {
+      routePillBar.hidden = true;
+      return;
+    }
+    if (routePillOrigem) {
+      routePillOrigem.textContent = origem.rotulo;
+    }
+    if (routePillDestino) {
+      routePillDestino.textContent = destino.rotulo;
+    }
+    routePillBar.hidden = false;
+  }
+
+  function irParaEtapa(indice, sincronizarMapa = true) {
+    if (!passosAtivos.length || !routeStepper) {
       return;
     }
 
-    routeStepsList.innerHTML = passos
-      .map(
-        (passo, idx) => `
-        <li class="route-step-item" data-step-idx="${idx}">
-          <span class="step-badge">${idx + 1}</span>
-          <div class="step-content">
-            <span class="step-title">${passo.titulo}</span>
-            <span class="step-detail">${passo.detalhe}</span>
-          </div>
-        </li>
-      `
-      )
-      .join('');
+    indicePassoAtual = Math.max(0, Math.min(indice, passosAtivos.length - 1));
+    const passo = passosAtivos[indicePassoAtual];
 
-    routeStepsList.hidden = false;
+    if (stepperCounter) {
+      stepperCounter.textContent = `Etapa ${indicePassoAtual + 1} de ${passosAtivos.length}`;
+    }
+    if (stepperBadge) {
+      stepperBadge.textContent = String(indicePassoAtual + 1);
+    }
+    if (stepperTitle) {
+      stepperTitle.textContent = passo.titulo;
+    }
+    if (stepperDetail) {
+      stepperDetail.textContent = passo.detalhe;
+    }
 
-    routeStepsList.querySelectorAll('.route-step-item').forEach((el) => {
-      el.addEventListener('click', () => {
-        const passo = passos[Number(el.dataset.stepIdx)];
-        if (!passo) {
-          return;
-        }
-        if (onAbrirMapaMobile) {
-          onAbrirMapaMobile();
-        }
-        onSelecionarAndar(passo.andar, false);
-        onFocarCoordenada(passo.coord, 20.5);
+    if (stepperDots) {
+      stepperDots.replaceChildren();
+      passosAtivos.forEach((_, idx) => {
+        const dot = criarElemento('button', {
+          className: `stepper-dot ${idx === indicePassoAtual ? 'active' : ''}`,
+          attrs: {
+            type: 'button',
+            'aria-label': `Ir para etapa ${idx + 1}`,
+          },
+        });
+        dot.addEventListener('click', () => irParaEtapa(idx, true));
+        stepperDots.appendChild(dot);
       });
+    }
+
+    if (btnStepPrev) {
+      btnStepPrev.disabled = indicePassoAtual === 0;
+    }
+    if (btnStepNext) {
+      const ultima = indicePassoAtual === passosAtivos.length - 1;
+      btnStepNext.textContent = ultima ? '✔ Chegou' : 'Próximo →';
+      btnStepNext.disabled = ultima;
+    }
+
+    if (sincronizarMapa) {
+      if (onAbrirMapaMobile) {
+        onAbrirMapaMobile();
+      }
+      if (typeof passo.andar === 'number') {
+        onSelecionarAndar(passo.andar, false);
+      }
+      if (passo.coord) {
+        onFocarCoordenada(passo.coord, 20.4);
+      }
+    }
+  }
+
+  function renderizarPassosRota(passos) {
+    passosAtivos = Array.isArray(passos) ? passos : [];
+    indicePassoAtual = 0;
+
+    if (routeStepsList) {
+      routeStepsList.replaceChildren();
+      routeStepsList.hidden = true;
+    }
+
+    if (!routeStepper || passosAtivos.length === 0) {
+      if (routeStepper) {
+        routeStepper.hidden = true;
+      }
+      return;
+    }
+
+    routeStepper.hidden = false;
+    irParaEtapa(0, false);
+  }
+
+  if (btnStepPrev) {
+    btnStepPrev.addEventListener('click', () => {
+      irParaEtapa(indicePassoAtual - 1, true);
     });
   }
 
+  if (btnStepNext) {
+    btnStepNext.addEventListener('click', () => {
+      irParaEtapa(indicePassoAtual + 1, true);
+    });
+  }
+
+  function exibirErroRota(mensagemErro) {
+    const { origemAtual, destinoSelecionado } = getEstado();
+    atualizarPilulaRota(origemAtual, destinoSelecionado);
+    passosAtivos = [];
+
+    if (routeMetrics) {
+      routeMetrics.hidden = true;
+    }
+    if (routeStepper) {
+      routeStepper.hidden = true;
+    }
+    if (routeStepsList) {
+      routeStepsList.replaceChildren();
+      routeStepsList.hidden = true;
+    }
+    if (btnClearRoute) {
+      btnClearRoute.hidden = false;
+    }
+    if (routeStatus) {
+      routeStatus.textContent = '⚠ Rota indisponível';
+    }
+    if (routeDesc) {
+      routeDesc.textContent = mensagemErro || 'Não foi possível traçar a rota.';
+    }
+    if (onAbrirMapaMobile) {
+      onAbrirMapaMobile();
+    }
+  }
+
   function exibirRotaNaUI(rotaAtiva) {
-    const { origem, destino, transicao, direcao, modoPCD, metros, minutos, passos } = rotaAtiva;
+    if (!rotaAtiva || rotaAtiva.sucesso === false) {
+      exibirErroRota(rotaAtiva?.erro);
+      return;
+    }
+
+    const { origem, destino, modoPCD, metros, minutos, etapas, passos } = rotaAtiva;
+    const etapasExibicao = Array.isArray(etapas) && etapas.length > 0 ? etapas : passos || [];
+
+    atualizarPilulaRota(origem, destino);
 
     routeStatus.textContent = modoPCD ? '♿ Rota Acessível PCD' : 'Rota Traçada';
-    routeDesc.textContent = transicao
-      ? `De ${origem.rotulo} → ${direcao} via ${transicao.rotulo} até ${destino.nome}.`
-      : `De ${origem.rotulo} até ${destino.nome}.`;
+    routeDesc.textContent = `Passe os cards abaixo para acompanhar cada trecho até ${destino.nome}.`;
 
     metricDistance.textContent = `${metros} m`;
     metricTime.textContent = `~${minutos} min`;
@@ -290,7 +448,7 @@ export function criarControladorUI({
 
     routeMetrics.hidden = false;
     btnClearRoute.hidden = false;
-    renderizarPassosRota(passos);
+    renderizarPassosRota(etapasExibicao);
 
     if (onAbrirMapaMobile) {
       onAbrirMapaMobile();
@@ -301,7 +459,15 @@ export function criarControladorUI({
     searchInput.value = '';
     btnClearSearch.hidden = true;
     routeMetrics.hidden = true;
+    passosAtivos = [];
+    if (routePillBar) {
+      routePillBar.hidden = true;
+    }
+    if (routeStepper) {
+      routeStepper.hidden = true;
+    }
     if (routeStepsList) {
+      routeStepsList.replaceChildren();
       routeStepsList.hidden = true;
     }
     btnClearRoute.hidden = true;
@@ -317,7 +483,7 @@ export function criarControladorUI({
 
     if (!q) {
       searchResults.hidden = true;
-      searchResults.innerHTML = '';
+      searchResults.replaceChildren();
       return;
     }
 
@@ -334,36 +500,40 @@ export function criarControladorUI({
       })
       .slice(0, 8);
 
+    searchResults.replaceChildren();
+
     if (filtrados.length === 0) {
-      searchResults.innerHTML = `<li class="search-item"><span>Nenhum local encontrado</span></li>`;
+      const vazio = criarElemento('li', { className: 'search-item' });
+      vazio.appendChild(criarElemento('span', { text: 'Nenhum local encontrado' }));
+      searchResults.appendChild(vazio);
       searchResults.hidden = false;
       return;
     }
 
-    searchResults.innerHTML = filtrados
-      .map(
-        (item, idx) => `
-        <li class="search-item" data-idx="${idx}">
-          <span>${item.rotulo}</span>
-          <span class="search-item-badge">${NOMES_ANDARES[item.andar]}</span>
-        </li>
-      `
-      )
-      .join('');
+    filtrados.forEach((item, idx) => {
+      const li = criarElemento('li', {
+        className: 'search-item',
+        attrs: { 'data-idx': idx },
+      });
+      li.append(
+        criarElemento('span', { text: item.rotulo }),
+        criarElemento('span', {
+          className: 'search-item-badge',
+          text: NOMES_ANDARES[item.andar] || `${item.andar}º Andar`,
+        })
+      );
+      li.addEventListener('click', () => {
+        searchInput.value = item.rotulo;
+        searchResults.hidden = true;
+        onTracarRota(item);
+      });
+      searchResults.appendChild(li);
+    });
 
     searchResults.hidden = false;
-
-    searchResults.querySelectorAll('.search-item[data-idx]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const escolhido = filtrados[Number(el.dataset.idx)];
-        searchInput.value = escolhido.rotulo;
-        searchResults.hidden = true;
-        onTracarRota(escolhido);
-      });
-    });
   }
 
-  // Eventos Gerais e Mobile Hub
+  // Eventos Gerais e Navegação Home <-> Mapa
   if (campusSelect) {
     campusSelect.addEventListener('change', () => {
       onTrocarCampus(campusSelect.value);
@@ -373,7 +543,8 @@ export function criarControladorUI({
   const btnToggleOriginDrawer = document.getElementById('btn-toggle-origin-drawer');
   if (btnToggleOriginDrawer && originCardBox) {
     btnToggleOriginDrawer.addEventListener('click', () => {
-      originCardBox.classList.toggle('is-open');
+      originCardBox.classList.remove('is-collapsed');
+      originSelect.focus();
     });
   }
 
@@ -391,6 +562,17 @@ export function criarControladorUI({
   const btnMobileBackHub = document.getElementById('btn-mobile-back-hub');
   if (btnMobileBackHub && onFecharMapaMobile) {
     btnMobileBackHub.addEventListener('click', onFecharMapaMobile);
+  }
+
+  if (btnBackHome && onFecharMapaMobile) {
+    btnBackHome.addEventListener('click', onFecharMapaMobile);
+  }
+
+  if (btnEditRoute && onFecharMapaMobile) {
+    btnEditRoute.addEventListener('click', () => {
+      onFecharMapaMobile();
+      searchInput.focus();
+    });
   }
 
   // Modal de Configurações
@@ -591,18 +773,12 @@ export function criarControladorUI({
       routeStatus.textContent = 'Destino não encontrado';
       routeDesc.textContent = `Nenhum local encontrado para "${texto}". Selecione um item da lista de busca.`;
       renderizarSugestoes(texto);
-      if (onFecharMapaMobile && window.innerWidth <= 768) {
-        onFecharMapaMobile();
-      }
       searchInput.focus();
       return;
     }
 
     routeStatus.textContent = 'Selecione um destino';
     routeDesc.textContent = 'Digite uma sala, bloco ou serviço na busca acima para traçar a rota.';
-    if (onFecharMapaMobile && window.innerWidth <= 768) {
-      onFecharMapaMobile();
-    }
     searchInput.focus();
   }
 
@@ -678,6 +854,7 @@ export function criarControladorUI({
     configurarCampusNaUI,
     atualizarSelectOrigem,
     atualizarEstadoAndarUI,
+    exibirErroRota,
     exibirRotaNaUI,
     resetarRotaUI,
     setTextoBusca: (texto) => {
