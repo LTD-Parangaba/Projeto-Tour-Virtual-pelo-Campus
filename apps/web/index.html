@@ -1,414 +1,910 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light" data-font-scale="default" data-contrast="normal">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tour Virtual - Estácio | LTD</title>
+    <title>Tour Virtual — Estácio | LTD</title>
   </head>
   <body>
-    <div id="app">
-      <header class="header-institucional">
-        <div class="header-brand-desktop">
-          <span class="header-subtitle">Bem-vindo ao</span>
-          <h1 class="header-title">TOUR VIRTUAL</h1>
-        </div>
-
-        <div class="mobile-campus-pill">
-          <span class="status-dot-green"></span>
-          <select id="campus-select" class="campus-select-native" aria-label="Unidade Estácio">
-            <option value="parangaba" selected>Estácio Parangaba</option>
-            <option value="viacorpvs">Estácio Via Corpvs</option>
-          </select>
-        </div>
-
-        <div class="header-info-group">
-          <div class="info-block desktop-only-flex">
-            <span class="ltd-title">LABORATÓRIO DE TRANSFORMAÇÃO DIGITAL</span>
-            <span class="ltd-sub">LTD • Estácio Ceará</span>
-          </div>
-          <div class="divider desktop-only-flex"></div>
-          <div class="info-block desktop-only-flex">
-            <span class="estacio-title">Estácio</span>
-            <span class="estacio-sub">Centro Universitário</span>
-          </div>
+    <div id="app" class="app-shell">
+      <!-- TELA 1: HOME FOCADA EM CLIQUES RÁPIDOS (SEM MAPA EXPOSTO) -->
+      <section id="view-home" class="view-home" aria-label="Início do Tour Virtual">
+        <header class="home-header">
+          <button
+            id="btn-open-campus-modal"
+            type="button"
+            class="campus-pill-btn"
+            aria-label="Selecionar unidade Estácio"
+          >
+            <span class="status-dot"></span>
+            <span id="header-campus-label">Estácio Parangaba</span>
+            <svg class="icon-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </button>
 
           <button
             id="btn-open-settings"
             type="button"
-            class="btn-settings-icon"
+            class="icon-circle-btn"
             title="Configurações e acessibilidade"
-            aria-label="Configurações"
+            aria-label="Configurações e acessibilidade"
           >
-            ⚙️
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3"></circle>
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              ></path>
+            </svg>
           </button>
-        </div>
-      </header>
+        </header>
 
-      <main class="main-container">
-        <aside id="hub-section" class="sidebar">
-          <div class="sidebar-scroll">
-            <h2 class="mobile-hub-title">Para onde você quer ir?</h2>
+        <main id="home-scroll-area" class="home-body">
+          <div class="home-container">
+            <!-- Bloco 1: Rota Rápida -->
+            <section class="home-section" aria-label="Traçar rota rápida">
+              <h1 class="home-title">Para onde você quer ir?</h1>
 
-            <!-- Busca de Destino + Atalho QR/Origem -->
-            <div class="search-group">
-              <label class="label-title desktop-only-block" for="search-input">Destino:</label>
-              <div class="search-row-mobile">
-                <div class="relative-box search-flex">
+              <div class="search-trigger-row">
+                <button id="btn-open-search" type="button" class="search-trigger-btn">
                   <svg
-                    class="search-icon"
+                    class="search-trigger-icon"
+                    width="20"
+                    height="20"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2"
+                    stroke-width="2.4"
+                    aria-hidden="true"
                   >
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                   </svg>
-                  <input
-                    id="search-input"
-                    type="text"
-                    class="custom-input"
-                    placeholder="Sala, bloco ou setor (ex: D01, F201...)"
-                    autocomplete="off"
-                  />
-                  <button id="btn-clear-search" class="btn-clear" title="Limpar busca" hidden>
-                    &times;
-                  </button>
-                  <ul id="search-results" class="search-dropdown" hidden></ul>
-                </div>
+                  <span class="search-trigger-placeholder">
+                    Sala, bloco ou setor (ex: D01, NAE)
+                  </span>
+                </button>
 
                 <button
-                  id="btn-toggle-origin-drawer"
+                  id="home-qr-btn"
                   type="button"
-                  class="btn-qr-square"
-                  title="Definir ponto de partida / Link QR"
-                  aria-label="Ponto de partida e QR Code"
+                  class="qr-square-btn"
+                  aria-label="Leitor de QR Code do campus"
+                  title="Ler QR Code / definir ponto de partida"
                 >
                   <svg
-                    viewBox="0 0 24 24"
                     width="20"
                     height="20"
+                    viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
                     stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
                   >
                     <rect x="3" y="3" width="7" height="7" rx="1"></rect>
                     <rect x="14" y="3" width="7" height="7" rx="1"></rect>
                     <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                    <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"></path>
+                    <path d="M14 14h3v3h-3z"></path>
+                    <path d="M18 18h3v3h-3z"></path>
+                    <path d="M14 19h2"></path>
+                    <path d="M19 14v2"></path>
                   </svg>
                 </button>
               </div>
-            </div>
 
-            <!-- Ponto de Origem -->
-            <div id="origin-card-box" class="card-box origin-card-collapsible">
-              <div class="origin-header">
-                <label class="label-title" for="origin-select">Você está em (Origem):</label>
-                <button
-                  id="btn-copy-qr"
-                  type="button"
-                  class="btn-qr-copy"
-                  title="Copiar link de QR Code desta origem"
-                >
-                  🔗 Link QR
+              <label id="pcd-card" class="pcd-card" for="pcd-checkbox">
+                <div class="pcd-card-left">
+                  <span class="pcd-badge-icon" aria-hidden="true">♿</span>
+                  <div class="pcd-card-copy">
+                    <strong>Rota acessível PCD</strong>
+                    <span>Priorizar rampas e elevadores</span>
+                  </div>
+                </div>
+                <span class="switch-control">
+                  <input id="pcd-checkbox" type="checkbox" class="switch-input" />
+                  <span class="switch-slider"></span>
+                </span>
+              </label>
+            </section>
+
+            <!-- Bloco 2: Explorar Polo (Mapa sob demanda + Grade de Blocos) -->
+            <section class="home-section home-explore-section" aria-label="Explorar polo">
+              <div class="explore-header">
+                <span class="explore-kicker">Explorar polo</span>
+                <span id="blocks-count" class="explore-meta">Mapa e 6 blocos</span>
+              </div>
+
+              <button id="btn-open-map-explore" type="button" class="explore-map-card">
+                <div class="explore-map-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 80 60" class="explore-map-svg">
+                    <rect
+                      x="6"
+                      y="34"
+                      width="38"
+                      height="14"
+                      rx="2"
+                      fill="var(--map-block-fill)"
+                      stroke="var(--map-block-stroke)"
+                      stroke-width="1.2"
+                    />
+                    <rect
+                      x="10"
+                      y="12"
+                      width="16"
+                      height="18"
+                      rx="2"
+                      fill="var(--map-highlight-fill)"
+                      stroke="var(--map-highlight-stroke)"
+                      stroke-width="1.1"
+                    />
+                    <rect
+                      x="30"
+                      y="10"
+                      width="22"
+                      height="16"
+                      rx="2"
+                      fill="var(--map-block-fill)"
+                      stroke="var(--map-block-stroke)"
+                      stroke-width="1.1"
+                    />
+                    <rect
+                      x="56"
+                      y="16"
+                      width="17"
+                      height="28"
+                      rx="2"
+                      fill="var(--map-block-fill)"
+                      stroke="var(--map-block-stroke)"
+                      stroke-width="1.1"
+                    />
+                    <path
+                      d="M18 41 L18 28 L41 28 L41 18"
+                      fill="none"
+                      stroke="var(--map-route-line)"
+                      stroke-width="2"
+                      stroke-dasharray="3 2"
+                    />
+                    <circle
+                      cx="18"
+                      cy="41"
+                      r="3"
+                      fill="var(--ltd-origem)"
+                      stroke="var(--map-pin-stroke)"
+                      stroke-width="1"
+                    />
+                    <circle
+                      cx="41"
+                      cy="18"
+                      r="3"
+                      fill="var(--map-route-line)"
+                      stroke="var(--map-pin-stroke)"
+                      stroke-width="1"
+                    />
+                  </svg>
+                </div>
+
+                <div class="explore-map-copy">
+                  <strong>Explorar mapa do campus</strong>
+                  <span>Navegar pelos pisos livremente sem traçar rota</span>
+                </div>
+
+                <span class="explore-open-pill">Abrir</span>
+              </button>
+
+              <div id="blocks-grid" class="blocks-grid">
+                <button type="button" class="block-card" data-bloco-id="bloco-a">
+                  <div class="block-card-top">
+                    <span class="block-card-title">Bloco A</span>
+                    <span class="block-card-badge">T · 1º</span>
+                  </div>
+                  <span class="block-card-desc">Entrada, NAE, Secretaria</span>
+                </button>
+
+                <button type="button" class="block-card" data-bloco-id="bloco-c">
+                  <div class="block-card-top">
+                    <span class="block-card-title">Bloco C</span>
+                    <span class="block-card-badge">Térreo</span>
+                  </div>
+                  <span class="block-card-desc">Coordenação, Labs C01–C02</span>
+                </button>
+
+                <button type="button" class="block-card" data-bloco-id="bloco-d">
+                  <div class="block-card-top">
+                    <span class="block-card-title">Bloco D</span>
+                    <span class="block-card-badge">Térreo</span>
+                  </div>
+                  <span class="block-card-desc">Labs D01–D04, DML</span>
+                </button>
+
+                <button type="button" class="block-card" data-bloco-id="bloco-e">
+                  <div class="block-card-top">
+                    <span class="block-card-title">Bloco E</span>
+                    <span class="block-card-badge">3 pisos</span>
+                  </div>
+                  <span class="block-card-desc">Auditório, Biblioteca, NTI</span>
+                </button>
+
+                <button type="button" class="block-card" data-bloco-id="bloco-f">
+                  <div class="block-card-top">
+                    <span class="block-card-title">Bloco F</span>
+                    <span class="block-card-badge">3 pisos</span>
+                  </div>
+                  <span class="block-card-desc">Labs F01–F04, F101+</span>
+                </button>
+
+                <button type="button" class="block-card" data-bloco-id="bloco-h">
+                  <div class="block-card-top">
+                    <span class="block-card-title">Bloco H</span>
+                    <span class="block-card-badge">3 pisos</span>
+                  </div>
+                  <span class="block-card-desc">Torre Central, H101–H205</span>
                 </button>
               </div>
-              <select id="origin-select" class="custom-select">
-                <option value="ENTRADA" selected>📍 Entrada Principal (Catracas — Térreo)</option>
-              </select>
+            </section>
+
+            <footer class="home-footer">
+              <span>LTD • Estácio Ceará</span>
+              <span>Tour Virtual pelo Campus</span>
+            </footer>
+          </div>
+        </main>
+        <div id="home-scroll-fade" class="scroll-edge-blur" aria-hidden="true"></div>
+
+        <!-- Botão Flutuante de Feedback no Canto Inferior Direito -->
+        <button
+          id="home-feedback-btn"
+          type="button"
+          class="fab-feedback"
+          aria-label="Enviar feedback"
+          title="Avaliar experiência e enviar feedback"
+        >
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <line x1="8" y1="8.5" x2="16" y2="8.5"></line>
+            <line x1="8" y1="12.5" x2="13.5" y2="12.5"></line>
+          </svg>
+        </button>
+      </section>
+
+      <!-- TELA 2: MODO MAPA DEDICADO (SOB DEMANDA — CANVAS SEMPRE ACIMA DAS ETAPAS) -->
+      <section id="view-map" class="view-map" aria-label="Mapa interativo do campus" hidden>
+        <div class="map-stage">
+          <!-- HUD Superior -->
+          <div class="map-hud-top">
+            <button id="btn-map-back" type="button" class="map-back-btn">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Voltar</span>
+            </button>
+
+            <button id="map-hint-pill" type="button" class="map-hint-pill">
+              1º toque: Origem · 2º toque: Destino
+            </button>
+
+            <button
+              id="map-route-top-pill"
+              type="button"
+              class="map-route-top-pill"
+              title="Toque para alterar posição inicial ou destino"
+              hidden
+            >
+              <span class="status-dot"></span>
+              <span id="map-route-top-label" class="truncate">Entrada Principal → Destino</span>
+              <span class="pill-edit-icon" aria-hidden="true">✎</span>
+            </button>
+          </div>
+
+          <!-- Canvas OpenLayers Real -->
+          <div id="map" class="map-target"></div>
+
+          <!-- Zona do Polegar Esquerda: Andares livres (ocultos durante rota) ou badge travado -->
+          <div
+            id="map-floor-controls"
+            class="map-floor-controls"
+            role="group"
+            aria-label="Pisos"
+          ></div>
+
+          <div id="map-route-floor-badge" class="map-route-floor-badge" hidden>
+            <span class="status-dot"></span>
+            <span id="map-route-floor-text">Andar: Térreo</span>
+          </div>
+
+          <!-- Zona do Polegar Direita: Zoom, Orientação e Centralizar -->
+          <div class="map-controls-right">
+            <div class="map-zoom-group">
+              <button id="btn-zoom-in" type="button" class="map-ctrl-btn" aria-label="Aproximar">
+                +
+              </button>
+              <button
+                id="btn-zoom-out"
+                type="button"
+                class="map-ctrl-btn map-ctrl-divider"
+                aria-label="Afastar"
+              >
+                −
+              </button>
             </div>
 
-            <!-- Acessibilidade PCD -->
-            <label class="pcd-toggle-box" for="pcd-checkbox">
-              <div class="pcd-left-group">
-                <span class="pcd-icon-badge">♿</span>
-                <div class="pcd-labels">
-                  <span class="pcd-text">Rota acessível PCD</span>
-                  <span class="pcd-subtext">Priorizar rampas e elevadores</span>
+            <button
+              id="btn-toggle-orientation"
+              type="button"
+              class="map-ctrl-square"
+              title="Alternar orientação do mapa"
+              aria-label="Alternar orientação do mapa"
+            >
+              🧭
+            </button>
+
+            <button
+              id="btn-center-user"
+              type="button"
+              class="map-ctrl-square"
+              title="Centralizar mapa na posição atual"
+              aria-label="Centralizar mapa"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="3"></circle>
+                <circle cx="12" cy="12" r="7.5"></circle>
+                <line x1="12" y1="2" x2="12" y2="4.5"></line>
+                <line x1="12" y1="19.5" x2="12" y2="22"></line>
+                <line x1="2" y1="12" x2="4.5" y2="12"></line>
+                <line x1="19.5" y1="12" x2="22" y2="12"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Doca Inferior Dedicada (SEMPRE abaixo do canvas OpenLayers) -->
+        <div id="map-bottom-dock" class="map-bottom-dock" hidden>
+          <!-- Card de Local Focado no Mapa (ao abrir via Bloco → Mapa) -->
+          <div id="map-poi-card" class="dock-card sheet-up" hidden>
+            <div class="poi-card-head">
+              <div class="min-w-0">
+                <div class="dock-badges">
+                  <span id="poi-block-badge" class="badge-teal">Bloco A · Térreo</span>
+                  <span id="poi-pcd-badge" class="badge-pcd" hidden>♿ Acessível</span>
+                </div>
+                <h2 id="poi-title" class="dock-title poi-title">Local</h2>
+                <p id="poi-sub" class="dock-instruction truncate"></p>
+              </div>
+              <button
+                id="btn-close-poi-card"
+                type="button"
+                class="btn-close-x"
+                aria-label="Fechar detalhes do local"
+              >
+                ✕
+              </button>
+            </div>
+            <div class="modal-grid-2">
+              <button id="btn-poi-set-origin" type="button" class="btn-outline-full">
+                <span class="field-dot dot-origin" aria-hidden="true"></span>
+                <span>Estou aqui</span>
+              </button>
+              <button id="btn-poi-go-here" type="button" class="btn-cta-full">Ir até aqui</button>
+            </div>
+          </div>
+
+          <!-- Card de Navegação Multi-Etapas -->
+          <div id="map-route-card" class="dock-card sheet-up" hidden>
+            <div class="dock-card-meta-row">
+              <div class="dock-badges">
+                <span id="route-step-counter" class="badge-navy">Etapa 1 de 1</span>
+                <span id="route-step-floor-pill" class="badge-teal">Térreo</span>
+                <span id="route-pcd-pill" class="badge-pcd" hidden>♿ PCD</span>
+              </div>
+              <div class="dock-meta-right">
+                <div
+                  id="route-stepper-dots"
+                  class="stepper-dots"
+                  aria-label="Progresso das etapas"
+                ></div>
+                <span id="route-meta-summary" class="dock-summary">0 m · ~1 min</span>
+              </div>
+            </div>
+
+            <div class="dock-copy">
+              <h2 id="route-step-title" class="dock-title">Siga pelo corredor principal</h2>
+              <p id="route-step-instruction" class="dock-instruction"></p>
+            </div>
+
+            <div class="dock-actions">
+              <button
+                id="btn-prev-stage"
+                type="button"
+                class="btn-stage-back"
+                aria-label="Etapa anterior"
+                title="Voltar etapa anterior"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+              </button>
+              <button id="btn-next-stage" type="button" class="btn-stage-next">
+                Próximo passo →
+              </button>
+            </div>
+          </div>
+
+          <!-- Card de Erro / Bloqueio PCD -->
+          <div id="map-error-card" class="dock-card dock-card-error" hidden>
+            <div class="dock-copy">
+              <h2 id="route-error-title" class="dock-title">♿ Rota acessível indisponível</h2>
+              <p id="route-error-desc" class="dock-instruction"></p>
+            </div>
+            <div id="route-error-actions" class="dock-error-actions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA 3: ABA DEDICADA DE BUSCA ORIGEM & DESTINO (ESTILO UBER CLEAN) -->
+      <section
+        id="search-sheet-backdrop"
+        class="search-sheet"
+        aria-label="Definir origem e destino"
+        hidden
+      >
+        <div class="search-sheet-inner">
+          <header class="search-sheet-header">
+            <button id="btn-close-search" type="button" class="btn-ghost-pill">
+              <span>←</span>
+              <span>Voltar</span>
+            </button>
+
+            <button
+              id="search-pcd-icon-btn"
+              type="button"
+              class="btn-pcd-icon"
+              title="Alternar modo acessível PCD"
+              aria-label="Alternar modo acessível PCD"
+              aria-pressed="false"
+            >
+              ♿
+            </button>
+          </header>
+
+          <div class="search-sheet-body">
+            <h2 class="search-sheet-title">Definir rota</h2>
+
+            <div id="search-fields-wrapper" class="search-fields-box">
+              <div class="search-field-row">
+                <span class="field-dot dot-origin" aria-hidden="true"></span>
+                <button id="search-origin-box" type="button" class="field-selector-btn">
+                  <span class="field-prefix">De:</span>
+                  <span id="search-origin-label" class="field-value">
+                    Entrada Principal (Térreo)
+                  </span>
+                </button>
+                <button
+                  id="search-qr-btn"
+                  type="button"
+                  class="qr-mini-btn"
+                  title="Ler QR Code / definir origem"
+                  aria-label="Ler QR Code"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <path d="M14 14h3v3h-3z"></path>
+                    <path d="M18 18h3v3h-3z"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="search-field-row">
+                <span class="field-dot dot-dest" aria-hidden="true"></span>
+                <button id="search-dest-box" type="button" class="field-selector-btn is-active">
+                  <span class="field-prefix">Para:</span>
+                  <span id="search-dest-label" class="field-value is-placeholder">
+                    Escolha o destino...
+                  </span>
+                </button>
+              </div>
+
+              <div class="search-input-wrap">
+                <svg
+                  class="search-input-icon"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  id="search-query-input"
+                  type="text"
+                  class="search-query-input"
+                  placeholder="Pesquisar destino (Para:)..."
+                  autocomplete="off"
+                />
+                <button
+                  id="search-clear-query"
+                  type="button"
+                  class="search-clear-btn"
+                  aria-label="Limpar pesquisa"
+                  hidden
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <button id="search-start-route-btn" type="button" class="btn-cta-full">
+              Traçar rota →
+            </button>
+
+            <div class="scroll-wrap">
+              <div id="search-results-list" class="search-results-list"></div>
+              <div id="search-scroll-fade" class="scroll-edge-blur" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA 4: PÁGINA INTEIRA DE BLOCO (AMBIENTES DINÂMICOS VIA GEOJSON) -->
+      <section
+        id="block-sheet-backdrop"
+        class="block-page"
+        aria-labelledby="block-sheet-title"
+        hidden
+      >
+        <div id="block-sheet-panel" class="block-page-inner">
+          <header class="block-page-header">
+            <button id="btn-close-block-sheet" type="button" class="btn-ghost-pill">
+              <span>←</span>
+              <span>Voltar</span>
+            </button>
+            <span id="block-sheet-badge" class="block-card-badge"></span>
+          </header>
+
+          <div class="block-page-body">
+            <div class="block-page-intro">
+              <h2 id="block-sheet-title" class="sheet-title">Bloco</h2>
+              <p id="block-sheet-sub" class="sheet-subtitle"></p>
+            </div>
+            <div id="block-sheet-tabs" class="sheet-tabs"></div>
+            <div class="scroll-wrap">
+              <div id="block-sheet-list" class="sheet-list"></div>
+              <div id="sheet-scroll-fade" class="scroll-edge-blur" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODAL DE SELEÇÃO DE POLO -->
+      <div id="campus-modal" class="modal-backdrop" hidden>
+        <div
+          class="modal-card"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="campus-modal-title"
+        >
+          <div class="modal-header">
+            <h3 id="campus-modal-title">Selecionar unidade</h3>
+            <button id="btn-close-campus" type="button" class="btn-close-x" aria-label="Fechar">
+              ✕
+            </button>
+          </div>
+          <div id="campus-options" class="modal-stack"></div>
+        </div>
+      </div>
+
+      <!-- MODAL DE LEITOR QR CODE VIA CÂMERA -->
+      <div id="qr-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+          <div class="modal-header">
+            <h3 id="qr-modal-title">Ler QR Code</h3>
+            <button id="btn-close-qr" type="button" class="btn-close-x" aria-label="Fechar">
+              ✕
+            </button>
+          </div>
+
+          <div class="qr-camera-stage">
+            <video id="qr-camera-video" class="qr-camera-video" playsinline muted autoplay></video>
+            <div class="qr-camera-reticle" aria-hidden="true"></div>
+          </div>
+
+          <p id="qr-camera-status" class="qr-camera-status" role="status" aria-live="polite">
+            Aponte a câmera para o QR Code da placa do campus.
+          </p>
+
+          <!-- Seletor interno sincronizado de origem (acessibilidade e URL QR ocultas) -->
+          <select
+            id="origin-select"
+            class="sr-only-select"
+            aria-label="Posição inicial ativa"
+            hidden
+          >
+            <option value="PAR-T-PORTARIA" selected>
+              📍 Entrada Principal (Catracas — Térreo)
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- MODAL DE CONFIGURAÇÕES & ACESSIBILIDADE -->
+      <div id="settings-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <div class="modal-header">
+            <h3 id="settings-title">Configurações</h3>
+            <button id="btn-close-settings" type="button" class="btn-close-x" aria-label="Fechar">
+              ✕
+            </button>
+          </div>
+
+          <div class="settings-body">
+            <label class="settings-row" for="modal-pcd-checkbox">
+              <div class="settings-row-left">
+                <span class="settings-badge badge-pcd-soft">♿</span>
+                <div>
+                  <strong>Rota acessível PCD</strong>
+                  <span>Priorizar rampas e elevadores</span>
                 </div>
               </div>
               <span class="switch-control">
-                <input id="pcd-checkbox" type="checkbox" class="switch-input" />
+                <input id="modal-pcd-checkbox" type="checkbox" class="switch-input" />
                 <span class="switch-slider"></span>
               </span>
             </label>
 
-            <!-- Buscas Rápidas (Visível no Mobile e no Desktop) -->
-            <div class="section-block">
-              <span class="label-title">Buscas rápidas:</span>
-              <div class="quick-grid">
-                <button type="button" class="btn-quick" data-target="coordenação">
-                  🏛️ Coordenação
-                </button>
-                <button type="button" class="btn-quick" data-target="banheiro">🚻 Banheiros</button>
-                <button type="button" class="btn-quick" data-target="biblioteca">
-                  📚 Biblioteca
-                </button>
-                <button type="button" class="btn-quick" data-target="auditório">
-                  🎤 Auditório
-                </button>
-                <button type="button" class="btn-quick" data-target="nae">🎓 NAE</button>
-                <button type="button" class="btn-quick" data-target="estacionamento">
-                  🚗 Estacionamento
-                </button>
-              </div>
-            </div>
-
-            <!-- Explorar Polo (Hub Mobile) -->
-            <div class="mobile-explore-section">
-              <div class="explore-header">
-                <span class="explore-title">EXPLORAR POLO</span>
-                <span id="mobile-blocks-count" class="explore-meta">Mapa e 6 blocos</span>
-              </div>
-
-              <div id="btn-mobile-open-map" class="explore-map-card" role="button" tabindex="0">
-                <div class="explore-map-thumb">
-                  <svg viewBox="0 0 48 36" width="46" height="34" fill="none">
-                    <rect
-                      x="3"
-                      y="4"
-                      width="16"
-                      height="12"
-                      rx="2.5"
-                      stroke="#059669"
-                      stroke-width="1.8"
-                    />
-                    <rect
-                      x="21"
-                      y="4"
-                      width="12"
-                      height="10"
-                      rx="2.5"
-                      stroke="#0D9488"
-                      stroke-width="1.8"
-                    />
-                    <rect
-                      x="35"
-                      y="4"
-                      width="10"
-                      height="26"
-                      rx="2.5"
-                      stroke="#64748B"
-                      stroke-width="1.6"
-                    />
-                    <rect
-                      x="3"
-                      y="20"
-                      width="28"
-                      height="10"
-                      rx="2.5"
-                      stroke="#64748B"
-                      stroke-width="1.6"
-                    />
-                    <path
-                      d="M11 16v9h16v-11"
-                      stroke="#10B981"
-                      stroke-width="1.8"
-                      stroke-dasharray="2.5 2"
-                    />
-                    <circle cx="11" cy="25" r="2.3" fill="#EA580C" />
-                    <circle cx="27" cy="9" r="2.3" fill="#10B981" />
-                  </svg>
-                </div>
-                <div class="explore-map-info">
-                  <strong>Explorar mapa do campus</strong>
-                  <span>Descer para navegar pelos pisos livremente</span>
-                </div>
-                <span class="btn-open-pill">Abrir ↓</span>
-              </div>
-
-              <div id="mobile-blocks-grid" class="mobile-blocks-grid"></div>
-            </div>
-
-            <!-- Navegação por Pisos (Desktop) -->
-            <div class="section-block desktop-only-block">
-              <span class="label-title">Navegação por pisos:</span>
-              <div id="floor-grid" class="floor-grid">
-                <button type="button" class="btn-floor active" data-floor="0">Térreo</button>
-                <button type="button" class="btn-floor" data-floor="1">1º andar</button>
-                <button type="button" class="btn-floor" data-floor="2">2º andar</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card de Status e Passos da Rota -->
-          <div id="route-card-container" class="sidebar-footer">
-            <div class="route-card">
-              <div class="route-header-row">
-                <div class="route-icon">🧭</div>
-                <div class="route-text-group">
-                  <span id="route-status" class="route-status">Pronto para navegar</span>
-                  <p id="route-desc" class="route-desc">
-                    Selecione um destino ou clique em um local no mapa.
-                  </p>
+            <label class="settings-row" for="modal-dark-checkbox">
+              <div class="settings-row-left">
+                <span class="settings-badge badge-amber">🌙</span>
+                <div>
+                  <strong>Tema escuro</strong>
+                  <span id="modal-dark-desc">Modo claro padrão</span>
                 </div>
               </div>
+              <span class="switch-control">
+                <input id="modal-dark-checkbox" type="checkbox" class="switch-input" />
+                <span class="switch-slider switch-slider-teal"></span>
+              </span>
+            </label>
 
-              <div id="route-metrics" class="route-metrics" hidden>
-                <span id="metric-distance" class="metric-pill">0 m</span>
-                <span id="metric-time" class="metric-pill">~1 min</span>
-                <span id="metric-floor" class="metric-pill">Térreo</span>
+            <label class="settings-row" for="modal-motion-checkbox">
+              <div class="settings-row-left">
+                <span class="settings-badge badge-orange">⏸</span>
+                <div>
+                  <strong>Reduzir animações</strong>
+                  <span id="modal-motion-desc">Desativar efeitos visuais</span>
+                </div>
               </div>
+              <span class="switch-control">
+                <input id="modal-motion-checkbox" type="checkbox" class="switch-input" />
+                <span class="switch-slider switch-slider-teal"></span>
+              </span>
+            </label>
 
-              <ol id="route-steps" class="route-steps" hidden></ol>
-
-              <button
-                id="btn-switch-route-floor"
-                type="button"
-                class="btn-step-floor"
-                hidden
-              ></button>
-
-              <div class="route-actions">
-                <button id="btn-trace-route" type="button" class="btn-primary">Traçar Rota</button>
-                <button id="btn-clear-route" type="button" class="btn-secondary" hidden>
-                  Limpar
+            <div class="settings-segment-block">
+              <div class="segment-header">
+                <span><strong>Aa</strong> Tamanho do texto</span>
+                <span id="font-scale-label" class="segment-value">Padrão</span>
+              </div>
+              <div class="segment-group" role="group" aria-label="Tamanho do texto">
+                <div id="font-scale-glider" class="seg-glider" aria-hidden="true"></div>
+                <button type="button" class="segment-btn active" data-font-choice="default">
+                  Padrão
                 </button>
+                <button type="button" class="segment-btn" data-font-choice="medium">Médio</button>
+                <button type="button" class="segment-btn" data-font-choice="large">Grande</button>
               </div>
             </div>
 
-            <footer class="footer-copy desktop-only-block">LTD ESTÁCIO © 2026</footer>
-          </div>
-        </aside>
-
-        <!-- Área Principal do Mapa -->
-        <section id="map-section" class="content-area">
-          <div class="map-container">
-            <div class="mobile-map-topbar">
-              <button id="btn-mobile-back-hub" type="button" class="mobile-back-btn">
-                ↑ Busca e Blocos
-              </button>
-              <div id="mobile-floor-grid" class="mobile-floor-pills"></div>
-            </div>
-
-            <div id="map" class="map-target"></div>
-
-            <div class="map-top-controls">
-              <button
-                id="btn-toggle-orientation"
-                type="button"
-                class="map-pill-btn"
-                title="Alternar orientação do mapa"
-              >
-                🧭 Entrada embaixo
-              </button>
-              <button
-                id="btn-center-user"
-                type="button"
-                class="map-pill-btn"
-                title="Voltar para Você está aqui"
-              >
-                📍 Você está aqui
-              </button>
-            </div>
-
-            <div class="map-legend">
-              <span class="legend-item"><i class="dot dot-user"></i> Origem</span>
-              <span class="legend-item"><i class="dot dot-lab"></i> Laboratórios</span>
-              <span class="legend-item"><i class="dot dot-sala"></i> Salas</span>
-              <span class="legend-item"><i class="dot dot-pcd"></i> Elevador / Rampa</span>
-            </div>
-
-            <div class="map-watermark">
-              <span>MAPA DA ESTÁCIO • PARANGABA</span>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-
-    <!-- Modal de Configurações -->
-    <div id="settings-modal" class="modal-backdrop" hidden>
-      <div class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-        <div class="settings-header">
-          <h3 id="settings-title">Configurações</h3>
-          <button id="btn-close-settings" type="button" class="btn-close-modal" aria-label="Fechar">
-            &times;
-          </button>
-        </div>
-
-        <div class="settings-body">
-          <label class="settings-row" for="modal-pcd-checkbox">
-            <div class="settings-row-left">
-              <span class="settings-badge badge-blue">♿</span>
-              <div>
-                <strong>Rota acessível PCD</strong>
-                <span>Priorizar rampas e elevadores</span>
+            <div class="settings-segment-block">
+              <div class="segment-header">
+                <span><strong>◐</strong> Contraste visual</span>
+                <span id="contrast-label" class="segment-value">Normal</span>
+              </div>
+              <div class="segment-group" role="group" aria-label="Contraste visual">
+                <div id="contrast-glider" class="seg-glider" aria-hidden="true"></div>
+                <button type="button" class="segment-btn active" data-contrast-choice="normal">
+                  Normal
+                </button>
+                <button type="button" class="segment-btn" data-contrast-choice="reinforced">
+                  Reforçado
+                </button>
+                <button type="button" class="segment-btn" data-contrast-choice="high">Alto</button>
               </div>
             </div>
-            <span class="switch-control">
-              <input id="modal-pcd-checkbox" type="checkbox" class="switch-input" />
-              <span class="switch-slider"></span>
-            </span>
-          </label>
-
-          <label class="settings-row" for="modal-dark-checkbox">
-            <div class="settings-row-left">
-              <span class="settings-badge badge-amber">🌙</span>
-              <div>
-                <strong>Tema escuro</strong>
-                <span id="modal-dark-desc">Modo claro padrão</span>
-              </div>
-            </div>
-            <span class="switch-control">
-              <input id="modal-dark-checkbox" type="checkbox" class="switch-input" />
-              <span class="switch-slider"></span>
-            </span>
-          </label>
-
-          <label class="settings-row" for="modal-motion-checkbox">
-            <div class="settings-row-left">
-              <span class="settings-badge badge-orange">⏸</span>
-              <div>
-                <strong>Reduzir animações</strong>
-                <span id="modal-motion-desc">Desativar efeitos visuais</span>
-              </div>
-            </div>
-            <span class="switch-control">
-              <input id="modal-motion-checkbox" type="checkbox" class="switch-input" />
-              <span class="switch-slider"></span>
-            </span>
-          </label>
-
-          <div class="settings-segment-block">
-            <div class="segment-header">
-              <span><strong>Aa</strong> Tamanho do texto</span>
-              <span id="font-scale-label" class="segment-value">Padrão</span>
-            </div>
-            <div class="segment-group" role="group" aria-label="Tamanho do texto">
-              <button type="button" class="segment-btn active" data-font-choice="default">
-                Padrão
-              </button>
-              <button type="button" class="segment-btn" data-font-choice="medium">Médio</button>
-              <button type="button" class="segment-btn" data-font-choice="large">Grande</button>
-            </div>
           </div>
 
-          <div class="settings-segment-block">
-            <div class="segment-header">
-              <span><strong>◐</strong> Contraste visual</span>
-              <span id="contrast-label" class="segment-value">Normal</span>
-            </div>
-            <div class="segment-group" role="group" aria-label="Contraste visual">
-              <button type="button" class="segment-btn active" data-contrast-choice="normal">
-                Normal
-              </button>
-              <button type="button" class="segment-btn" data-contrast-choice="reinforced">
-                Reforçado
-              </button>
-              <button type="button" class="segment-btn" data-contrast-choice="high">Alto</button>
-            </div>
+          <div class="settings-footer">
+            <span class="settings-saved-note">Salvo neste dispositivo</span>
+            <button id="btn-restore-settings" type="button" class="btn-restore-link">
+              Restaurar padrões
+            </button>
           </div>
-        </div>
-
-        <div class="settings-footer">
-          <span class="settings-saved-note">Salvo neste dispositivo</span>
-          <button id="btn-restore-settings" type="button" class="btn-restore-link">
-            Restaurar padrões
-          </button>
         </div>
       </div>
+
+      <!-- ALERTA TOPO COM COOLDOWN (CAMPOS INCOMPLETOS) -->
+      <div id="missing-route-modal" class="top-alert-wrap" hidden>
+        <div class="top-alert-card" role="alert">
+          <div class="top-alert-head">
+            <div>
+              <strong>Campos incompletos</strong>
+              <p id="missing-route-modal-text">
+                Escolha o destino na lista antes de traçar a rota.
+              </p>
+            </div>
+            <button
+              id="btn-close-missing-alert"
+              type="button"
+              class="btn-close-x btn-close-sm"
+              aria-label="Fechar aviso"
+            >
+              ✕
+            </button>
+          </div>
+          <div class="cooldown-track">
+            <div id="missing-route-cooldown-bar" class="cooldown-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL CONFIRMAÇÃO: ENCERRAR ROTA AO VOLTAR -->
+      <div id="cancel-route-modal" class="modal-backdrop" hidden>
+        <div
+          class="modal-card"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cancel-route-title"
+        >
+          <h3 id="cancel-route-title" class="modal-title-solo">Encerrar rota atual?</h3>
+          <p class="modal-helper">
+            Você está com uma navegação em andamento. Deseja encerrar a rota e voltar para a tela
+            inicial?
+          </p>
+          <div class="modal-grid-2">
+            <button id="btn-keep-route" type="button" class="btn-outline-full">
+              Continuar rota
+            </button>
+            <button id="btn-confirm-cancel-route" type="button" class="btn-danger-full">
+              Encerrar e voltar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL CONFIRMAÇÃO: TROCAR ROTA EM ANDAMENTO -->
+      <div id="change-route-modal" class="modal-backdrop" hidden>
+        <div
+          class="modal-card"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="change-route-title"
+        >
+          <h3 id="change-route-title" class="modal-title-solo">Trocar rota em andamento?</h3>
+          <p id="change-route-desc" class="modal-helper">
+            Deseja substituir a rota atual e seguir para o novo local selecionado?
+          </p>
+          <div class="modal-grid-2">
+            <button id="btn-cancel-change-route" type="button" class="btn-outline-full">
+              Cancelar
+            </button>
+            <button id="btn-confirm-change-route" type="button" class="btn-cta-full">
+              Trocar rota
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL DE FEEDBACK PÓS-ROTA (UI-ONLY / PÓS-MVP PARA API) -->
+      <div id="feedback-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+          <div class="feedback-head">
+            <span class="feedback-pill">✓ Rota concluída</span>
+            <h3 id="feedback-title">Como foi chegar até o destino?</h3>
+            <p id="feedback-dest-subtitle" class="feedback-sub">Estácio Parangaba</p>
+          </div>
+
+          <div id="feedback-stars-row" class="feedback-stars"></div>
+
+          <div class="feedback-balloon">
+            <strong id="feedback-balloon-title">Excelente! O que você mais gostou?</strong>
+            <span id="feedback-balloon-sub">
+              Toque em um balão abaixo ou envie só as estrelas
+            </span>
+          </div>
+
+          <div id="feedback-tags-container" class="feedback-tags"></div>
+
+          <textarea
+            id="feedback-comment"
+            rows="2"
+            class="feedback-textarea"
+            placeholder="Adicionar observação (opcional)..."
+          ></textarea>
+
+          <div class="modal-grid-2">
+            <button id="btn-cancel-feedback" type="button" class="btn-outline-full">
+              Cancelar
+            </button>
+            <button id="btn-submit-feedback" type="button" class="btn-cta-full">
+              Enviar avaliação
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOAST DISCRETO -->
+      <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
     </div>
 
     <script type="module" src="/src/main.js"></script>
