@@ -350,12 +350,14 @@
 
 .blocks-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.55rem;
 }
 
 .block-card {
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding: 0.65rem 0.75rem;
   border-radius: 0.9rem;
   border: 1px solid var(--ltd-borda);
@@ -503,7 +505,9 @@
 
 .map-hint-pill {
   pointer-events: auto;
-  max-width: min(320px, 65vw);
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(320px, calc(100% - 96px));
   height: 36px;
   padding: 0 0.85rem;
   border-radius: 999px;
@@ -520,7 +524,9 @@
 
 .map-route-top-pill {
   pointer-events: auto;
-  max-width: min(360px, 68vw);
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(360px, calc(100% - 96px));
   height: 38px;
   padding: 0 0.85rem;
   border-radius: 999px;
@@ -743,6 +749,7 @@
 }
 
 .stepper-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   padding: 0;
@@ -752,6 +759,12 @@
   transition:
     width 0.18s ease,
     background-color 0.18s ease;
+}
+
+.stepper-dot::after {
+  content: '';
+  position: absolute;
+  inset: -9px -5px;
 }
 
 .stepper-dot.is-active {
