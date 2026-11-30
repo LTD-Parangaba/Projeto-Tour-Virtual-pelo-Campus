@@ -75,7 +75,7 @@ A representação espacial do campus segue padrões abertos da indústria geogr�
 
 ### 6.2. Contrato de Dados Canônico: GeoJSON (RFC 7946) — Cenário B
 
-O PostgreSQL + PostGIS atua na camada de curadoria de dados, exportando as plantas e rótulos em **`FeatureCollection` GeoJSON** armazenados em [`apps/web/public/geojson/`](../../apps/web/public/geojson/):
+O PostgreSQL + PostGIS atua na camada de curadoria de dados, exportando as plantas, rótulos e grafos em **`FeatureCollection` GeoJSON** e JSON armazenados em [`apps/web/public/data/`](../../apps/web/public/data/):
 
 ```json
 {

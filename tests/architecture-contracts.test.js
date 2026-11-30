@@ -44,14 +44,22 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
       expect(text).toContain('Tour Virtual');
     });
 
-    it('deve responder 200 OK com Cache-Control e nosniff ao solicitar arquivos GeoJSON existentes', async () => {
-      const res = await fetch(`${baseUrl}/public/data/campus_parangaba_p0.geojson`);
+    it('deve responder 200 OK com Cache-Control e nosniff ao solicitar arquivos canônicos em /data/', async () => {
+      const res = await fetch(`${baseUrl}/data/campus_parangaba_p0.geojson`);
       expect(res.status).toBe(200);
       expect(res.headers.get('x-content-type-options')).toBe('nosniff');
       expect(res.headers.get('cache-control')).toContain('max-age=3600');
       const data = await res.json();
       expect(data.type).toBe('FeatureCollection');
       expect(Array.isArray(data.features)).toBe(true);
+
+      const resGrafo = await fetch(`${baseUrl}/data/grafo_parangaba_completo.json`);
+      expect(resGrafo.status).toBe(200);
+      expect(resGrafo.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(resGrafo.headers.get('cache-control')).toContain('max-age=3600');
+      const grafo = await resGrafo.json();
+      expect(Array.isArray(grafo)).toBe(true);
+      expect(grafo.length).toBeGreaterThan(0);
     });
 
     it('deve responder estritamente 404 Not Found (e NUNCA 200 com HTML de erro) para rotas inexistentes', async () => {
@@ -68,9 +76,10 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
     it('deve bloquear tentativas de Path Traversal e null-byte fora de apps/web', async () => {
       expect(resolverCaminhoSeguro('/../../package.json').valido).toBe(false);
       expect(resolverCaminhoSeguro('/%2e%2e/%2e%2e/package.json').valido).toBe(false);
-      expect(resolverCaminhoSeguro('/public/data/campus_parangaba_p0.geojson').valido).toBe(true);
+      expect(resolverCaminhoSeguro('/data/campus_parangaba_p0.geojson').valido).toBe(true);
+      expect(resolverCaminhoSeguro('/data/../../package.json').valido).toBe(false);
 
-      const resNullByte = await fetch(`${baseUrl}/public/data/test%00.json`);
+      const resNullByte = await fetch(`${baseUrl}/data/test%00.json`);
       expect(resNullByte.status).toBe(403);
       expect(resNullByte.headers.get('x-content-type-options')).toBe('nosniff');
 

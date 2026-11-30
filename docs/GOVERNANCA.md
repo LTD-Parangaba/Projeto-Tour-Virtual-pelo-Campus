@@ -93,7 +93,7 @@ Agrupamento por frente (`apps/web`, dados GeoJSON/esqueléticos dos polos, infra
 
 - [ ] O código cumpre todos os critérios de aceitação da issue.
 - [ ] Passou no Quality Gate automatizado na raiz (`bun run check`: Prettier, ESLint e testes Bun verdes).
-- [ ] As camadas cartográficas consomem o contrato GeoJSON padronizado em `apps/web/public/geojson/`.
+- [ ] As camadas cartográficas consomem o contrato GeoJSON padronizado em `apps/web/public/data/` via `/data/`.
 - [ ] Pull Request aberto com o template oficial ([`.github/pull_request_template.md`](../.github/pull_request_template.md)) e vínculo à issue (`Closes #ID`).
 - [ ] Revisado e aprovado pelo Tech Leader (Hermeson Alessandro) ou par designado.
 

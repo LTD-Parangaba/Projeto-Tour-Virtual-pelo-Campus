@@ -5,11 +5,13 @@ node_modules/
 bun-debug.log*
 *.log
 
-# Builds e Distribuição
+# Builds, Distribuição e Relatórios E2E
 dist/
 build/
 builds/
 coverage/
+playwright-report/
+test-results/
 
 # Variáveis de Ambiente
 .env

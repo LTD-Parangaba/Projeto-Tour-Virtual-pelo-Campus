@@ -5,26 +5,33 @@ export const NOMES_ANDARES = {
   3: '3º Andar',
 };
 
+export const ROTULOS_ANDARES_CURTOS = {
+  0: 'T',
+  1: '1º',
+  2: '2º',
+  3: '3º',
+};
+
 export const CORES_POR_TIPO = {
-  laboratorio: '#059669',
-  sala: '#10B981',
-  banheiro: '#0D9488',
-  banheiro_pcd: '#0D9488',
-  elevador: '#0F766E',
-  rampa_elevador: '#0F766E',
-  rampa: '#0D9488',
-  escada: '#D97706',
-  acesso: '#059669',
-  passagem_inferior: '#059669',
-  qrcode: '#EA580C',
-  atendimento: '#0284C7',
-  coordenacao: '#047857',
-  alimentacao: '#D97706',
-  auditorio: '#0F766E',
+  laboratorio: '#0e7490',
+  sala: '#172b4d',
+  banheiro: '#0e7490',
+  banheiro_pcd: '#2563eb',
+  elevador: '#2563eb',
+  rampa_elevador: '#2563eb',
+  rampa: '#2563eb',
+  escada: '#d97706',
+  acesso: '#0c1830',
+  passagem_inferior: '#0e7490',
+  qrcode: '#ea580c',
+  atendimento: '#0284c7',
+  coordenacao: '#0c1830',
+  alimentacao: '#d97706',
+  auditorio: '#155e75',
   estacionamento: '#475569',
-  servico: '#047857',
-  convivencia: '#16A34A',
-  biblioteca: '#065F46',
+  servico: '#0e7490',
+  convivencia: '#2bc7c3',
+  biblioteca: '#0c1830',
 };
 
 export function normalizarTexto(str) {

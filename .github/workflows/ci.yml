@@ -93,10 +93,13 @@ jobs:
         id: docker_build
         run: docker build -t tour-virtual:ci .
 
-      # 3. Smoke Test HTTP Semântico (Servidor Web Ativo)
+      # 3. Smoke Test HTTP Semântico (Build Vite + Servidor Web Ativo)
       - name: 'Smoke Test HTTP Semântico (Status 200 e 404)'
         id: smoke_http
         run: |
+          echo "Compilando bundle de produção (Vite)..."
+          bun run build
+
           bun server.js &
           SERVER_PID=$!
           sleep 2
@@ -104,8 +107,11 @@ jobs:
           echo "Testando rota principal (200 OK)..."
           curl -f -I http://localhost:3000/
 
-          echo "Testando asset GeoJSON real (200 OK)..."
-          curl -f -I http://localhost:3000/public/data/campus_parangaba_p0.geojson
+          echo "Testando asset GeoJSON canônico em /data/ (200 OK)..."
+          curl -f -I http://localhost:3000/data/campus_parangaba_p0.geojson
+
+          echo "Testando grafo unificado em /data/ (200 OK)..."
+          curl -f -I http://localhost:3000/data/grafo_parangaba_completo.json
 
           echo "Testando rota inexistente (Deve ser estritamente 404 Not Found)..."
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/rota-inexistente.xyz)
@@ -204,3 +210,52 @@ jobs:
           bun run db:export
           bun run format
           git diff --exit-code apps/web/public/data/
+
+  # ============================================================================
+  # ESTEIRA 4: Playwright E2E (Condicional quando houver alteração no Frontend/Servidor)
+  # ============================================================================
+  detect-frontend-changes:
+    name: 'Detectar Alterações no Frontend'
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verificar arquivos alterados
+        id: filter
+        run: |
+          BASE_REF="${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}"
+          CHANGED=$(git diff --name-only "$BASE_REF" HEAD 2>/dev/null || echo "")
+          if echo "$CHANGED" | grep -qE '^(apps/web/|packages/core/|server\.js|e2e/|playwright\.config\.js|package\.json)'; then
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "frontend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  e2e-playwright:
+    name: 'Esteira 4: Playwright E2E (Desktop & Mobile)'
+    needs: [quality-gate, detect-frontend-changes]
+    if: needs.detect-frontend-changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun Environment
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Playwright Browsers
+        run: bunx playwright install --with-deps firefox chromium
+
+      - name: Run Playwright E2E Suite
+        run: bun run test:e2e

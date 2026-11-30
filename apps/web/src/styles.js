@@ -35,24 +35,29 @@ export function estiloPlanta(feature, resolution) {
   const escuro = isModoEscuro();
   const altoContraste = isAltoContraste();
   const geomType = feature.getGeometry()?.getType();
+  const idFeature = String(feature.get('id') || feature.get('ID') || '').trim();
+  const camada = String(feature.get('camada') || '').toLowerCase();
+  const slugQrcode = String(feature.get('slug_qrcode') || '').trim();
   const tipo = (feature.get('Tipo') || feature.get('tipo') || '').toLowerCase();
   const rotuloBruto =
-    feature.get('Rótulo') ||
-    feature.get('rotulo') ||
-    feature.get('Nome') ||
-    feature.get('nome') ||
-    '';
+    idFeature === 'PAR-T-PORTARIA'
+      ? 'Entrada Principal'
+      : feature.get('Rótulo') ||
+        feature.get('rotulo') ||
+        feature.get('Nome') ||
+        feature.get('nome') ||
+        '';
 
   const texto = String(rotuloBruto).trim();
 
   if (geomType === 'Polygon' || geomType === 'MultiPolygon') {
     return new Style({
       fill: new Fill({
-        color: escuro ? 'rgba(30, 41, 59, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+        color: escuro ? 'rgba(19, 38, 69, 0.95)' : 'rgba(255, 255, 255, 0.96)',
       }),
       stroke: new Stroke({
-        color: altoContraste ? (escuro ? '#34D399' : '#065F46') : escuro ? '#059669' : '#86EFAC',
-        width: altoContraste ? 2.2 : 1.5,
+        color: altoContraste ? (escuro ? '#91faf3' : '#0c1830') : escuro ? '#2b4b7e' : '#0c1830',
+        width: altoContraste ? 2.2 : 1.4,
       }),
     });
   }
@@ -60,46 +65,49 @@ export function estiloPlanta(feature, resolution) {
   if (geomType === 'LineString' || geomType === 'MultiLineString') {
     return new Style({
       stroke: new Stroke({
-        color: escuro ? 'rgba(52, 211, 153, 0.32)' : 'rgba(5, 150, 105, 0.25)',
-        width: 1.3,
+        color: escuro ? 'rgba(56, 88, 138, 0.65)' : 'rgba(148, 163, 184, 0.65)',
+        width: 1.5,
         lineDash: [4, 4],
       }),
     });
   }
 
+  const ehSalaOuQR = camada === 'rotulos_salas' || slugQrcode.length > 0;
   const ehDuplicadoOuRuido =
-    tipo === 'acesso' ||
-    tipo === 'corredor' ||
-    tipo === 'rotulo_bloco' ||
-    (tipo === 'intersecao' && !/\bqr\b/i.test(texto)) ||
-    /^(acesso|corredor|juncao|junção|bloco\s+[a-z]|praça principal|área de mesas|campus estácio|torre central|estacionamento)/i.test(
-      texto
-    );
+    !ehSalaOuQR &&
+    (tipo === 'acesso' ||
+      tipo === 'corredor' ||
+      tipo === 'rotulo_bloco' ||
+      camada === 'rotulos_blocos' ||
+      (tipo === 'intersecao' && !/\bqr\b/i.test(texto)) ||
+      /^(acesso|corredor|juncao|junção|bloco\s+[a-z]|praça principal|área de mesas|campus estácio|torre central|estacionamento)/i.test(
+        texto
+      ));
 
   if (ehDuplicadoOuRuido) {
     return null;
   }
 
-  const corDestaque = CORES_POR_TIPO[tipo] || '#10B981';
-  const mostrarTexto = resolution < 0.17 && texto.length > 0;
-  const zoomMuitoProximo = resolution < 0.09;
+  const corDestaque = CORES_POR_TIPO[tipo] || (escuro ? '#2bc7c3' : '#0e7490');
+  const mostrarTexto = resolution < 0.38 && texto.length > 0;
+  const zoomMuitoProximo = resolution < 0.14;
 
   return new Style({
     image: new CircleStyle({
-      radius: 4.5,
+      radius: 4.8,
       fill: new Fill({ color: corDestaque }),
-      stroke: new Stroke({ color: escuro ? '#0F172A' : '#FFFFFF', width: 1.5 }),
+      stroke: new Stroke({ color: escuro ? '#060d1a' : '#ffffff', width: 1.6 }),
     }),
     text: mostrarTexto
       ? new Text({
           text: formatarNomeSala(texto, zoomMuitoProximo),
           font: '600 11px system-ui, sans-serif',
-          fill: new Fill({ color: escuro ? '#F8FAFC' : '#0F172A' }),
+          fill: new Fill({ color: escuro ? '#e2f2f8' : '#0c1830' }),
           backgroundFill: new Fill({
-            color: escuro ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.95)',
+            color: escuro ? 'rgba(12, 24, 48, 0.94)' : 'rgba(255, 255, 255, 0.95)',
           }),
           backgroundStroke: new Stroke({
-            color: escuro ? '#10B981' : '#86EFAC',
+            color: escuro ? '#2bc7c3' : '#cbd5e1',
             width: altoContraste ? 1.5 : 1,
           }),
           padding: [2, 6, 2, 6],
@@ -122,16 +130,14 @@ export function estiloRotulosBlocos(feature) {
   return new Style({
     text: new Text({
       text: String(textoBloco).toUpperCase(),
-      font: '800 11px system-ui, sans-serif',
-      fill: new Fill({ color: escuro ? '#34D399' : '#065F46' }),
-      backgroundFill: new Fill({
-        color: escuro ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+      font: '800 10.5px system-ui, sans-serif',
+      fill: new Fill({
+        color: escuro ? 'rgba(145, 250, 243, 0.88)' : 'rgba(12, 24, 48, 0.7)',
       }),
-      backgroundStroke: new Stroke({
-        color: escuro ? '#10B981' : '#059669',
-        width: 1.4,
+      stroke: new Stroke({
+        color: escuro ? 'rgba(12, 24, 48, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+        width: 3,
       }),
-      padding: [3, 8, 3, 8],
     }),
   });
 }
@@ -139,15 +145,15 @@ export function estiloRotulosBlocos(feature) {
 export const estiloUsuario = new Style({
   image: new CircleStyle({
     radius: 8,
-    fill: new Fill({ color: '#EA580C' }),
-    stroke: new Stroke({ color: '#FFFFFF', width: 2.5 }),
+    fill: new Fill({ color: '#ea580c' }),
+    stroke: new Stroke({ color: '#ffffff', width: 2.5 }),
   }),
   text: new Text({
     text: '📍 VOCÊ ESTÁ AQUI',
     font: '800 11px system-ui, sans-serif',
-    fill: new Fill({ color: '#FFFFFF' }),
-    backgroundFill: new Fill({ color: '#EA580C' }),
-    backgroundStroke: new Stroke({ color: '#FFFFFF', width: 1.5 }),
+    fill: new Fill({ color: '#ffffff' }),
+    backgroundFill: new Fill({ color: '#ea580c' }),
+    backgroundStroke: new Stroke({ color: '#ffffff', width: 1.5 }),
     padding: [3, 8, 3, 8],
     offsetY: -18,
   }),
@@ -156,20 +162,30 @@ export const estiloUsuario = new Style({
 export function estiloRota(feature) {
   const escuro = isModoEscuro();
   const tipoMarcador = feature.get('marcadorTipo');
+  const modoPCD = Boolean(feature.get('modoPCD'));
+
+  const corLinha = modoPCD ? (escuro ? '#60a5fa' : '#2563eb') : escuro ? '#2bc7c3' : '#0e7490';
+  const corHalo = modoPCD
+    ? escuro
+      ? 'rgba(96, 165, 250, 0.28)'
+      : 'rgba(37, 99, 235, 0.22)'
+    : escuro
+      ? 'rgba(43, 199, 195, 0.28)'
+      : 'rgba(145, 250, 243, 0.65)';
 
   if (tipoMarcador === 'destino') {
     return new Style({
       image: new CircleStyle({
         radius: 8,
-        fill: new Fill({ color: '#10B981' }),
-        stroke: new Stroke({ color: '#FFFFFF', width: 2.5 }),
+        fill: new Fill({ color: corLinha }),
+        stroke: new Stroke({ color: '#ffffff', width: 2.5 }),
       }),
       text: new Text({
         text: `🎯 ${feature.get('label')}`,
         font: '800 11px system-ui, sans-serif',
-        fill: new Fill({ color: '#FFFFFF' }),
-        backgroundFill: new Fill({ color: '#059669' }),
-        backgroundStroke: new Stroke({ color: '#FFFFFF', width: 1.5 }),
+        fill: new Fill({ color: escuro && !modoPCD ? '#0c1830' : '#ffffff' }),
+        backgroundFill: new Fill({ color: corLinha }),
+        backgroundStroke: new Stroke({ color: '#ffffff', width: 1.5 }),
         padding: [3, 8, 3, 8],
         offsetY: -18,
       }),
@@ -179,16 +195,16 @@ export function estiloRota(feature) {
   if (tipoMarcador === 'transicao') {
     return new Style({
       image: new CircleStyle({
-        radius: 7,
-        fill: new Fill({ color: '#0D9488' }),
-        stroke: new Stroke({ color: '#FFFFFF', width: 2 }),
+        radius: 7.5,
+        fill: new Fill({ color: corLinha }),
+        stroke: new Stroke({ color: '#ffffff', width: 2 }),
       }),
       text: new Text({
         text: `↕ ${feature.get('label')}`,
         font: '800 10px system-ui, sans-serif',
-        fill: new Fill({ color: escuro ? '#CCFBF1' : '#064E3B' }),
-        backgroundFill: new Fill({ color: escuro ? '#115E59' : '#CCFBF1' }),
-        backgroundStroke: new Stroke({ color: '#14B8A6', width: 1.2 }),
+        fill: new Fill({ color: escuro ? '#91faf3' : '#0c1830' }),
+        backgroundFill: new Fill({ color: escuro ? '#172b4d' : '#e0fcfa' }),
+        backgroundStroke: new Stroke({ color: corLinha, width: 1.4 }),
         padding: [3, 7, 3, 7],
         offsetY: -16,
       }),
@@ -198,15 +214,19 @@ export function estiloRota(feature) {
   return [
     new Style({
       stroke: new Stroke({
-        color: escuro ? 'rgba(52, 211, 153, 0.35)' : 'rgba(16, 185, 129, 0.28)',
-        width: 9,
+        color: corHalo,
+        width: 10,
+        lineCap: 'round',
+        lineJoin: 'round',
       }),
     }),
     new Style({
       stroke: new Stroke({
-        color: escuro ? '#34D399' : '#059669',
-        width: 4,
-        lineDash: [10, 7],
+        color: corLinha,
+        width: 4.5,
+        lineCap: 'round',
+        lineJoin: 'round',
+        lineDash: [8, 7],
       }),
     }),
   ];

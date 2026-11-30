@@ -3,9 +3,15 @@
   "version": "1.0.0",
   "description": "Tour Virtual pelo Campus — Estácio LTD (Trilha 04 - Sprint 1)",
   "type": "module",
+  "workspaces": [
+    "apps/web"
+  ],
   "scripts": {
-    "dev": "bun --watch server.js",
+    "dev": "bun run --cwd apps/web dev",
+    "dev:server": "bun --watch server.js",
+    "build": "bun run --cwd apps/web build",
     "start": "bun server.js",
+    "preview": "bun run build && bun server.js",
     "layers:generate": "bun packages/data/camadas-geolibre/gerar_camadas.js",
     "db:ingest": "bun packages/data/scripts/ingest.js",
     "db:export": "bun packages/data/scripts/export.js",
@@ -17,6 +23,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "bun test",
+    "test:e2e": "bun run build && playwright test",
     "test:watch": "bun test --watch"
   },
   "lint-staged": {
@@ -50,7 +57,9 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
+    "@playwright/test": "^1.65.1",
     "eslint": "^10.12.0",
+    "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "pg": "^8.23.1",
