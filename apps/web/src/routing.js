@@ -65,9 +65,33 @@ function resolverIdNo(pontoOuId, mapaPontos) {
   return idBruto;
 }
 
+const cacheMapaPontos = new WeakMap();
+const cacheMapaDistancias = new WeakMap();
+
+function obterMapaPontosSeguro(pontos) {
+  let mapa = cacheMapaPontos.get(pontos);
+  if (!mapa) {
+    mapa = new Map();
+    for (const p of pontos) {
+      if (p && typeof p.id === 'string' && p.id.length > 0) {
+        mapa.set(p.id, p);
+      }
+    }
+    cacheMapaPontos.set(pontos, mapa);
+  }
+  return mapa;
+}
+
 function construirMapaDistanciasArestas(conexoes) {
+  const cached = cacheMapaDistancias.get(conexoes);
+  if (cached) {
+    return cached;
+  }
   const mapa = new Map();
   for (const c of conexoes) {
+    if (!c || !c.origem || !c.destino) {
+      continue;
+    }
     const dist = Number(c.distancia ?? c.metros ?? 0);
     if (!Number.isFinite(dist)) {
       continue;
@@ -81,6 +105,7 @@ function construirMapaDistanciasArestas(conexoes) {
       mapa.set(chaveReversa, dist);
     }
   }
+  cacheMapaDistancias.set(conexoes, mapa);
   return mapa;
 }
 
@@ -363,11 +388,20 @@ export function planejarRotaCompleta({
     };
   }
 
-  const mapaPontos = new Map(grafoCampus.pontos.map((p) => [p.id, p]));
+  const mapaPontos = obterMapaPontosSeguro(grafoCampus.pontos);
+  const pontosLimpos =
+    mapaPontos.size === grafoCampus.pontos.length
+      ? grafoCampus.pontos
+      : Array.from(mapaPontos.values());
+  const grafoNormalizado =
+    pontosLimpos === grafoCampus.pontos
+      ? grafoCampus
+      : { pontos: pontosLimpos, conexoes: grafoCampus.conexoes };
+
   const origemId = resolverIdNo(origem, mapaPontos);
   const destinoId = resolverIdNo(destino, mapaPontos);
 
-  const resultado = calcularMenorCaminho(grafoCampus, origemId, destinoId, somenteAcessivel);
+  const resultado = calcularMenorCaminho(grafoNormalizado, origemId, destinoId, somenteAcessivel);
 
   if (!resultado.sucesso) {
     return {
@@ -419,14 +453,23 @@ export function planejarRotaCompleta({
     mapaDistancias
   );
 
-  const origemResolvida = mapaPontos.get(origemId) || origem;
-  const destinoResolvido = mapaPontos.get(destinoId) || destino;
+  const origemResolvida = mapaPontos.get(origemId) || (typeof origem === 'object' ? origem : {});
+  const destinoResolvido =
+    mapaPontos.get(destinoId) || (typeof destino === 'object' ? destino : {});
+  const origemFinal =
+    typeof origem === 'object' && origem !== null
+      ? { ...origemResolvida, ...origem, id: origemId }
+      : { ...origemResolvida, id: origemId };
+  const destinoFinal =
+    typeof destino === 'object' && destino !== null
+      ? { ...destinoResolvido, ...destino, id: destinoId }
+      : { ...destinoResolvido, id: destinoId };
 
   const { etapas, transicoes } = construirEtapasSequenciais(
     segmentos,
     geometriasCorredor,
-    origem,
-    destino
+    origemFinal,
+    destinoFinal
   );
 
   const distanciaTotal = Number(resultado.distanciaTotal ?? 0);
@@ -445,8 +488,8 @@ export function planejarRotaCompleta({
 
   return {
     sucesso: true,
-    origem: { ...origemResolvida, ...origem, id: origemId },
-    destino: { ...destinoResolvido, ...destino, id: destinoId },
+    origem: origemFinal,
+    destino: destinoFinal,
     modoPCD: somenteAcessivel,
     distanciaTotal,
     metros,

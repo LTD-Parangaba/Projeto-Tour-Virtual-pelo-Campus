@@ -149,6 +149,7 @@ export function criarControladorUI({
   onResolverChaveQR,
 }) {
   // Elementos Home
+  const viewHome = document.getElementById('view-home');
   const homeScrollArea = document.getElementById('home-scroll-area');
   const homeScrollFade = document.getElementById('home-scroll-fade');
   const headerCampusLabel = document.getElementById('header-campus-label');
@@ -469,6 +470,10 @@ export function criarControladorUI({
     if (!viewMap) {
       return;
     }
+    if (viewHome) {
+      viewHome.inert = true;
+      viewHome.setAttribute('aria-hidden', 'true');
+    }
     viewMap.hidden = false;
     if (onMapaVisivel) {
       onMapaVisivel();
@@ -480,6 +485,10 @@ export function criarControladorUI({
       return;
     }
     viewMap.hidden = true;
+    if (viewHome) {
+      viewHome.inert = false;
+      viewHome.removeAttribute('aria-hidden');
+    }
   }
 
   function atualizarDicaMapa(texto) {

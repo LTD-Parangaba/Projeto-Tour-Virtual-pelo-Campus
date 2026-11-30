@@ -8,25 +8,30 @@ import jsQR from 'jsqr';
  */
 export function extrairChaveQR(conteudoBruto) {
   const texto = String(conteudoBruto || '').trim();
-  if (!texto) {
+  if (!texto || texto.length > 512) {
+    return '';
+  }
+
+  if (/^(javascript|data|vbscript):/i.test(texto)) {
     return '';
   }
 
   try {
     if (/^https?:\/\//i.test(texto) || texto.includes('?')) {
       const url = new URL(texto, 'http://localhost/');
-      return (
+      const chave = (
         url.searchParams.get('origem') ||
         url.searchParams.get('loc') ||
         url.searchParams.get('destino') ||
         ''
       ).trim();
+      return chave.length <= 160 ? chave : '';
     }
   } catch {
     // Segue tratando como slug ou ID direto
   }
 
-  return texto;
+  return /[<>]/.test(texto) ? '' : texto.slice(0, 160);
 }
 
 /**

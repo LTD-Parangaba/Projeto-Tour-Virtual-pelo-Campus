@@ -21,11 +21,15 @@ const CHAVES_PORTARIA_PRINCIPAL = new Set([
  * @param {object|null} [fontes.entradaPrincipal=null] Nó canônico da Entrada Principal
  * @returns {object|null} Local encontrado ou null
  */
-export function buscarLocalPorChave(
-  termo,
-  { catalogoLocais = [], origensQROcultas = [], nosGrafo = [], entradaPrincipal = null } = {}
-) {
-  if (!termo) {
+export function buscarLocalPorChave(termo, fontes = {}) {
+  const {
+    catalogoLocais = [],
+    origensQROcultas = [],
+    nosGrafo = [],
+    entradaPrincipal = null,
+  } = fontes && typeof fontes === 'object' ? fontes : {};
+
+  if (!termo || typeof termo !== 'string') {
     return null;
   }
 
@@ -97,6 +101,9 @@ export function selecionarLocalFocoBloco(bloco, catalogoLocais = []) {
   }
 
   const termo = normalizarTexto(bloco.termoFoco);
+  if (!termo) {
+    return null;
+  }
   const candidatosNoAndar = catalogoLocais.filter(
     (c) =>
       c.andar === bloco.andarFoco &&
@@ -128,7 +135,12 @@ export function selecionarLocalFocoBloco(bloco, catalogoLocais = []) {
  * @returns {string} URL canônica serializada
  */
 export function gerarLinkQR({ baseHref, polo, origem, destino = null, modoPCD = false }) {
-  const url = new URL(baseHref || 'http://localhost/');
+  let url;
+  try {
+    url = new URL(baseHref || 'http://localhost/');
+  } catch {
+    url = new URL('http://localhost/');
+  }
   url.searchParams.delete('campus');
   url.searchParams.delete('loc');
 
