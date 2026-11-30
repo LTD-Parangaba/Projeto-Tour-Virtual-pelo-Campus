@@ -318,6 +318,38 @@ describe('Frontend Real — Roteamento Multi-Etapas, Segurança XSS, QR/URL e UI
       expect(extrairChaveQR('?loc=pilar_bloco_f')).toBe('pilar_bloco_f');
       expect(extrairChaveQR('portaria_principal')).toBe('portaria_principal');
       expect(extrairChaveQR('   ')).toBe('');
+      expect(extrairChaveQR('javascript:alert(1)')).toBe('');
+      expect(extrairChaveQR('<script>alert(1)</script>')).toBe('');
+      expect(extrairChaveQR('a'.repeat(600))).toBe('');
+    });
+
+    it('deve resistir a entradas nulas/malformadas sem lançar exceções', () => {
+      expect(buscarLocalPorChave('nae', null)).toBeNull();
+      expect(buscarLocalPorChave(null, { catalogoLocais: dadosReais.catalogoLocais })).toBeNull();
+      expect(
+        selecionarLocalFocoBloco(
+          { id: 'bloco-a', andarFoco: 0, termoFoco: '' },
+          dadosReais.catalogoLocais
+        )
+      ).toBeNull();
+      expect(
+        gerarLinkQR({
+          baseHref: 'not-a-url',
+          polo: 'parangaba',
+          origem: dadosReais.entradaPrincipal,
+        })
+      ).toContain('origem=portaria_principal');
+
+      const rotaComNullNoGrafo = planejarRotaCompleta({
+        origem: 'PAR-T-PORTARIA',
+        destino: 'PAR-T-NAE',
+        grafoCampus: {
+          pontos: [null, ...dadosReais.grafoCampus.pontos],
+          conexoes: dadosReais.grafoCampus.conexoes,
+        },
+      });
+      expect(rotaComNullNoGrafo.sucesso).toBe(true);
+      expect(rotaComNullNoGrafo.origem['0']).toBeUndefined();
     });
   });
 

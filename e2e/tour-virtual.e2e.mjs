@@ -14,6 +14,15 @@ test.describe('Tour Virtual pelo Campus — Fluxos E2E Completos', () => {
     await expect(page.locator('#home-feedback-btn')).toBeVisible();
     await expect(page.locator('#blocks-grid .block-card')).toHaveCount(6);
 
+    // Em viewport estreito (320px), nenhum card de bloco ou pílula superior pode estourar horizontalmente
+    await page.setViewportSize({ width: 320, height: 568 });
+    const homeCards = await page.locator('#blocks-grid .block-card').all();
+    for (const card of homeCards) {
+      const box = await card.boundingBox();
+      expect(box?.x ?? 0).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320.5);
+    }
+
     await page.locator('#btn-open-campus-modal').click();
     const opcoes = page.locator('#campus-options .campus-option');
     await expect(opcoes).toHaveCount(2);
@@ -122,6 +131,10 @@ test.describe('Tour Virtual pelo Campus — Fluxos E2E Completos', () => {
     await expect(page.locator('#view-map')).toBeVisible();
     await expect(page.locator('#route-pcd-pill')).toBeVisible();
     await expect(page.locator('#route-meta-summary')).toContainText('135 m');
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    const pillBox = await page.locator('#map-route-top-pill').boundingBox();
+    expect((pillBox?.x ?? 0) + (pillBox?.width ?? 0)).toBeLessThanOrEqual(320.5);
 
     const sequenciaAndares = ['1º Andar', 'Térreo', '1º Andar', '2º Andar'];
     for (let i = 0; i < sequenciaAndares.length; i += 1) {
