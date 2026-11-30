@@ -7,6 +7,8 @@ const PUBLIC_DATA_ROOT = path.resolve(WEB_ROOT, 'public/data');
 
 const BASE_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'same-origin',
 };
 
 const ARQUIVOS_INTERNOS_BLOQUEADOS = new Set(['package.json', 'bun.lock', 'package-lock.json']);
