@@ -6,10 +6,10 @@ export const NOMES_ANDARES = {
 };
 
 export const ROTULOS_ANDARES_CURTOS = {
-  0: 'T',
-  1: '1º',
-  2: '2º',
-  3: '3º',
+  0: 'TR',
+  1: '1A',
+  2: '2A',
+  3: '3A',
 };
 
 export const CORES_POR_TIPO = {

@@ -6,7 +6,9 @@ import './css/mobile.css';
 import OlMap from 'ol/Map';
 import View from 'ol/View';
 import Feature from 'ol/Feature';
+import { buffer, createEmpty, extend, getCenter, getHeight, getWidth, isEmpty } from 'ol/extent';
 import Point from 'ol/geom/Point';
+import MultiPoint from 'ol/geom/MultiPoint';
 import LineString from 'ol/geom/LineString';
 import VectorLayer from 'ol/layer/Vector';
 import VectorSource from 'ol/source/Vector';
@@ -28,13 +30,56 @@ const formatoGeoJSON = new GeoJSON({
   featureProjection: 'EPSG:3857',
 });
 
+// Parâmetros de enquadramento, zoom e contenção espacial (EPSG:3857)
+const ZOOM_MINIMO_MAPA = 18.8;
+const ZOOM_INICIAL_MAPA = 19.2;
+const ZOOM_MAXIMO_MAPA = 20.8;
+const ZOOM_ENQUADRAMENTO_ROTA = 20.4;
+const ZOOM_FOCO_PONTO = 20.4;
+const ZOOM_FOCO_SALA = 20.6;
+const FATOR_BUFFER_EXTENT = 0.18; // Margem de respiro de 18% ao redor do extent real da planta
+
 let campusAtual = CAMPUSES[CAMPUS_PADRAO];
 let andarAtual = 0;
-let entradaEmbaixoAtiva = true;
+let orientacaoVerticalAtiva = true;
 let destinoSelecionado = null;
 let rotaAtiva = null;
 let etapaAtivaIdx = 0;
 let aguardandoDestinoNoMapa = false;
+
+let extentNavegavelAtual = campusAtual.extentInicial ? [...campusAtual.extentInicial] : null;
+let centroPlantaAtual = [...campusAtual.coordCentro];
+let geometriaPlantaCampus = null;
+let enquadramentoPendente = null;
+
+function obterRotacaoVerticalCampus(campus) {
+  return campus?.rotacaoVertical ?? campus?.rotacaoEntradaBaixo ?? 0;
+}
+
+function obterRotacaoAtiva() {
+  return orientacaoVerticalAtiva ? obterRotacaoVerticalCampus(campusAtual) : 0;
+}
+
+function criarViewCampus({
+  center = centroPlantaAtual,
+  minZoom = ZOOM_MINIMO_MAPA,
+  maxZoom = ZOOM_MAXIMO_MAPA,
+  zoom = ZOOM_INICIAL_MAPA,
+  rotation = obterRotacaoAtiva(),
+  extent = extentNavegavelAtual,
+} = {}) {
+  return new View({
+    center,
+    zoom: Math.min(maxZoom, Math.max(minZoom, zoom)),
+    minZoom,
+    maxZoom,
+    rotation,
+    extent: extent || undefined,
+    constrainOnlyCenter: true,
+    smoothExtentConstraint: false,
+    smoothResolutionConstraint: false,
+  });
+}
 
 let origemAtual = {
   id: 'PAR-T-PORTARIA',
@@ -72,27 +117,106 @@ const mapElement = document.getElementById('map');
 const map = new OlMap({
   target: mapElement,
   layers: [camadaRota, camadaUsuario],
-  view: new View({
-    center: campusAtual.coordCentro,
-    zoom: 19.2,
-    rotation: campusAtual.rotacaoEntradaBaixo,
-  }),
+  view: criarViewCampus(),
 });
 
-if (mapElement && typeof ResizeObserver === 'function') {
-  const mapResizeObserver = new ResizeObserver((entries) => {
-    const rect = entries[0]?.contentRect;
-    if (rect && rect.width > 0 && rect.height > 0) {
+function sincronizarTamanhoMapa() {
+  if (!mapElement) {
+    return null;
+  }
+  const rect = mapElement.getBoundingClientRect();
+  const largura = Math.round(rect.width);
+  const altura = Math.round(rect.height);
+  if (largura > 0 && altura > 0) {
+    const atual = map.getSize();
+    if (!atual || atual[0] !== largura || atual[1] !== altura) {
+      map.setSize([largura, altura]);
+    } else {
       map.updateSize();
-      map.renderSync();
     }
-  });
-  mapResizeObserver.observe(mapElement);
+    return [largura, altura];
+  }
+  map.updateSize();
+  const fallback = map.getSize();
+  return fallback && fallback[0] > 0 && fallback[1] > 0 ? fallback : null;
 }
 
-window.addEventListener('resize', () => {
-  map.updateSize();
-});
+function obterGeometriaPlantaAtiva() {
+  if (geometriaPlantaCampus) {
+    return geometriaPlantaCampus;
+  }
+  const source = camadasAndares[andarAtual]?.getSource();
+  if (!source) {
+    return null;
+  }
+  const vertices = [];
+  source.getFeatures().forEach((feat) => {
+    const geom = feat.getGeometry();
+    if (!geom) {
+      return;
+    }
+    const gType = geom.getType();
+    if (gType === 'Polygon') {
+      geom.getCoordinates()[0]?.forEach((coord) => vertices.push(coord));
+    } else if (gType === 'MultiPolygon') {
+      geom.getCoordinates().forEach((poly) => poly[0]?.forEach((coord) => vertices.push(coord)));
+    } else if (gType === 'Point') {
+      vertices.push(geom.getCoordinates());
+    }
+  });
+  return vertices.length >= 2 ? new MultiPoint(vertices) : null;
+}
+
+function atualizarLimitesZoomView() {
+  const view = map.getView();
+  if (!view) {
+    return ZOOM_MINIMO_MAPA;
+  }
+  view.setMinZoom(ZOOM_MINIMO_MAPA);
+  view.setMaxZoom(ZOOM_MAXIMO_MAPA);
+
+  const zoomAtual = view.getZoom();
+  if (Number.isFinite(zoomAtual) && zoomAtual < ZOOM_MINIMO_MAPA) {
+    view.setZoom(ZOOM_MINIMO_MAPA);
+  } else if (Number.isFinite(zoomAtual) && zoomAtual > ZOOM_MAXIMO_MAPA) {
+    view.setZoom(ZOOM_MAXIMO_MAPA);
+  }
+
+  return ZOOM_MINIMO_MAPA;
+}
+
+function obterPaddingMapa(tamanhoViewport, emRota = false) {
+  const largura = tamanhoViewport?.[0] ?? window.innerWidth;
+  const isMobile = largura <= 768;
+  if (emRota) {
+    return isMobile ? [68, 32, 68, 32] : [64, 56, 64, 56];
+  }
+  return isMobile ? [68, 24, 68, 24] : [56, 48, 56, 48];
+}
+
+function obterGeometriaRotaAtiva() {
+  const vertices = [];
+  sourceRota.getFeatures().forEach((feat) => {
+    const geom = feat.getGeometry();
+    if (!geom) {
+      return;
+    }
+    const gType = geom.getType();
+    if (gType === 'LineString') {
+      geom.getCoordinates().forEach((coord) => vertices.push(coord));
+    } else if (gType === 'Point') {
+      vertices.push(geom.getCoordinates());
+    }
+  });
+
+  if (vertices.length === 1) {
+    return new Point(vertices[0]);
+  }
+  if (vertices.length >= 2) {
+    return new MultiPoint(vertices);
+  }
+  return null;
+}
 
 function animarView(opcoes) {
   const view = map.getView();
@@ -100,6 +224,109 @@ function animarView(opcoes) {
   const duracao = ui.isAnimacaoReduzida() ? 0 : (opcoes.duration ?? 380);
   view.animate({ ...opcoes, duration: duracao });
 }
+
+function enquadrarPlantaCampus({ animar = false } = {}) {
+  const geometria = obterGeometriaPlantaAtiva();
+  if (!geometria) {
+    return;
+  }
+
+  const tamanho = sincronizarTamanhoMapa();
+  if (!tamanho) {
+    enquadramentoPendente = { tipo: 'planta' };
+    return;
+  }
+
+  enquadramentoPendente = null;
+  const view = map.getView();
+  view.cancelAnimations();
+  const rotacaoAlvo = obterRotacaoAtiva();
+  if (Math.abs((view.getRotation() || 0) - rotacaoAlvo) > 1e-4) {
+    view.setRotation(rotacaoAlvo);
+  }
+  atualizarLimitesZoomView();
+  const duracao = animar && !ui.isAnimacaoReduzida() ? 360 : 0;
+
+  view.fit(geometria, {
+    size: tamanho,
+    padding: obterPaddingMapa(tamanho, false),
+    maxZoom: ZOOM_MAXIMO_MAPA,
+    duration: duracao,
+  });
+  map.renderSync();
+}
+
+function enquadrarRotaAtiva({ zoomFocadoEtapa = false, animar = true } = {}) {
+  const geometriaRota = obterGeometriaRotaAtiva();
+  if (!geometriaRota) {
+    return;
+  }
+
+  const tamanho = sincronizarTamanhoMapa();
+  if (!tamanho) {
+    enquadramentoPendente = { tipo: 'rota', zoomFocadoEtapa };
+    return;
+  }
+
+  enquadramentoPendente = null;
+  const view = map.getView();
+  view.cancelAnimations();
+  const rotacaoAlvo = obterRotacaoAtiva();
+  if (Math.abs((view.getRotation() || 0) - rotacaoAlvo) > 1e-4) {
+    view.setRotation(rotacaoAlvo);
+  }
+  atualizarLimitesZoomView();
+  const duracao = animar && !ui.isAnimacaoReduzida() ? 420 : 0;
+
+  view.fit(geometriaRota, {
+    size: tamanho,
+    padding: obterPaddingMapa(tamanho, true),
+    maxZoom: zoomFocadoEtapa ? ZOOM_MAXIMO_MAPA : ZOOM_ENQUADRAMENTO_ROTA,
+    duration: duracao,
+  });
+  map.renderSync();
+}
+
+function aplicarEnquadramentoPendente() {
+  if (!enquadramentoPendente) {
+    return;
+  }
+  const pendente = enquadramentoPendente;
+  enquadramentoPendente = null;
+  if (pendente.tipo === 'rota') {
+    enquadrarRotaAtiva({ zoomFocadoEtapa: Boolean(pendente.zoomFocadoEtapa), animar: false });
+  } else if (pendente.tipo === 'ponto' && Array.isArray(pendente.coord)) {
+    atualizarLimitesZoomView();
+    animarView({ center: pendente.coord, zoom: pendente.zoom ?? ZOOM_FOCO_PONTO, duration: 0 });
+    map.renderSync();
+  } else {
+    enquadrarPlantaCampus({ animar: false });
+  }
+}
+
+if (mapElement && typeof ResizeObserver === 'function') {
+  const mapResizeObserver = new ResizeObserver((entries) => {
+    const rect = entries[0]?.contentRect;
+    if (rect && rect.width > 0 && rect.height > 0) {
+      const tamanho = [Math.round(rect.width), Math.round(rect.height)];
+      map.setSize(tamanho);
+      atualizarLimitesZoomView();
+      if (enquadramentoPendente) {
+        aplicarEnquadramentoPendente();
+      } else {
+        map.renderSync();
+      }
+    }
+  });
+  mapResizeObserver.observe(mapElement);
+}
+
+window.addEventListener('resize', () => {
+  const tamanho = sincronizarTamanhoMapa();
+  if (tamanho) {
+    atualizarLimitesZoomView();
+  }
+});
 
 async function lerJSONSeguro(url) {
   if (!url) {
@@ -189,17 +416,6 @@ function irParaCoordenacao() {
   }
 }
 
-function enquadrarPlantaTerreo() {
-  const extTerreo = camadasAndares[andarAtual]?.getSource().getExtent();
-  if (extTerreo && !extTerreo.includes(Infinity)) {
-    const isMobile = window.innerWidth <= 768;
-    map.getView().fit(extTerreo, {
-      padding: isMobile ? [85, 32, 65, 32] : [60, 60, 60, 60],
-      maxZoom: 20.2,
-    });
-  }
-}
-
 const ui = criarControladorUI({
   catalogoLocais,
   origensQROcultas,
@@ -248,29 +464,40 @@ const ui = criarControladorUI({
   onAbrirMapaExploracao: () => {
     aguardandoDestinoNoMapa = false;
     limparRota();
+    orientacaoVerticalAtiva = true;
+    map.getView().setRotation(obterRotacaoVerticalCampus(campusAtual));
     ui.abrirVisaoMapa();
     selecionarAndar(origemAtual.andar, false);
+    enquadramentoPendente = { tipo: 'planta' };
     requestAnimationFrame(() => {
-      map.updateSize();
-      enquadrarPlantaTerreo();
-      map.renderSync();
+      enquadrarPlantaCampus({ animar: false });
     });
   },
   onFocarSalaNoMapa: (sala) => {
     aguardandoDestinoNoMapa = false;
     limparRota();
+    orientacaoVerticalAtiva = true;
+    map.getView().setRotation(obterRotacaoVerticalCampus(campusAtual));
     ui.abrirVisaoMapa();
     selecionarAndar(sala.andar, false);
     ui.exibirPoiNoMapa(sala);
+    enquadramentoPendente = { tipo: 'ponto', coord: sala.coord, zoom: ZOOM_FOCO_SALA };
     requestAnimationFrame(() => {
-      map.updateSize();
-      animarView({ center: sala.coord, zoom: 20.4, duration: 380 });
+      const tamanho = sincronizarTamanhoMapa();
+      if (tamanho) {
+        enquadramentoPendente = null;
+        atualizarLimitesZoomView();
+        animarView({ center: sala.coord, zoom: ZOOM_FOCO_SALA, duration: 380 });
+      }
     });
   },
   onMapaVisivel: () => {
     requestAnimationFrame(() => {
-      map.updateSize();
-      map.renderSync();
+      const tamanho = sincronizarTamanhoMapa();
+      if (tamanho) {
+        atualizarLimitesZoomView();
+        map.renderSync();
+      }
     });
   },
   onResolverChaveQR: (chave) => buscarNoCampus(chave),
@@ -290,16 +517,9 @@ function selecionarAndar(numeroAndar, ajustarZoomRota = false, zoomFocadoEtapa =
   ui.atualizarEstadoAndarUI(numeroAndar);
 
   if (ajustarZoomRota && sourceRota.getFeatures().length > 0) {
+    enquadramentoPendente = { tipo: 'rota', zoomFocadoEtapa };
     requestAnimationFrame(() => {
-      const view = map.getView();
-      view.cancelAnimations();
-      map.updateSize();
-      view.fit(sourceRota.getExtent(), {
-        padding: zoomFocadoEtapa ? [70, 38, 60, 38] : [90, 45, 70, 45],
-        maxZoom: zoomFocadoEtapa ? 20.9 : 20.4,
-        duration: ui.isAnimacaoReduzida() ? 0 : 420,
-      });
-      map.renderSync();
+      enquadrarRotaAtiva({ zoomFocadoEtapa, animar: true });
     });
   }
 }
@@ -332,7 +552,7 @@ function definirOrigem(local, opcoes = {}) {
   featureUsuario.setGeometry(new Point(origemAtual.coord));
   selecionarAndar(origemAtual.andar, false);
   if (opcoes.focar !== false) {
-    animarView({ center: origemAtual.coord, zoom: 20, duration: 380 });
+    animarView({ center: origemAtual.coord, zoom: ZOOM_FOCO_PONTO, duration: 380 });
   }
 }
 
@@ -357,6 +577,10 @@ function tracarRotaPara(local) {
     featureUsuario.setGeometry(new Point(origemAtual.coord));
     selecionarAndar(origemAtual.andar, false);
     ui.exibirErroRotaNaUI(resultado);
+    enquadramentoPendente = { tipo: 'planta' };
+    requestAnimationFrame(() => {
+      enquadrarPlantaCampus({ animar: false });
+    });
     return;
   }
 
@@ -384,6 +608,57 @@ function buscarNoCampus(termo) {
     nosGrafo: grafoCampus.pontos,
     entradaPrincipal: entradaPrincipalCampus,
   });
+}
+
+function recalcularLimitesEspaciaisCampus(featuresBlocos = []) {
+  const extentBruto = createEmpty();
+  const verticesPlanta = [];
+
+  Object.values(camadasAndares).forEach((layer) => {
+    const source = layer.getSource();
+    if (!source) {
+      return;
+    }
+    const extCamada = source.getExtent();
+    if (extCamada && !isEmpty(extCamada) && !extCamada.includes(Infinity)) {
+      extend(extentBruto, extCamada);
+    }
+
+    source.getFeatures().forEach((feat) => {
+      const geom = feat.getGeometry();
+      if (!geom) {
+        return;
+      }
+      const gType = geom.getType();
+      if (gType === 'Polygon') {
+        geom.getCoordinates()[0]?.forEach((coord) => verticesPlanta.push(coord));
+      } else if (gType === 'MultiPolygon') {
+        geom
+          .getCoordinates()
+          .forEach((poly) => poly[0]?.forEach((coord) => verticesPlanta.push(coord)));
+      }
+    });
+  });
+
+  featuresBlocos.forEach((feat) => {
+    const extBloco = feat.getGeometry()?.getExtent();
+    if (extBloco && !isEmpty(extBloco) && !extBloco.includes(Infinity)) {
+      extend(extentBruto, extBloco);
+    }
+  });
+
+  geometriaPlantaCampus = verticesPlanta.length >= 2 ? new MultiPoint(verticesPlanta) : null;
+
+  if (!isEmpty(extentBruto) && !extentBruto.includes(Infinity)) {
+    const fatorBuffer = campusAtual.fatorBufferExtent ?? FATOR_BUFFER_EXTENT;
+    const maiorDimensao = Math.max(getWidth(extentBruto), getHeight(extentBruto));
+    const margemBuffer = Number((maiorDimensao * fatorBuffer).toFixed(2));
+    extentNavegavelAtual = buffer(extentBruto, margemBuffer).map((v) => Number(v.toFixed(2)));
+    centroPlantaAtual = getCenter(extentBruto);
+  } else {
+    extentNavegavelAtual = campusAtual.extentInicial ? [...campusAtual.extentInicial] : null;
+    centroPlantaAtual = [...campusAtual.coordCentro];
+  }
 }
 
 async function carregarCampus(campusId, opcoesIniciais = {}) {
@@ -554,8 +829,21 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
   ui.atualizarSelectOrigem();
   ui.setSelectOrigem(origemAtual);
 
-  entradaEmbaixoAtiva = true;
-  map.getView().setRotation(campusAtual.rotacaoEntradaBaixo);
+  orientacaoVerticalAtiva = true;
+  const rotacaoInicial = obterRotacaoVerticalCampus(campusAtual);
+  recalcularLimitesEspaciaisCampus(featuresBlocos);
+
+  sincronizarTamanhoMapa();
+  map.setView(
+    criarViewCampus({
+      center: centroPlantaAtual,
+      minZoom: ZOOM_MINIMO_MAPA,
+      maxZoom: ZOOM_MAXIMO_MAPA,
+      zoom: ZOOM_INICIAL_MAPA,
+      rotation: rotacaoInicial,
+      extent: extentNavegavelAtual,
+    })
+  );
 
   ui.resetarRotaUI();
   selecionarAndar(0, false);
@@ -564,7 +852,7 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
   if (opcoesIniciais.origem) {
     const locOrigem = buscarNoCampus(opcoesIniciais.origem);
     if (locOrigem) {
-      definirOrigem(locOrigem, { focar: true });
+      definirOrigem(locOrigem, { focar: false });
       abriuViaUrl = true;
     }
   }
@@ -581,9 +869,14 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
     ui.abrirVisaoMapa();
     aguardandoDestinoNoMapa = true;
     ui.atualizarDicaMapa(`De: ${origemAtual.rotulo} · Toque no destino`);
+    enquadramentoPendente = { tipo: 'ponto', coord: origemAtual.coord, zoom: ZOOM_FOCO_PONTO };
     requestAnimationFrame(() => {
-      map.updateSize();
-      animarView({ center: origemAtual.coord, zoom: 20, duration: 350 });
+      const tamanho = sincronizarTamanhoMapa();
+      if (tamanho) {
+        enquadramentoPendente = null;
+        atualizarLimitesZoomView();
+        animarView({ center: origemAtual.coord, zoom: ZOOM_FOCO_PONTO, duration: 350 });
+      }
     });
   }
 }
@@ -648,31 +941,46 @@ map.on('singleclick', (evt) => {
 
 btnZoomIn?.addEventListener('click', () => {
   const view = map.getView();
-  animarView({ zoom: Math.min(22, (view.getZoom() || 19) + 0.6), duration: 220 });
+  const limiteMax = Number.isFinite(view.getMaxZoom()) ? view.getMaxZoom() : ZOOM_MAXIMO_MAPA;
+  const zoomAtual = view.getZoom() ?? ZOOM_INICIAL_MAPA;
+  animarView({ zoom: Math.min(limiteMax, zoomAtual + 0.5), duration: 220 });
 });
 
 btnZoomOut?.addEventListener('click', () => {
   const view = map.getView();
-  animarView({ zoom: Math.max(17, (view.getZoom() || 19) - 0.6), duration: 220 });
+  const limiteMin = Number.isFinite(view.getMinZoom()) ? view.getMinZoom() : ZOOM_MINIMO_MAPA;
+  const zoomAtual = view.getZoom() ?? ZOOM_INICIAL_MAPA;
+  animarView({ zoom: Math.max(limiteMin, zoomAtual - 0.5), duration: 220 });
 });
 
 btnOrientation?.addEventListener('click', () => {
-  entradaEmbaixoAtiva = !entradaEmbaixoAtiva;
+  orientacaoVerticalAtiva = !orientacaoVerticalAtiva;
+  const novaRotacao = obterRotacaoAtiva();
+  atualizarLimitesZoomView();
   animarView({
-    rotation: entradaEmbaixoAtiva ? campusAtual.rotacaoEntradaBaixo : 0,
+    rotation: novaRotacao,
     duration: 360,
   });
-  ui.showToast(entradaEmbaixoAtiva ? 'Orientação: Entrada embaixo' : 'Orientação: Norte acima');
+  ui.showToast(
+    orientacaoVerticalAtiva ? 'Orientação: Planta na vertical' : 'Orientação: Norte acima'
+  );
 });
 
 btnCenterUser?.addEventListener('click', () => {
   const etapaAtual = rotaAtiva?.etapas?.[etapaAtivaIdx] || null;
   if (etapaAtual && sourceRota.getFeatures().length > 0) {
-    selecionarEtapaRota(etapaAtivaIdx, true);
+    enquadrarRotaAtiva({ zoomFocadoEtapa: etapaAtivaIdx > 0, animar: true });
     return;
   }
-  selecionarAndar(origemAtual.andar, false);
-  animarView({ center: origemAtual.coord, zoom: 20, duration: 380 });
+
+  if (aguardandoDestinoNoMapa) {
+    selecionarAndar(origemAtual.andar, false);
+    animarView({ center: origemAtual.coord, zoom: ZOOM_FOCO_PONTO, duration: 360 });
+    return;
+  }
+
+  orientacaoVerticalAtiva = true;
+  enquadrarPlantaCampus({ animar: true });
 });
 
 const params = new URLSearchParams(window.location.search);
