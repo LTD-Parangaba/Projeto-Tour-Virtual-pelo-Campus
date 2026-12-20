@@ -35,6 +35,7 @@
             aria-label="Configurações e acessibilidade"
           >
             <svg
+              class="icon-svg"
               width="18"
               height="18"
               viewBox="0 0 24 24"
@@ -69,6 +70,8 @@
                     fill="none"
                     stroke="currentColor"
                     stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
                     aria-hidden="true"
                   >
                     <circle cx="11" cy="11" r="8"></circle>
@@ -87,6 +90,7 @@
                   title="Ler QR Code / definir ponto de partida"
                 >
                   <svg
+                    class="icon-svg"
                     width="20"
                     height="20"
                     viewBox="0 0 24 24"
@@ -110,7 +114,25 @@
 
               <label id="pcd-card" class="pcd-card" for="pcd-checkbox">
                 <div class="pcd-card-left">
-                  <span class="pcd-badge-icon" aria-hidden="true">♿</span>
+                  <span class="pcd-badge-icon" aria-hidden="true">
+                    <svg
+                      class="icon-svg"
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="4.5" r="1.5"></circle>
+                      <path d="M11 7.5v5.5h4.5l1.5 4.5"></path>
+                      <path d="M11 10.5h3.5"></path>
+                      <path d="M13.5 17.5a4 4 0 1 1-4.5-4.4"></path>
+                    </svg>
+                  </span>
                   <div class="pcd-card-copy">
                     <strong>Rota acessível PCD</strong>
                     <span>Priorizar rampas e elevadores</span>
@@ -275,6 +297,7 @@
           title="Avaliar experiência e enviar feedback"
         >
           <svg
+            class="icon-svg"
             width="19"
             height="19"
             viewBox="0 0 24 24"
@@ -299,6 +322,7 @@
           <div class="map-hud-top">
             <button id="btn-map-back" type="button" class="map-back-btn">
               <svg
+                class="icon-svg"
                 width="17"
                 height="17"
                 viewBox="0 0 24 24"
@@ -327,20 +351,38 @@
               hidden
             >
               <span class="status-dot"></span>
-              <span id="map-route-top-label" class="truncate">Entrada Principal → Destino</span>
-              <span class="pill-edit-icon" aria-hidden="true">✎</span>
+              <span id="map-route-top-label" class="route-top-label truncate">
+                Entrada Principal
+              </span>
+              <span class="pill-edit-icon" aria-hidden="true">
+                <svg
+                  class="icon-svg"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+              </span>
             </button>
           </div>
 
           <!-- Canvas OpenLayers Real -->
           <div id="map" class="map-target"></div>
 
-          <!-- Zona do Polegar Esquerda: Andares livres (ocultos durante rota) ou badge travado -->
+          <!-- Zona do Polegar Esquerda: Andares livres (TR, 1A, 2A) ou badge travado -->
           <div
             id="map-floor-controls"
             class="map-floor-controls"
             role="group"
-            aria-label="Pisos"
+            aria-label="Pavimentos do campus"
           ></div>
 
           <div id="map-route-floor-badge" class="map-route-floor-badge" hidden>
@@ -351,16 +393,50 @@
           <!-- Zona do Polegar Direita: Zoom, Orientação e Centralizar -->
           <div class="map-controls-right">
             <div class="map-zoom-group">
-              <button id="btn-zoom-in" type="button" class="map-ctrl-btn" aria-label="Aproximar">
-                +
+              <button
+                id="btn-zoom-in"
+                type="button"
+                class="map-ctrl-btn"
+                title="Aproximar mapa"
+                aria-label="Aproximar"
+              >
+                <svg
+                  class="icon-svg"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
               </button>
               <button
                 id="btn-zoom-out"
                 type="button"
                 class="map-ctrl-btn map-ctrl-divider"
+                title="Afastar mapa"
                 aria-label="Afastar"
               >
-                −
+                <svg
+                  class="icon-svg"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
               </button>
             </div>
 
@@ -371,7 +447,21 @@
               title="Alternar orientação do mapa"
               aria-label="Alternar orientação do mapa"
             >
-              🧭
+              <svg
+                class="icon-svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9"></circle>
+                <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"></polygon>
+              </svg>
             </button>
 
             <button
@@ -382,6 +472,7 @@
               aria-label="Centralizar mapa"
             >
               <svg
+                class="icon-svg"
                 width="18"
                 height="18"
                 viewBox="0 0 24 24"
@@ -405,13 +496,32 @@
 
         <!-- Doca Inferior Dedicada (SEMPRE abaixo do canvas OpenLayers) -->
         <div id="map-bottom-dock" class="map-bottom-dock" hidden>
-          <!-- Card de Local Focado no Mapa (ao abrir via Bloco → Mapa) -->
+          <!-- Card de Local Focado no Mapa (ao abrir via Bloco / Mapa) -->
           <div id="map-poi-card" class="dock-card sheet-up" hidden>
             <div class="poi-card-head">
               <div class="min-w-0">
                 <div class="dock-badges">
                   <span id="poi-block-badge" class="badge-teal">Bloco A · Térreo</span>
-                  <span id="poi-pcd-badge" class="badge-pcd" hidden>♿ Acessível</span>
+                  <span id="poi-pcd-badge" class="badge-pcd" hidden>
+                    <svg
+                      class="icon-svg"
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="4.5" r="1.5"></circle>
+                      <path d="M11 7.5v5.5h4.5l1.5 4.5"></path>
+                      <path d="M11 10.5h3.5"></path>
+                      <path d="M13.5 17.5a4 4 0 1 1-4.5-4.4"></path>
+                    </svg>
+                    <span>Acessível</span>
+                  </span>
                 </div>
                 <h2 id="poi-title" class="dock-title poi-title">Local</h2>
                 <p id="poi-sub" class="dock-instruction truncate"></p>
@@ -422,7 +532,21 @@
                 class="btn-close-x"
                 aria-label="Fechar detalhes do local"
               >
-                ✕
+                <svg
+                  class="icon-svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
               </button>
             </div>
             <div class="modal-grid-2">
@@ -440,7 +564,26 @@
               <div class="dock-badges">
                 <span id="route-step-counter" class="badge-navy">Etapa 1 de 1</span>
                 <span id="route-step-floor-pill" class="badge-teal">Térreo</span>
-                <span id="route-pcd-pill" class="badge-pcd" hidden>♿ PCD</span>
+                <span id="route-pcd-pill" class="badge-pcd" hidden>
+                  <svg
+                    class="icon-svg"
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="4.5" r="1.5"></circle>
+                    <path d="M11 7.5v5.5h4.5l1.5 4.5"></path>
+                    <path d="M11 10.5h3.5"></path>
+                    <path d="M13.5 17.5a4 4 0 1 1-4.5-4.4"></path>
+                  </svg>
+                  <span>PCD</span>
+                </span>
               </div>
               <div class="dock-meta-right">
                 <div
@@ -466,6 +609,7 @@
                 title="Voltar etapa anterior"
               >
                 <svg
+                  class="icon-svg"
                   width="18"
                   height="18"
                   viewBox="0 0 24 24"
@@ -481,7 +625,22 @@
                 </svg>
               </button>
               <button id="btn-next-stage" type="button" class="btn-stage-next">
-                Próximo passo →
+                <span>Próximo passo</span>
+                <svg
+                  class="icon-svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
               </button>
             </div>
           </div>
@@ -489,7 +648,26 @@
           <!-- Card de Erro / Bloqueio PCD -->
           <div id="map-error-card" class="dock-card dock-card-error" hidden>
             <div class="dock-copy">
-              <h2 id="route-error-title" class="dock-title">♿ Rota acessível indisponível</h2>
+              <h2 id="route-error-title" class="dock-title dock-title-icon">
+                <svg
+                  class="icon-svg"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="4.5" r="1.5"></circle>
+                  <path d="M11 7.5v5.5h4.5l1.5 4.5"></path>
+                  <path d="M11 10.5h3.5"></path>
+                  <path d="M13.5 17.5a4 4 0 1 1-4.5-4.4"></path>
+                </svg>
+                <span>Rota acessível indisponível</span>
+              </h2>
               <p id="route-error-desc" class="dock-instruction"></p>
             </div>
             <div id="route-error-actions" class="dock-error-actions"></div>
@@ -497,7 +675,7 @@
         </div>
       </section>
 
-      <!-- TELA 3: ABA DEDICADA DE BUSCA ORIGEM & DESTINO (ESTILO UBER CLEAN) -->
+      <!-- TELA 3: ABA DEDICADA DE BUSCA ORIGEM (DE) & DESTINO (PARA) COM AUTOCOMPLETE -->
       <section
         id="search-sheet-backdrop"
         class="search-sheet"
@@ -507,7 +685,21 @@
         <div class="search-sheet-inner">
           <header class="search-sheet-header">
             <button id="btn-close-search" type="button" class="btn-ghost-pill">
-              <span>←</span>
+              <svg
+                class="icon-svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
               <span>Voltar</span>
             </button>
 
@@ -519,7 +711,23 @@
               aria-label="Alternar modo acessível PCD"
               aria-pressed="false"
             >
-              ♿
+              <svg
+                class="icon-svg"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="4.5" r="1.5"></circle>
+                <path d="M11 7.5v5.5h4.5l1.5 4.5"></path>
+                <path d="M11 10.5h3.5"></path>
+                <path d="M13.5 17.5a4 4 0 1 1-4.5-4.4"></path>
+              </svg>
             </button>
           </header>
 
@@ -529,12 +737,44 @@
             <div id="search-fields-wrapper" class="search-fields-box">
               <div class="search-field-row">
                 <span class="field-dot dot-origin" aria-hidden="true"></span>
-                <button id="search-origin-box" type="button" class="field-selector-btn">
-                  <span class="field-prefix">De:</span>
-                  <span id="search-origin-label" class="field-value">
-                    Entrada Principal (Térreo)
-                  </span>
-                </button>
+                <div id="search-origin-box" class="search-autocomplete-bar">
+                  <label class="field-prefix" for="search-origin-input">De:</label>
+                  <input
+                    id="search-origin-input"
+                    type="text"
+                    class="search-autocomplete-input"
+                    placeholder="Pesquisar ponto de partida..."
+                    autocomplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="true"
+                    aria-controls="search-results-list"
+                    aria-label="Ponto de partida (De)"
+                  />
+                  <button
+                    id="search-clear-origin"
+                    type="button"
+                    class="search-clear-btn"
+                    aria-label="Limpar ponto de partida"
+                    hidden
+                  >
+                    <svg
+                      class="icon-svg"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                </div>
                 <button
                   id="search-qr-btn"
                   type="button"
@@ -543,6 +783,7 @@
                   aria-label="Ler QR Code"
                 >
                   <svg
+                    class="icon-svg"
                     width="15"
                     height="15"
                     viewBox="0 0 24 24"
@@ -564,53 +805,73 @@
 
               <div class="search-field-row">
                 <span class="field-dot dot-dest" aria-hidden="true"></span>
-                <button id="search-dest-box" type="button" class="field-selector-btn is-active">
-                  <span class="field-prefix">Para:</span>
-                  <span id="search-dest-label" class="field-value is-placeholder">
-                    Escolha o destino...
-                  </span>
-                </button>
-              </div>
-
-              <div class="search-input-wrap">
-                <svg
-                  class="search-input-icon"
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.4"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <input
-                  id="search-query-input"
-                  type="text"
-                  class="search-query-input"
-                  placeholder="Pesquisar destino (Para:)..."
-                  autocomplete="off"
-                />
-                <button
-                  id="search-clear-query"
-                  type="button"
-                  class="search-clear-btn"
-                  aria-label="Limpar pesquisa"
-                  hidden
-                >
-                  ✕
-                </button>
+                <div id="search-dest-box" class="search-autocomplete-bar is-active-dest">
+                  <label class="field-prefix" for="search-query-input">Para:</label>
+                  <input
+                    id="search-query-input"
+                    type="text"
+                    class="search-autocomplete-input"
+                    placeholder="Pesquisar destino (sala, bloco ou setor)..."
+                    autocomplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="true"
+                    aria-controls="search-results-list"
+                    aria-label="Destino (Para)"
+                  />
+                  <button
+                    id="search-clear-query"
+                    type="button"
+                    class="search-clear-btn"
+                    aria-label="Limpar destino"
+                    hidden
+                  >
+                    <svg
+                      class="icon-svg"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
 
             <button id="search-start-route-btn" type="button" class="btn-cta-full">
-              Traçar rota →
+              <span>Traçar rota</span>
+              <svg
+                class="icon-svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
             </button>
 
             <div class="scroll-wrap">
-              <div id="search-results-list" class="search-results-list"></div>
+              <div
+                id="search-results-list"
+                class="search-results-list"
+                role="listbox"
+                aria-label="Sugestões de locais"
+              ></div>
               <div id="search-scroll-fade" class="scroll-edge-blur" aria-hidden="true"></div>
             </div>
           </div>
@@ -627,7 +888,21 @@
         <div id="block-sheet-panel" class="block-page-inner">
           <header class="block-page-header">
             <button id="btn-close-block-sheet" type="button" class="btn-ghost-pill">
-              <span>←</span>
+              <svg
+                class="icon-svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
               <span>Voltar</span>
             </button>
             <span id="block-sheet-badge" class="block-card-badge"></span>
@@ -658,7 +933,21 @@
           <div class="modal-header">
             <h3 id="campus-modal-title">Selecionar unidade</h3>
             <button id="btn-close-campus" type="button" class="btn-close-x" aria-label="Fechar">
-              ✕
+              <svg
+                class="icon-svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
             </button>
           </div>
           <div id="campus-options" class="modal-stack"></div>
@@ -671,7 +960,21 @@
           <div class="modal-header">
             <h3 id="qr-modal-title">Ler QR Code</h3>
             <button id="btn-close-qr" type="button" class="btn-close-x" aria-label="Fechar">
-              ✕
+              <svg
+                class="icon-svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
             </button>
           </div>
 
@@ -691,9 +994,7 @@
             aria-label="Posição inicial ativa"
             hidden
           >
-            <option value="PAR-T-PORTARIA" selected>
-              📍 Entrada Principal (Catracas — Térreo)
-            </option>
+            <option value="PAR-T-PORTARIA" selected>Entrada Principal (Catracas — Térreo)</option>
           </select>
         </div>
       </div>
@@ -704,15 +1005,47 @@
           <div class="modal-header">
             <h3 id="settings-title">Configurações</h3>
             <button id="btn-close-settings" type="button" class="btn-close-x" aria-label="Fechar">
-              ✕
+              <svg
+                class="icon-svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
             </button>
           </div>
 
           <div class="settings-body">
             <label class="settings-row" for="modal-pcd-checkbox">
               <div class="settings-row-left">
-                <span class="settings-badge badge-pcd-soft">♿</span>
-                <div>
+                <span class="settings-badge badge-pcd-soft" aria-hidden="true">
+                  <svg
+                    class="icon-svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="4.5" r="1.5"></circle>
+                    <path d="M11 7.5v5.5h4.5l1.5 4.5"></path>
+                    <path d="M11 10.5h3.5"></path>
+                    <path d="M13.5 17.5a4 4 0 1 1-4.5-4.4"></path>
+                  </svg>
+                </span>
+                <div class="settings-row-copy">
                   <strong>Rota acessível PCD</strong>
                   <span>Priorizar rampas e elevadores</span>
                 </div>
@@ -725,8 +1058,23 @@
 
             <label class="settings-row" for="modal-dark-checkbox">
               <div class="settings-row-left">
-                <span class="settings-badge badge-amber">🌙</span>
-                <div>
+                <span class="settings-badge badge-amber" aria-hidden="true">
+                  <svg
+                    class="icon-svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                </span>
+                <div class="settings-row-copy">
                   <strong>Tema escuro</strong>
                   <span id="modal-dark-desc">Modo claro padrão</span>
                 </div>
@@ -739,8 +1087,25 @@
 
             <label class="settings-row" for="modal-motion-checkbox">
               <div class="settings-row-left">
-                <span class="settings-badge badge-orange">⏸</span>
-                <div>
+                <span class="settings-badge badge-orange" aria-hidden="true">
+                  <svg
+                    class="icon-svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <line x1="10" y1="9" x2="10" y2="15"></line>
+                    <line x1="14" y1="9" x2="14" y2="15"></line>
+                  </svg>
+                </span>
+                <div class="settings-row-copy">
                   <strong>Reduzir animações</strong>
                   <span id="modal-motion-desc">Desativar efeitos visuais</span>
                 </div>
@@ -753,7 +1118,25 @@
 
             <div class="settings-segment-block">
               <div class="segment-header">
-                <span><strong>Aa</strong> Tamanho do texto</span>
+                <span class="segment-label-icon">
+                  <svg
+                    class="icon-svg"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                    <line x1="9" y1="20" x2="15" y2="20"></line>
+                    <line x1="12" y1="4" x2="12" y2="20"></line>
+                  </svg>
+                  <span>Tamanho do texto</span>
+                </span>
                 <span id="font-scale-label" class="segment-value">Padrão</span>
               </div>
               <div class="segment-group" role="group" aria-label="Tamanho do texto">
@@ -768,7 +1151,24 @@
 
             <div class="settings-segment-block">
               <div class="segment-header">
-                <span><strong>◐</strong> Contraste visual</span>
+                <span class="segment-label-icon">
+                  <svg
+                    class="icon-svg"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+                  </svg>
+                  <span>Contraste visual</span>
+                </span>
                 <span id="contrast-label" class="segment-value">Normal</span>
               </div>
               <div class="segment-group" role="group" aria-label="Contraste visual">
@@ -809,7 +1209,21 @@
               class="btn-close-x btn-close-sm"
               aria-label="Fechar aviso"
             >
-              ✕
+              <svg
+                class="icon-svg"
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
             </button>
           </div>
           <div class="cooldown-track">
@@ -869,7 +1283,23 @@
       <div id="feedback-modal" class="modal-backdrop" hidden>
         <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
           <div class="feedback-head">
-            <span class="feedback-pill">✓ Rota concluída</span>
+            <span class="feedback-pill">
+              <svg
+                class="icon-svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Rota concluída</span>
+            </span>
             <h3 id="feedback-title">Como foi chegar até o destino?</h3>
             <p id="feedback-dest-subtitle" class="feedback-sub">Estácio Parangaba</p>
           </div>

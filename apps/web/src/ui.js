@@ -2,6 +2,8 @@ import { CAMPUSES } from './campuses.js';
 import { NOMES_ANDARES, ROTULOS_ANDARES_CURTOS, normalizarTexto } from './constants.js';
 import { criarLeitorQRCamera, extrairChaveQR } from './qr-scanner.js';
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
 const STORAGE_SETTINGS_KEY = 'tour-virtual-settings-v1';
 const STORAGE_RECENTS_KEY = 'tour-virtual-recents-v1';
 const STORAGE_FEEDBACK_KEY = 'tour-virtual-feedback-v1';
@@ -86,8 +88,71 @@ export function escaparHTML(valor) {
   return String(valor ?? '').replace(/[&<>"']/g, (ch) => MAPA_ESCAPE_HTML[ch]);
 }
 
+function criarNoSVG(tag, atributos = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  Object.entries(atributos).forEach(([chave, valor]) => {
+    el.setAttribute(chave, String(valor));
+  });
+  return el;
+}
+
+function criarIconeSVG(nome, { size = 16, strokeWidth = 2.2, filled = false } = {}) {
+  const svg = criarNoSVG('svg', {
+    class: 'icon-svg',
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: filled ? 'currentColor' : 'none',
+    stroke: 'currentColor',
+    'stroke-width': strokeWidth,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true',
+  });
+
+  if (nome === 'pcd') {
+    svg.append(
+      criarNoSVG('circle', { cx: 11, cy: 4.5, r: 1.5 }),
+      criarNoSVG('path', { d: 'M11 7.5v5.5h4.5l1.5 4.5' }),
+      criarNoSVG('path', { d: 'M11 10.5h3.5' }),
+      criarNoSVG('path', { d: 'M13.5 17.5a4 4 0 1 1-4.5-4.4' })
+    );
+  } else if (nome === 'stairs') {
+    svg.append(criarNoSVG('path', { d: 'M4 19h4v-4h4v-4h4V7h4' }));
+  } else if (nome === 'check') {
+    svg.append(criarNoSVG('polyline', { points: '20 6 9 17 4 12' }));
+  } else if (nome === 'arrow-right') {
+    svg.append(
+      criarNoSVG('line', { x1: 5, y1: 12, x2: 19, y2: 12 }),
+      criarNoSVG('polyline', { points: '12 5 19 12 12 19' })
+    );
+  } else if (nome === 'alert') {
+    svg.append(
+      criarNoSVG('circle', { cx: 12, cy: 12, r: 9 }),
+      criarNoSVG('line', { x1: 12, y1: 8, x2: 12, y2: 12 }),
+      criarNoSVG('line', { x1: 12, y1: 16, x2: 12.01, y2: 16 })
+    );
+  } else if (nome === 'star') {
+    svg.append(
+      criarNoSVG('polygon', {
+        points:
+          '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2',
+      })
+    );
+  }
+
+  return svg;
+}
+
 function nomeAndarSeguro(andar) {
   return NOMES_ANDARES[andar] || `${andar}º Andar`;
+}
+
+function siglaAndarSegura(andar, andarCfg = null) {
+  if (andarCfg?.sigla) {
+    return andarCfg.sigla;
+  }
+  return ROTULOS_ANDARES_CURTOS[andar] || `${andar}A`;
 }
 
 function rotuloCurtoLocal(local) {
@@ -197,18 +262,18 @@ export function criarControladorUI({
   const routeErrorDesc = document.getElementById('route-error-desc');
   const routeErrorActions = document.getElementById('route-error-actions');
 
-  // Elementos Busca Dedicada (#search-sheet-backdrop)
+  // Elementos Busca Dedicada com Autocomplete De & Para (#search-sheet-backdrop)
   const searchSheet = document.getElementById('search-sheet-backdrop');
   const btnCloseSearch = document.getElementById('btn-close-search');
   const searchPcdIconBtn = document.getElementById('search-pcd-icon-btn');
   const searchFieldsWrapper = document.getElementById('search-fields-wrapper');
   const searchOriginBox = document.getElementById('search-origin-box');
-  const searchOriginLabel = document.getElementById('search-origin-label');
+  const searchOriginInput = document.getElementById('search-origin-input');
+  const searchClearOrigin = document.getElementById('search-clear-origin');
   const searchDestBox = document.getElementById('search-dest-box');
-  const searchDestLabel = document.getElementById('search-dest-label');
-  const searchQrBtn = document.getElementById('search-qr-btn');
   const searchQueryInput = document.getElementById('search-query-input');
   const searchClearQuery = document.getElementById('search-clear-query');
+  const searchQrBtn = document.getElementById('search-qr-btn');
   const searchStartRouteBtn = document.getElementById('search-start-route-btn');
   const searchResultsList = document.getElementById('search-results-list');
   const searchScrollFade = document.getElementById('search-scroll-fade');
@@ -292,7 +357,10 @@ export function criarControladorUI({
   let searchTargetField = 'dest';
   let searchOriginLocal = null;
   let searchDestLocal = null;
-  let searchQueryText = '';
+  let originQueryText = '';
+  let destQueryText = '';
+  let autocompleteHighlightIdx = -1;
+  let ultimosItensBusca = [];
   let poiFocadoNoMapa = null;
 
   let blockSheetAtual = null;
@@ -498,7 +566,7 @@ export function criarControladorUI({
   }
 
   // ==========================================================================
-  // CAMPUS, ANDARES E BLOCOS (100% DOM API SEGURA)
+  // CAMPUS, ANDARES (TR, 1A, 2A) E BLOCOS (100% DOM API SEGURA)
   // ==========================================================================
   function montarBotoesAndarMapa(andares) {
     if (!mapFloorControls) {
@@ -506,12 +574,17 @@ export function criarControladorUI({
     }
     mapFloorControls.replaceChildren();
     andares.forEach((andar, idx) => {
+      const ativo = idx === 0;
+      const sigla = siglaAndarSegura(andar.id, andar);
+      const descricao = andar.label || nomeAndarSeguro(andar.id);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `map-floor-btn${idx === 0 ? ' active' : ''}`;
+      btn.className = `map-floor-btn${ativo ? ' active' : ''}`;
       btn.dataset.floor = String(andar.id);
-      btn.textContent = ROTULOS_ANDARES_CURTOS[andar.id] || andar.label;
-      btn.title = andar.label;
+      btn.textContent = sigla;
+      btn.title = descricao;
+      btn.setAttribute('aria-label', `Selecionar pavimento: ${descricao}`);
+      btn.setAttribute('aria-pressed', String(ativo));
       btn.addEventListener('click', () => {
         const { rotaAtiva } = getEstado();
         if (rotaAtiva) {
@@ -569,7 +642,7 @@ export function criarControladorUI({
   }
 
   // ==========================================================================
-  // BOTTOM SHEET DE BLOCOS (ALIMENTADO DINAMICAMENTE PELOS GEOJSONS)
+  // TELA DE BLOCOS (ALIMENTADA DINAMICAMENTE PELOS GEOJSONS)
   // ==========================================================================
   function obterSalasDoBloco(bloco) {
     const codigo = String(bloco.codigo || '').toUpperCase();
@@ -617,10 +690,15 @@ export function criarControladorUI({
 
     blockSheetTabs.replaceChildren();
     andares.forEach((andar) => {
+      const ativo = andar === blockSheetAndar;
+      const descricao = nomeAndarSeguro(andar);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `sheet-tab-btn${andar === blockSheetAndar ? ' is-active' : ''}`;
-      btn.textContent = nomeAndarSeguro(andar);
+      btn.className = `sheet-tab-btn${ativo ? ' is-active' : ''}`;
+      btn.textContent = siglaAndarSegura(andar);
+      btn.title = descricao;
+      btn.setAttribute('aria-label', `Filtrar ambientes do pavimento: ${descricao}`);
+      btn.setAttribute('aria-pressed', String(ativo));
       btn.addEventListener('click', () => {
         blockSheetAndar = andar;
         renderizarConteudoBlockSheet();
@@ -657,10 +735,25 @@ export function criarControladorUI({
       const titulo = document.createElement('strong');
       titulo.textContent = rotuloCurtoLocal(sala);
 
-      const sub = document.createElement('span');
-      const acessivel = sala.acessivel_pcd !== false && sala.tipo !== 'escada';
-      sub.textContent = `${sala.nome} · ${acessivel ? '♿ PCD' : 'Escada'}`;
+      const sub = document.createElement('div');
+      sub.className = 'sheet-room-sub';
 
+      const nomeSpan = document.createElement('span');
+      nomeSpan.textContent = sala.nome;
+
+      const sepSpan = document.createElement('span');
+      sepSpan.textContent = '·';
+      sepSpan.setAttribute('aria-hidden', 'true');
+
+      const acessivel = sala.acessivel_pcd !== false && sala.tipo !== 'escada';
+      const tagAcesso = document.createElement('span');
+      tagAcesso.className = `room-access-inline${acessivel ? ' is-pcd' : ' is-stairs'}`;
+      tagAcesso.append(
+        criarIconeSVG(acessivel ? 'pcd' : 'stairs', { size: 12, strokeWidth: 2.2 }),
+        document.createTextNode(acessivel ? 'PCD' : 'Escada')
+      );
+
+      sub.append(nomeSpan, sepSpan, tagAcesso);
       copy.append(titulo, sub);
 
       const actions = document.createElement('div');
@@ -807,7 +900,7 @@ export function criarControladorUI({
 
     const optEntrada = document.createElement('option');
     optEntrada.value = 'PAR-T-PORTARIA';
-    optEntrada.textContent = '📍 Entrada Principal (Catracas — Térreo)';
+    optEntrada.textContent = 'Entrada Principal (Catracas — Térreo)';
     originSelect.appendChild(optEntrada);
 
     ordenados.forEach((item) => {
@@ -845,7 +938,11 @@ export function criarControladorUI({
       const andarLocal = typeof localQR?.andar === 'number' ? localQR.andar : 0;
       const rotuloLocal = localQR?.rotulo || localQR?.nome || idAlvo;
       optOculta.value = idAlvo;
-      optOculta.textContent = `📍 ${formatarNomeComAndar({ ...localQR, rotulo: rotuloLocal, andar: andarLocal })}`;
+      optOculta.textContent = formatarNomeComAndar({
+        ...localQR,
+        rotulo: rotuloLocal,
+        andar: andarLocal,
+      });
     }
 
     originSelect.value = idAlvo;
@@ -870,6 +967,7 @@ export function criarControladorUI({
     }
     onDefinirOrigem(localFormatado, { focar: false });
     searchOriginLocal = localFormatado;
+    originQueryText = '';
     fecharQrModal();
     showToast(`Origem QR lida: ${localFormatado.rotulo}`);
     abrirSearchSheet('dest', searchDestLocal, localFormatado);
@@ -921,7 +1019,7 @@ export function criarControladorUI({
   }
 
   // ==========================================================================
-  // ABA DEDICADA DE BUSCA ORIGEM & DESTINO (ESTILO UBER CLEAN)
+  // ABA DE BUSCA COM AUTOCOMPLETE NAS BARRAS "DE" E "PARA"
   // ==========================================================================
   function abrirAlertaCamposIncompletos(msg) {
     if (!missingRouteModal || !missingRouteModalText || !missingRouteCooldownBar) {
@@ -947,7 +1045,11 @@ export function criarControladorUI({
     }, 2200);
   }
 
-  function sincronizarCabecalhoBusca() {
+  function obterTextoFiltroAtivo() {
+    return searchTargetField === 'origin' ? originQueryText : destQueryText;
+  }
+
+  function sincronizarCabecalhoBusca({ atualizarValores = true } = {}) {
     const isOriginActive = searchTargetField === 'origin';
     if (searchOriginBox) {
       searchOriginBox.classList.toggle('is-active-origin', isOriginActive);
@@ -958,34 +1060,35 @@ export function criarControladorUI({
       searchDestBox.classList.remove('is-active-origin');
     }
 
-    if (searchQueryInput) {
-      searchQueryInput.placeholder = isOriginActive
-        ? 'Pesquisar local de partida (De:)...'
-        : 'Pesquisar destino (Para:)...';
-    }
-
-    if (searchOriginLabel) {
-      if (searchOriginLocal) {
-        searchOriginLabel.textContent = formatarNomeComAndar(searchOriginLocal);
-        searchOriginLabel.classList.remove('is-warning', 'is-placeholder');
-      } else {
-        searchOriginLabel.textContent = 'Escolha o ponto de partida...';
-        searchOriginLabel.classList.add('is-warning');
+    if (atualizarValores) {
+      const valorOrigem = searchOriginLocal
+        ? formatarNomeComAndar(searchOriginLocal)
+        : originQueryText;
+      if (searchOriginInput) {
+        searchOriginInput.value = valorOrigem;
       }
-    }
+      if (searchClearOrigin) {
+        searchClearOrigin.hidden = valorOrigem.length === 0;
+      }
 
-    if (searchDestLabel) {
-      if (searchDestLocal) {
-        searchDestLabel.textContent = formatarNomeComAndar(searchDestLocal);
-        searchDestLabel.classList.remove('is-placeholder');
-      } else {
-        searchDestLabel.textContent = 'Escolha o destino...';
-        searchDestLabel.classList.add('is-placeholder');
+      const valorDestino = searchDestLocal ? formatarNomeComAndar(searchDestLocal) : destQueryText;
+      if (searchQueryInput) {
+        searchQueryInput.value = valorDestino;
+      }
+      if (searchClearQuery) {
+        searchClearQuery.hidden = valorDestino.length === 0;
+      }
+    } else {
+      if (searchClearOrigin && searchOriginInput) {
+        searchClearOrigin.hidden = searchOriginInput.value.length === 0;
+      }
+      if (searchClearQuery && searchQueryInput) {
+        searchClearQuery.hidden = searchQueryInput.value.length === 0;
       }
     }
   }
 
-  function obterPoolBusca() {
+  function obterPoolBusca(textoConsulta = obterTextoFiltroAtivo()) {
     const vistos = new Set();
     const pool = [...catalogoLocais].filter((item) => {
       if (configAtual.modoPCD && (item.tipo === 'escada' || item.acessivel_pcd === false)) {
@@ -999,7 +1102,7 @@ export function criarControladorUI({
       return true;
     });
 
-    const q = normalizarTexto(searchQueryText);
+    const q = normalizarTexto(textoConsulta);
     if (q) {
       return pool.filter((item) => {
         const textoBusca =
@@ -1018,36 +1121,76 @@ export function criarControladorUI({
     return [...recentes, ...demais].slice(0, 40);
   }
 
+  function resolverCorrespondenciaDigitada(textoDigitado) {
+    const q = normalizarTexto(textoDigitado);
+    if (!q) {
+      return null;
+    }
+    const candidatos = obterPoolBusca(textoDigitado);
+    if (candidatos.length === 1) {
+      return candidatos[0];
+    }
+    return (
+      candidatos.find(
+        (item) =>
+          normalizarTexto(rotuloCurtoLocal(item)) === q ||
+          normalizarTexto(formatarNomeComAndar(item)) === q ||
+          normalizarTexto(item.id) === q
+      ) || null
+    );
+  }
+
   function selecionarItemNaBusca(item) {
     const localFormatado =
       item.id === 'PAR-T-PORTARIA' ? { ...item, rotulo: 'Entrada Principal' } : item;
 
+    autocompleteHighlightIdx = -1;
+
     if (searchTargetField === 'origin') {
       if (searchDestLocal && searchDestLocal.id === localFormatado.id) {
         searchDestLocal = null;
+        destQueryText = '';
       }
       searchOriginLocal = localFormatado;
-      onDefinirOrigem(localFormatado, { abrirMapa: false });
+      originQueryText = '';
+      onDefinirOrigem(localFormatado, { focar: false, abrirMapa: false });
       searchTargetField = 'dest';
+      sincronizarCabecalhoBusca({ atualizarValores: true });
+      renderizarListaBusca();
+      if (!searchDestLocal) {
+        searchQueryInput?.focus?.();
+      }
     } else {
       if (searchOriginLocal && searchOriginLocal.id === localFormatado.id) {
         searchOriginLocal = null;
+        originQueryText = '';
       }
       searchDestLocal = localFormatado;
+      destQueryText = '';
       if (!searchOriginLocal) {
         searchTargetField = 'origin';
       }
+      sincronizarCabecalhoBusca({ atualizarValores: true });
+      renderizarListaBusca();
+      if (!searchOriginLocal) {
+        searchOriginInput?.focus?.();
+      }
     }
+  }
 
-    searchQueryText = '';
-    if (searchQueryInput) {
-      searchQueryInput.value = '';
+  function atualizarDestaqueTecladoBusca() {
+    if (!searchResultsList) {
+      return;
     }
-    if (searchClearQuery) {
-      searchClearQuery.hidden = true;
-    }
-    sincronizarCabecalhoBusca();
-    renderizarListaBusca();
+    const botoes = searchResultsList.querySelectorAll('.search-result-btn');
+    botoes.forEach((btn, idx) => {
+      const ativo = idx === autocompleteHighlightIdx;
+      btn.classList.toggle('is-highlighted', ativo);
+      btn.setAttribute('aria-selected', String(ativo));
+      if (ativo) {
+        btn.scrollIntoView?.({ block: 'nearest' });
+      }
+    });
   }
 
   function renderizarListaBusca() {
@@ -1055,7 +1198,12 @@ export function criarControladorUI({
       return;
     }
 
-    const itens = obterPoolBusca();
+    const consultaAtiva = obterTextoFiltroAtivo();
+    const itens = obterPoolBusca(consultaAtiva);
+    ultimosItensBusca = itens;
+    if (autocompleteHighlightIdx >= itens.length) {
+      autocompleteHighlightIdx = -1;
+    }
     searchResultsList.replaceChildren();
 
     if (itens.length === 0) {
@@ -1064,19 +1212,22 @@ export function criarControladorUI({
       const titulo = document.createElement('strong');
       titulo.textContent = 'A busca não resultou em nada';
       const desc = document.createElement('span');
-      desc.textContent = `Nenhum local encontrado para "${searchQueryText}". Tente buscar por código, sigla ou bloco.`;
+      desc.textContent = `Nenhum local encontrado para "${consultaAtiva}". Tente buscar por código, sigla ou bloco.`;
       empty.append(titulo, desc);
       searchResultsList.appendChild(empty);
       return;
     }
 
-    itens.forEach((item) => {
+    itens.forEach((item, idx) => {
       const ehOrigem = searchOriginLocal && searchOriginLocal.id === item.id;
       const ehDest = searchDestLocal && searchDestLocal.id === item.id;
+      const destacado = idx === autocompleteHighlightIdx;
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `search-result-btn${ehDest ? ' is-dest' : ehOrigem ? ' is-origin' : ''}`;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', String(destacado));
+      btn.className = `search-result-btn${ehDest ? ' is-dest' : ehOrigem ? ' is-origin' : ''}${destacado ? ' is-highlighted' : ''}`;
 
       const main = document.createElement('div');
       main.className = 'search-result-main';
@@ -1124,6 +1275,9 @@ export function criarControladorUI({
     }
     const { origemAtual } = getEstado();
     searchOriginLocal = origemInicial || searchOriginLocal || origemAtual;
+    originQueryText = '';
+    destQueryText = '';
+    autocompleteHighlightIdx = -1;
 
     if (destinoInicial) {
       if (searchOriginLocal && searchOriginLocal.id === destinoInicial.id) {
@@ -1133,18 +1287,19 @@ export function criarControladorUI({
     }
 
     searchTargetField = !searchOriginLocal ? 'origin' : focoCampo;
-    searchQueryText = '';
-    if (searchQueryInput) {
-      searchQueryInput.value = '';
-    }
-    if (searchClearQuery) {
-      searchClearQuery.hidden = true;
-    }
 
-    sincronizarCabecalhoBusca();
+    sincronizarCabecalhoBusca({ atualizarValores: true });
     renderizarListaBusca();
     searchSheet.hidden = false;
-    requestAnimationFrame(atualizarTodosScrollFades);
+
+    requestAnimationFrame(() => {
+      if (searchTargetField === 'origin') {
+        searchOriginInput?.focus?.();
+      } else {
+        searchQueryInput?.focus?.();
+      }
+      atualizarTodosScrollFades();
+    });
   }
 
   function fecharSearchSheet() {
@@ -1154,6 +1309,28 @@ export function criarControladorUI({
   }
 
   function iniciarRotaPelaBusca() {
+    if (!searchOriginLocal && originQueryText) {
+      const resolvidoOrigem = resolverCorrespondenciaDigitada(originQueryText);
+      if (resolvidoOrigem) {
+        searchOriginLocal =
+          resolvidoOrigem.id === 'PAR-T-PORTARIA'
+            ? { ...resolvidoOrigem, rotulo: 'Entrada Principal' }
+            : resolvidoOrigem;
+        originQueryText = '';
+      }
+    }
+
+    if (!searchDestLocal && destQueryText) {
+      const resolvidoDest = resolverCorrespondenciaDigitada(destQueryText);
+      if (resolvidoDest) {
+        searchDestLocal =
+          resolvidoDest.id === 'PAR-T-PORTARIA'
+            ? { ...resolvidoDest, rotulo: 'Entrada Principal' }
+            : resolvidoDest;
+        destQueryText = '';
+      }
+    }
+
     if (!searchOriginLocal && !searchDestLocal) {
       abrirAlertaCamposIncompletos(
         'Selecione o ponto de partida e o destino na lista antes de traçar a rota.'
@@ -1168,6 +1345,10 @@ export function criarControladorUI({
     }
     if (!searchDestLocal) {
       abrirAlertaCamposIncompletos('Selecione o destino desejado na lista antes de traçar a rota.');
+      return;
+    }
+    if (searchOriginLocal.id === searchDestLocal.id) {
+      abrirAlertaCamposIncompletos('Escolha um destino diferente do ponto de partida.');
       return;
     }
 
@@ -1188,7 +1369,9 @@ export function criarControladorUI({
     if (mapFloorControls) {
       mapFloorControls.hidden = emRota;
       mapFloorControls.querySelectorAll('.map-floor-btn').forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.floor) === numeroAndar);
+        const ativo = Number(btn.dataset.floor) === numeroAndar;
+        btn.classList.toggle('active', ativo);
+        btn.setAttribute('aria-pressed', String(ativo));
       });
     }
 
@@ -1247,7 +1430,21 @@ export function criarControladorUI({
       btnPrevStage.disabled = idx === 0;
     }
     if (btnNextStage) {
-      btnNextStage.textContent = etapa.textoBotaoProximo || 'Próximo passo →';
+      btnNextStage.replaceChildren();
+      const textoLimpo = (etapa.textoBotaoProximo || 'Próximo passo').trim();
+      const tipoIcone = etapa.iconeBotaoProximo || (etapa.ehFinal ? 'check' : 'arrow-right');
+      const spanTexto = document.createElement('span');
+      spanTexto.textContent = textoLimpo;
+
+      if (tipoIcone === 'arrow-right') {
+        btnNextStage.append(
+          spanTexto,
+          criarIconeSVG('arrow-right', { size: 16, strokeWidth: 2.5 })
+        );
+      } else {
+        btnNextStage.append(criarIconeSVG(tipoIcone, { size: 16, strokeWidth: 2.4 }), spanTexto);
+      }
+
       btnNextStage.classList.toggle('is-pcd', rotaAtiva.modoPCD && etapa.ehTransicaoVertical);
       btnNextStage.classList.toggle('is-finish', etapa.ehFinal);
     }
@@ -1260,13 +1457,28 @@ export function criarControladorUI({
 
     searchOriginLocal = rotaAtiva.origem;
     searchDestLocal = rotaAtiva.destino;
+    originQueryText = '';
+    destQueryText = '';
     registrarRecente(rotaAtiva.destino.id);
 
     if (mapHintPill) {
       mapHintPill.hidden = true;
     }
     if (mapRouteTopPill && mapRouteTopLabel) {
-      mapRouteTopLabel.textContent = `${rotuloCurtoLocal(rotaAtiva.origem)} → ${rotuloCurtoLocal(rotaAtiva.destino)}`;
+      mapRouteTopLabel.replaceChildren();
+      const origemSpan = document.createElement('span');
+      origemSpan.className = 'truncate';
+      origemSpan.textContent = rotuloCurtoLocal(rotaAtiva.origem);
+
+      const destinoSpan = document.createElement('span');
+      destinoSpan.className = 'truncate';
+      destinoSpan.textContent = rotuloCurtoLocal(rotaAtiva.destino);
+
+      mapRouteTopLabel.append(
+        origemSpan,
+        criarIconeSVG('arrow-right', { size: 13, strokeWidth: 2.4 }),
+        destinoSpan
+      );
       mapRouteTopPill.hidden = false;
     }
 
@@ -1301,9 +1513,15 @@ export function criarControladorUI({
 
     const ehPCD = erroRota?.codigoErro === 'SEM_ROTA_PCD';
     if (routeErrorTitle) {
-      routeErrorTitle.textContent = ehPCD
-        ? '♿ Rota acessível indisponível'
+      routeErrorTitle.replaceChildren();
+      const textoSpan = document.createElement('span');
+      textoSpan.textContent = ehPCD
+        ? 'Rota acessível indisponível'
         : 'Não foi possível traçar a rota';
+      routeErrorTitle.append(
+        criarIconeSVG(ehPCD ? 'pcd' : 'alert', { size: 17, strokeWidth: 2.2 }),
+        textoSpan
+      );
     }
     if (routeErrorDesc) {
       routeErrorDesc.textContent =
@@ -1338,6 +1556,7 @@ export function criarControladorUI({
 
   function resetarRotaUI() {
     searchDestLocal = null;
+    destQueryText = '';
     poiFocadoNoMapa = null;
     if (mapPoiCard) {
       mapPoiCard.hidden = true;
@@ -1388,11 +1607,12 @@ export function criarControladorUI({
     if (feedbackStarsRow) {
       feedbackStarsRow.replaceChildren();
       [1, 2, 3, 4, 5].forEach((n) => {
+        const ativa = n <= feedbackStarLevel;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `feedback-star-btn${n <= feedbackStarLevel ? ' is-active' : ''}`;
+        btn.className = `feedback-star-btn${ativa ? ' is-active' : ''}`;
         btn.setAttribute('aria-label', `${n} estrelas`);
-        btn.textContent = '★';
+        btn.appendChild(criarIconeSVG('star', { size: 20, strokeWidth: 2, filled: ativa }));
         btn.addEventListener('click', () => {
           feedbackStarLevel = n;
           feedbackSelectedTags = new Set();
@@ -1474,8 +1694,41 @@ export function criarControladorUI({
   }
 
   // ==========================================================================
-  // EVENTOS GERAIS
+  // EVENTOS GERAIS & AUTOCOMPLETE DE / PARA
   // ==========================================================================
+  function tratarTecladoAutocomplete(e) {
+    if (e.key === 'ArrowDown') {
+      if (ultimosItensBusca.length === 0) {
+        return;
+      }
+      e.preventDefault();
+      autocompleteHighlightIdx = (autocompleteHighlightIdx + 1) % ultimosItensBusca.length;
+      atualizarDestaqueTecladoBusca();
+    } else if (e.key === 'ArrowUp') {
+      if (ultimosItensBusca.length === 0) {
+        return;
+      }
+      e.preventDefault();
+      autocompleteHighlightIdx =
+        autocompleteHighlightIdx <= 0 ? ultimosItensBusca.length - 1 : autocompleteHighlightIdx - 1;
+      atualizarDestaqueTecladoBusca();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (autocompleteHighlightIdx >= 0 && autocompleteHighlightIdx < ultimosItensBusca.length) {
+        selecionarItemNaBusca(ultimosItensBusca[autocompleteHighlightIdx]);
+        return;
+      }
+      const consultaAtiva = obterTextoFiltroAtivo().trim();
+      if (consultaAtiva && ultimosItensBusca.length > 0) {
+        selecionarItemNaBusca(ultimosItensBusca[0]);
+        return;
+      }
+      if (searchOriginLocal && searchDestLocal) {
+        iniciarRotaPelaBusca();
+      }
+    }
+  }
+
   btnOpenCampusModal?.addEventListener('click', abrirCampusModal);
   btnCloseCampus?.addEventListener('click', fecharCampusModal);
   campusModal?.addEventListener('click', (e) => {
@@ -1502,34 +1755,88 @@ export function criarControladorUI({
 
   btnOpenSearch?.addEventListener('click', () => abrirSearchSheet('dest'));
   btnCloseSearch?.addEventListener('click', fecharSearchSheet);
-  searchOriginBox?.addEventListener('click', () => {
-    searchTargetField = 'origin';
-    sincronizarCabecalhoBusca();
-    renderizarListaBusca();
-    searchQueryInput?.focus();
-  });
-  searchDestBox?.addEventListener('click', () => {
-    searchTargetField = 'dest';
-    sincronizarCabecalhoBusca();
-    renderizarListaBusca();
-    searchQueryInput?.focus();
-  });
-  searchQueryInput?.addEventListener('input', (e) => {
-    searchQueryText = e.target.value || '';
-    if (searchClearQuery) {
-      searchClearQuery.hidden = searchQueryText.length === 0;
+
+  searchOriginBox?.addEventListener('click', (e) => {
+    if (e.target !== searchClearOrigin && !searchClearOrigin?.contains(e.target)) {
+      searchOriginInput?.focus?.();
     }
+  });
+  searchDestBox?.addEventListener('click', (e) => {
+    if (e.target !== searchClearQuery && !searchClearQuery?.contains(e.target)) {
+      searchQueryInput?.focus?.();
+    }
+  });
+
+  searchOriginInput?.addEventListener('focus', () => {
+    searchTargetField = 'origin';
+    autocompleteHighlightIdx = -1;
+    sincronizarCabecalhoBusca({ atualizarValores: false });
+    renderizarListaBusca();
+    if (searchOriginLocal) {
+      searchOriginInput.select?.();
+    }
+  });
+
+  searchOriginInput?.addEventListener('input', (e) => {
+    searchTargetField = 'origin';
+    originQueryText = e.target.value || '';
+    searchOriginLocal = null;
+    autocompleteHighlightIdx = -1;
+    sincronizarCabecalhoBusca({ atualizarValores: false });
     renderizarListaBusca();
   });
+
+  searchOriginInput?.addEventListener('keydown', tratarTecladoAutocomplete);
+
+  searchClearOrigin?.addEventListener('click', () => {
+    searchTargetField = 'origin';
+    searchOriginLocal = null;
+    originQueryText = '';
+    autocompleteHighlightIdx = -1;
+    if (searchOriginInput) {
+      searchOriginInput.value = '';
+      searchOriginInput.focus?.();
+    }
+    searchClearOrigin.hidden = true;
+    sincronizarCabecalhoBusca({ atualizarValores: false });
+    renderizarListaBusca();
+  });
+
+  searchQueryInput?.addEventListener('focus', () => {
+    searchTargetField = 'dest';
+    autocompleteHighlightIdx = -1;
+    sincronizarCabecalhoBusca({ atualizarValores: false });
+    renderizarListaBusca();
+    if (searchDestLocal) {
+      searchQueryInput.select?.();
+    }
+  });
+
+  searchQueryInput?.addEventListener('input', (e) => {
+    searchTargetField = 'dest';
+    destQueryText = e.target.value || '';
+    searchDestLocal = null;
+    autocompleteHighlightIdx = -1;
+    sincronizarCabecalhoBusca({ atualizarValores: false });
+    renderizarListaBusca();
+  });
+
+  searchQueryInput?.addEventListener('keydown', tratarTecladoAutocomplete);
+
   searchClearQuery?.addEventListener('click', () => {
-    searchQueryText = '';
+    searchTargetField = 'dest';
+    searchDestLocal = null;
+    destQueryText = '';
+    autocompleteHighlightIdx = -1;
     if (searchQueryInput) {
       searchQueryInput.value = '';
-      searchQueryInput.focus();
+      searchQueryInput.focus?.();
     }
     searchClearQuery.hidden = true;
+    sincronizarCabecalhoBusca({ atualizarValores: false });
     renderizarListaBusca();
   });
+
   searchStartRouteBtn?.addEventListener('click', iniciarRotaPelaBusca);
 
   homeQrBtn?.addEventListener('click', abrirQrModal);
@@ -1560,16 +1867,18 @@ export function criarControladorUI({
         coord: portaria ? portaria.coord : campusAtual.coordEntrada,
       };
       searchOriginLocal = entrada;
+      originQueryText = '';
       onDefinirOrigem(entrada, { focar: false });
     } else {
       const encontrado =
         catalogoLocais.find((c) => c.id === val) || origensQROcultas.find((c) => c.id === val);
       if (encontrado) {
         searchOriginLocal = encontrado;
+        originQueryText = '';
         onDefinirOrigem(encontrado, { focar: false });
       }
     }
-    sincronizarCabecalhoBusca();
+    sincronizarCabecalhoBusca({ atualizarValores: true });
     if (destinoSelecionado) {
       onTracarRota(destinoSelecionado);
     }
@@ -1718,7 +2027,7 @@ export function criarControladorUI({
     feedbackState.submitted = true;
     salvarStorageSeguro(STORAGE_FEEDBACK_KEY, feedbackState);
     fecharFeedbackModal();
-    showToast(`Avaliação ${feedbackStarLevel}★ registrada! Obrigado.`);
+    showToast(`Avaliação de ${feedbackStarLevel} estrelas registrada! Obrigado.`);
   });
 
   btnClosePoiCard?.addEventListener('click', fecharPoiNoMapa);
@@ -1767,6 +2076,7 @@ export function criarControladorUI({
       sincronizarSelectOrigem(origemOuId);
       if (typeof origemOuId === 'object' && origemOuId) {
         searchOriginLocal = origemOuId;
+        originQueryText = '';
       }
     },
     setModoPCD: (ativo) => {

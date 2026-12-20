@@ -181,6 +181,11 @@ button {
   min-width: 0;
 }
 
+.icon-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
 /* Switch Acessível Reutilizável */
 .switch-control {
   position: relative;

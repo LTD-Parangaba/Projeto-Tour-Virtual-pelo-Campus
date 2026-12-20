@@ -161,12 +161,12 @@ function rotuloAcessoVertical(noTransicao) {
   const tipo = String(noTransicao?.tipo || '').toLowerCase();
   const rotuloLower = String(obterRotuloNo(noTransicao)).toLowerCase();
   if (tipo === 'elevador' || rotuloLower.includes('elevador')) {
-    return { icone: '♿', substantivo: 'no elevador' };
+    return { tipoIcone: 'pcd', substantivo: 'no elevador' };
   }
   if (tipo === 'rampa' || tipo === 'rampa_elevador' || rotuloLower.includes('rampa')) {
-    return { icone: '♿', substantivo: 'na rampa' };
+    return { tipoIcone: 'pcd', substantivo: 'na rampa' };
   }
-  return { icone: '🪜', substantivo: 'na escada' };
+  return { tipoIcone: 'stairs', substantivo: 'na escada' };
 }
 
 function dividirCaminhoEmSegmentosPorAndar(caminho, instrucoes, mapaDistancias) {
@@ -249,7 +249,8 @@ function construirEtapasSequenciais(segmentos, geometriasCorredor, origemRef, de
     let transicao = null;
     let titulo = '';
     let detalhe = '';
-    let textoBotaoProximo = '✓ Finalizar rota';
+    let textoBotaoProximo = 'Finalizar rota';
+    let iconeBotaoProximo = 'check';
     let proximoAndar = null;
     let direcaoVertical = '';
 
@@ -260,7 +261,7 @@ function construirEtapasSequenciais(segmentos, geometriasCorredor, origemRef, de
       direcaoVertical = subindo ? 'Suba' : 'Desça';
       const verboInfinitivo = subindo ? 'Subir' : 'Descer';
       const rotuloTransicao = obterRotuloNo(destinoNo);
-      const { icone, substantivo } = rotuloAcessoVertical(destinoNo);
+      const { tipoIcone, substantivo } = rotuloAcessoVertical(destinoNo);
 
       transicao = {
         id: destinoNo.id,
@@ -284,7 +285,8 @@ function construirEtapasSequenciais(segmentos, geometriasCorredor, origemRef, de
         titulo = `Siga até ${rotuloTransicao}`;
         detalhe = `${prefixo}, vá até ${rotuloTransicao} e ${direcaoVertical.toLowerCase()} para o ${nomeProximoAndar}.`;
       }
-      textoBotaoProximo = `${icone} Cheguei ${substantivo} · ${verboInfinitivo} ao ${nomeProximoAndar}`;
+      textoBotaoProximo = `Cheguei ${substantivo} · ${verboInfinitivo} ao ${nomeProximoAndar}`;
+      iconeBotaoProximo = tipoIcone;
     } else if (segmentos.length === 1 && origemNo.id === destinoNo.id) {
       titulo = `Você já está em ${obterRotuloNo(destinoRef)}`;
       detalhe = destinoRef?.nome || obterRotuloNo(destinoRef);
@@ -320,6 +322,7 @@ function construirEtapasSequenciais(segmentos, geometriasCorredor, origemRef, de
       detalhe,
       coordFoco: transicao ? transicao.coord : destinoNo.coord,
       textoBotaoProximo,
+      iconeBotaoProximo,
     });
   }
 

@@ -1,4 +1,10 @@
+import { boundingExtent, buffer } from 'ol/extent';
 import { fromLonLat } from 'ol/proj';
+
+const EXTENT_BRUTO_PARANGABA = boundingExtent([
+  fromLonLat([-38.575373, -3.767605]),
+  fromLonLat([-38.57416, -3.766209]),
+]);
 
 export const CAMPUSES = {
   parangaba: {
@@ -6,23 +12,29 @@ export const CAMPUSES = {
     nome: 'Estácio Parangaba',
     disponivel: true,
     watermark: 'MAPA DA ESTÁCIO • PARANGABA',
-    coordEntrada: fromLonLat([-38.574503, -3.766506]), // PAR-T-PORTARIA
-    coordCentro: fromLonLat([-38.574916, -3.766781]), // PAR-T-PATIO
-    rotacaoEntradaBaixo: 2.18,
+    coordEntrada: fromLonLat([-38.574519, -3.766498]), // PAR-T-PORTARIA
+    coordCentro: fromLonLat([-38.574767, -3.766907]), // Centro geométrico da planta
+    rotacaoVertical: 2.67,
+    rotacaoEntradaBaixo: 2.67,
+    fatorBufferExtent: 0.18,
+    extentInicial: buffer(EXTENT_BRUTO_PARANGABA, 28.03),
     grafoUrl: '/data/grafo_parangaba_completo.json',
     andares: [
       {
         id: 0,
+        sigla: 'TR',
         label: 'Térreo',
         url: '/data/campus_parangaba_p0.geojson',
       },
       {
         id: 1,
+        sigla: '1A',
         label: '1º andar',
         url: '/data/campus_parangaba_p1.geojson',
       },
       {
         id: 2,
+        sigla: '2A',
         label: '2º andar',
         url: '/data/campus_parangaba_p2.geojson',
       },
@@ -100,12 +112,24 @@ export const CAMPUSES = {
     watermark: 'MAPA DA ESTÁCIO • VIA CORPVS',
     coordEntrada: fromLonLat([-38.4805, -3.7545]),
     coordCentro: fromLonLat([-38.4805, -3.7545]),
+    rotacaoVertical: 0,
     rotacaoEntradaBaixo: 0,
+    fatorBufferExtent: 0.18,
     grafoUrl: '/data/viacorpvs/grafo_viacorpvs_completo.json',
     andares: [
-      { id: 0, label: 'Térreo', url: '/data/viacorpvs/campus_viacorpvs_p0.geojson' },
-      { id: 1, label: '1º andar', url: '/data/viacorpvs/campus_viacorpvs_p1.geojson' },
-      { id: 2, label: '2º andar', url: '/data/viacorpvs/campus_viacorpvs_p2.geojson' },
+      { id: 0, sigla: 'TR', label: 'Térreo', url: '/data/viacorpvs/campus_viacorpvs_p0.geojson' },
+      {
+        id: 1,
+        sigla: '1A',
+        label: '1º andar',
+        url: '/data/viacorpvs/campus_viacorpvs_p1.geojson',
+      },
+      {
+        id: 2,
+        sigla: '2A',
+        label: '2º andar',
+        url: '/data/viacorpvs/campus_viacorpvs_p2.geojson',
+      },
     ],
     urlBlocos: '/data/viacorpvs/09_rotulos_blocos.geojson',
     blocos: [],
