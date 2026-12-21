@@ -9,3 +9,4 @@ package-lock.json
 *.min.css
 docs/**/*.html
 docs/**/*.pdf
+Transf/
