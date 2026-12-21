@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apresentação Técnica: Alterações, Fluxo, Arquivos, Referências &amp; Mapeamento v3 — LTD Estácio</title>
+  <style>
+    :root {
+      --bg-base: #0b0e14;
+      --bg-surface: #131822;
+      --bg-surface-elevated: #1a2130;
+      --bg-code: #080b10;
+      --border-subtle: #263044;
+      --border-focus: #39bfa3;
+      --text-primary: #f8fafc;
+      --text-secondary: #d5dfec;
+      --text-muted: #94a3b8;
+      --brand-blue: #063b55;
+      --brand-blue-accent: #38bdf8;
+      --brand-green: #39bfa3;
+      --brand-green-soft: rgba(57, 191, 163, 0.14);
+      --brand-blue-soft: rgba(56, 189, 248, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f8fafc;
+      --bg-code: #0f172a;
+      --border-subtle: #cbd5e1;
+      --border-focus: #0d9488;
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --brand-blue: #063b55;
+      --brand-blue-accent: #0284c7;
+      --brand-green: #0d9488;
+      --brand-green-soft: rgba(13, 148, 136, 0.12);
+      --brand-blue-soft: rgba(2, 132, 199, 0.1);
+      --warning: #b45309;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.68;
+      letter-spacing: 0.005em;
+      padding: clamp(0.75rem, 2.5vw, 1.75rem) clamp(0.65rem, 2.5vw, 1.25rem) 3rem;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(1.1rem, 2.2vw, 1.75rem);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--brand-green-soft);
+      color: var(--brand-green);
+      padding: 0.1rem 0.38rem;
+      border-radius: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    a.term-ref {
+      color: var(--brand-blue-accent);
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 3px;
+      font-weight: 600;
+    }
+
+    a.term-ref:hover {
+      color: var(--brand-green);
+      text-decoration-style: solid;
+    }
+
+    /* Top Nav & Actions */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      min-width: 0;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .nav-pills a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.38rem 0.72rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pills a:hover {
+      color: var(--brand-green);
+      border-color: var(--border-subtle);
+      background: var(--bg-surface-elevated);
+    }
+
+    .top-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--brand-green);
+      color: var(--brand-green);
+    }
+
+    /* Hero Slide */
+    header {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, rgba(6, 59, 85, 0.38) 100%);
+      border: 1px solid var(--border-subtle);
+      border-left: 5px solid var(--brand-green);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.25rem, 3vw, 2rem);
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-green);
+      background: var(--brand-green-soft);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: clamp(1.3rem, 3vw, 1.82rem);
+      font-weight: 700;
+      line-height: 1.28;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-sub {
+      color: var(--text-secondary);
+      font-size: clamp(0.94rem, 1.4vw, 1.02rem);
+      max-width: 920px;
+      margin-bottom: 1.35rem;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.85rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .kpi-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+      min-width: 0;
+    }
+
+    .kpi-value {
+      font-size: clamp(1.05rem, 2vw, 1.22rem);
+      font-weight: 700;
+      color: var(--brand-green);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+      line-height: 1.4;
+    }
+
+    /* Slide Section */
+    section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: clamp(1.1rem, 2.8vw, 1.75rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    h2 {
+      font-size: clamp(1.08rem, 2.2vw, 1.28rem);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      line-height: 1.35;
+    }
+
+    .step-badge {
+      background: var(--brand-blue);
+      border: 1px solid var(--brand-green);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .section-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    p {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    /* Visual Flow Pipeline */
+    .flow-pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.9rem;
+      align-items: stretch;
+    }
+
+    .flow-step {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--brand-green);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .flow-step-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--brand-green);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .flow-step h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .flow-step p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .flow-step .flow-artifact {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--brand-blue-accent);
+      border-top: 1px dashed var(--border-subtle);
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 1081px) {
+      .flow-step:not(:last-child)::after {
+        content: "➔";
+        position: absolute;
+        right: -0.78rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--brand-green);
+        z-index: 2;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .flow-pipeline {
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .flow-pipeline {
+        grid-template-columns: 1fr;
+      }
+      .flow-step:not(:last-child)::after {
+        content: "↓";
+        position: static;
+        align-self: center;
+        margin-top: 0.25rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--brand-green);
+      }
+    }
+
+    /* Grids & Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: clamp(0.95rem, 2vw, 1.2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .file-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--brand-green);
+      background: var(--brand-green-soft);
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--brand-green-soft);
+      color: var(--brand-green);
+    }
+
+    .badge-info {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue-accent);
+    }
+
+    .badge-warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    ul.clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    ul.clean-list li {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      padding-left: 1.05rem;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    ul.clean-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--brand-green);
+      font-weight: 700;
+    }
+
+    ul.clean-list li strong {
+      color: var(--text-primary);
+    }
+
+    .plain-note {
+      background: var(--brand-blue-soft);
+      border-left: 3px solid var(--brand-blue-accent);
+      padding: 0.6rem 0.85rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .plain-note strong {
+      color: var(--text-primary);
+    }
+
+    /* Code Quotes */
+    pre.code-quote {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--brand-green);
+      border-radius: 6px;
+      padding: 0.8rem 0.95rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.79rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      max-width: 100%;
+    }
+
+    .quote-caption {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Callouts */
+    .callout {
+      background: var(--brand-green-soft);
+      border-left: 4px solid var(--brand-green);
+      padding: 1rem 1.2rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .callout strong {
+      color: var(--text-primary);
+    }
+
+    /* Glossary & Reference Grid */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+      gap: 0.9rem;
+    }
+
+    .glossary-item {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-width: 0;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glossary-item:target,
+    .glossary-item.highlight {
+      border-color: var(--brand-green);
+      box-shadow: 0 0 0 2px var(--brand-green-soft);
+    }
+
+    .glossary-term {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .glossary-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .glossary-ref {
+      margin-top: auto;
+      padding-top: 0.45rem;
+      border-top: 1px dashed var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .glossary-ref a {
+      color: var(--brand-blue-accent);
+      font-weight: 600;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .glossary-ref a:hover {
+      text-decoration: underline;
+      color: var(--brand-green);
+    }
+
+    /* Table Controls & Styling */
+    .table-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 0.42rem 0.82rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--brand-green);
+      color: #081014;
+      border-color: var(--brand-green);
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1 1 240px;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .search-input {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.46rem 0.8rem;
+      font-size: 0.86rem;
+      width: 100%;
+      max-width: 340px;
+      min-width: 0;
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .scroll-hint {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .scroll-hint {
+        display: block;
+      }
+      .search-wrap {
+        justify-content: flex-start;
+      }
+      .search-input {
+        max-width: none;
+      }
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    th, td {
+      border: 1px solid var(--border-subtle);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    th {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    [data-theme="light"] tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      color: var(--brand-green);
+    }
+
+    @media (max-width: 640px) {
+      .top-bar {
+        padding: 0.65rem 0.75rem;
+      }
+      .nav-pills a {
+        font-size: 0.78rem;
+        padding: 0.32rem 0.58rem;
+      }
+      .btn {
+        font-size: 0.78rem;
+        padding: 0.38rem 0.72rem;
+      }
+      th, td {
+        padding: 0.45rem 0.55rem;
+        font-size: 0.8rem;
+      }
+      .mono {
+        font-size: 0.73rem;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0;
+        font-size: 10px;
+      }
+
+      .top-bar,
+      .table-toolbar,
+      .scroll-hint {
+        display: none !important;
+      }
+
+      header,
+      section,
+      .card,
+      .flow-step,
+      .kpi-box,
+      .glossary-item {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      #secao-tabela {
+        break-inside: auto;
+      }
+
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+      }
+
+      td, p, li, .glossary-desc, .plain-note {
+        color: #1e293b !important;
+      }
+
+      .mono, .file-path, code, a.term-ref {
+        color: #0f766e !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- BARRA DE NAVEGAÇÃO RÁPIDA -->
+    <nav class="top-bar" aria-label="Navegação da Apresentação">
+      <div class="nav-pills">
+        <a href="#secao-panorama">1. Alterações</a>
+        <a href="#secao-fluxo">2. Como Funciona</a>
+        <a href="#secao-arquivos">3. Arquivos do Projeto</a>
+        <a href="#secao-v3">4. Fechamento v3</a>
+        <a href="#secao-referencias">5. Glossário &amp; Referências</a>
+        <a href="#secao-tabela">6. Tabela (110 Pontos)</a>
+      </div>
+      <div class="top-buttons">
+        <button class="btn" onclick="toggleTheme()" id="themeBtn">☀️ Modo Claro</button>
+        <button class="btn" onclick="window.print()">🖨️ Exportar PDF</button>
+      </div>
+    </nav>
+
+    <!-- CABEÇALHO / SLIDE MESTRE -->
+    <header>
+      <span class="eyebrow">LTD Estácio Parangaba • Guia Visual &amp; Técnico Consolidado</span>
+      <h1>Alterações, Fluxo do Sistema, Arquivos e Mapeamento Definitivo (v3)</h1>
+      <p class="hero-sub">
+        Visão clara e conectada do que já está pronto na <strong><a class="term-ref" href="#termo-pr">PR #13</a></strong>
+        (base segura e testes automáticos), da consolidação do mapa <strong>v3</strong> (esboço de 4 páginas +
+        catálogo oficial de 26 locais + modelagem <a class="term-ref" href="#termo-geolibre">GeoLibre</a>), do
+        avanço da tela web e da tabela completa com as 110 posições do campus.
+      </p>
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div class="kpi-value">PR #13 🟢</div>
+          <div class="kpi-label">2 baterias automáticas aprovadas (<a class="term-ref" href="#termo-ci">CI</a> em 13s / 32s)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">25 / 25</div>
+          <div class="kpi-label">Testes passando (1.558 <a class="term-ref" href="#termo-asserts">verificações</a>)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">110 Pontos</div>
+          <div class="kpi-label">Salas e serviços na <a class="term-ref" href="#termo-grade">grade ortogonal</a> (v3)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">26 Locais</div>
+          <div class="kpi-label">Nomes oficiais confirmados (<code>lista_de_salas.pdf</code>)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">100% Offline</div>
+          <div class="kpi-label"><a class="term-ref" href="#termo-cenario-b">Cenário B</a> (funciona sem Wi-Fi ou banco no celular)</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SEÇÃO 1: PANORAMA DE TODAS AS ALTERAÇÕES -->
+    <section id="secao-panorama">
+      <div class="section-head">
+        <h2><span class="step-badge">1</span> O Que Mudou Até Aqui (Visão Conectada)</h2>
+        <span class="section-tag">PR #13 (v2) ➔ Modelagem v3 ➔ Front-End</span>
+      </div>
+      <p>
+        Organizamos a evolução em três etapas para manter a linha principal de código (<code><a class="term-ref" href="#termo-pr">main</a></code>) sempre estável e testada enquanto o levantamento físico das salas era concluído em campo:
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">A. Base Segura &amp; Rotas (<a class="term-ref" href="#termo-pr">PR #13</a>)</span>
+            <span class="badge badge-ok">Pronta p/ Juntar na main</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Rotas Acessíveis por Andar (<code>dijkstra.js</code>):</strong> O cálculo de menor caminho (<a class="term-ref" href="#termo-dijkstra">Dijkstra</a>) usa uma <a class="term-ref" href="#termo-tupla">chave composta com andar</a> (<code>noId@pavimento</code>). Assim, um cadeirante passa normalmente em frente à escada no mesmo andar, mas nunca recebe instrução para subir ou descer por ela.</li>
+            <li><strong>Ajuste de Clique &amp; Distância Real (<code>snapping.js</code>):</strong> Encaixa o ponto de partida no corredor mais próximo (<a class="term-ref" href="#termo-snapping">snapping</a>), mede em metros reais usando a <a class="term-ref" href="#termo-haversine">Fórmula de Haversine</a> e impede a mistura de sistemas de mapa incompatíveis (<a class="term-ref" href="#termo-wgs84">CRS / WGS84</a>).</li>
+            <li><strong>Gerador Independente (<code>gerar_camadas.js</code>):</strong> Passou a rodar usando apenas arquivos dentro do projeto, bloqueando leituras de pastas externas (<a class="term-ref" href="#termo-path-traversal">path traversal</a>).</li>
+            <li><strong>Respostas Claras de Erro (<code>server.js</code>):</strong> Arquivos inexistentes devolvem código oficial <a class="term-ref" href="#termo-http">HTTP 404</a> em <a class="term-ref" href="#termo-cenario-b">JSON</a>, sem mascarar erros como página normal.</li>
+            <li><strong>Verificação Automática em Dobro (<a class="term-ref" href="#termo-ci">CI Duplo</a>):</strong> Esteira 1 confere formatação e testes em 13s; Esteira 2 testa empacotamento <a class="term-ref" href="#termo-docker">Docker</a>, ligação real do servidor (<a class="term-ref" href="#termo-smoke">Smoke Test</a>) e resumo de auditoria em 32s.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">B. Mapa Definitivo v3</span>
+            <span class="badge badge-info">100% Conferido</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Cruzamento das 3 Fontes Oficiais:</strong> Unimos o croqui desenhado de 4 páginas, a lista institucional com 26 laboratórios/setores e os arquivos do <a class="term-ref" href="#termo-geolibre">GeoLibre</a> v3.</li>
+            <li><strong>Ala Isolada da Secretaria (1º Andar):</strong> Mapeados integralmente <code>CPA</code>, <code>Mercado</code>, <code>Área de Descanso</code>, banheiros masculino e feminino, <code>SPTI</code>, <code>PE (Polo EAD)</code>, <code>Coordenação EAD</code> e <code>Acesso Restrito</code>.</li>
+            <li><strong>Pontos Reconciliados:</strong> Posicionamento do <code>NAE</code> no Térreo (<code>grid(0.350, -0.150)</code>), separação de <code>1H101</code> e <code>2H101</code>, confirmação de <code>DHL</code>, <code>SEP</code>, <code>NPJ</code>, <code>LPG</code> e inclusão explícita dos bebedouros do Bloco E e Bloco H.</li>
+            <li><strong>Nomes Limpos nas Demais Salas:</strong> Salas de aula sem função especial mantêm apenas seu código oficial (ex.: <code>H201</code>, <code>F104</code>), removendo nomes antigos que haviam sido supostos na versão v2.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">C. Tela Web &amp; Próxima Integração</span>
+            <span class="badge badge-warn">Em Alinhamento</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Mapa Visual Já Atualizado (15/11):</strong> A <a class="term-ref" href="#termo-pr">branch</a> <code>feature/front-end</code> já desenha os 3 andares (<code>andar_0</code>, <code>andar_1</code>, <code>andar_2</code> e rótulos dos blocos) no <a class="term-ref" href="#termo-openlayers">OpenLayers</a> com visual 60/30/10.</li>
+            <li><strong>Coordenadas v3 em Uso:</strong> O código visual já aponta para as coordenadas oficiais de <code>ENTRADA</code>, <code>PATIO</code> e elevadores/escadas do mapeamento v3.</li>
+            <li><strong>Ajustes Simples Para Juntar Tudo:</strong> Remover o arquivo vazio com vírgula no nome (<code>vite.config.,js</code>), copiar os mapas corrigidos da v3 (com <code>NAE</code> e rótulos ajustados) e plugar o cálculo oficial de rotas do sistema.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: FLUXO CONECTIVO DE FUNCIONAMENTO -->
+    <section id="secao-fluxo">
+      <div class="section-head">
+        <h2><span class="step-badge">2</span> Como o Sistema Funciona Ponta a Ponta</h2>
+        <span class="section-tag">Do Croqui no Papel ao Celular Sem Internet</span>
+      </div>
+      <p>
+        O aplicativo segue o modelo <a class="term-ref" href="#termo-cenario-b">Cenário B (Offline-First)</a>: em vez de exigir que o celular do aluno consulte um banco de dados pela internet durante a caminhada (onde há áreas sem sinal), todo o mapa e a rede de caminhos são preparados antes e entregues prontos dentro do site.
+      </p>
+
+      <div class="flow-pipeline">
+        <div class="flow-step">
+          <span class="flow-step-num">Etapa 01 • Desenho</span>
+          <h3>Posicionamento na Grade</h3>
+          <p>Transforma as posições das paredes e corredores (<a class="term-ref" href="#termo-grade">grade ortogonal</a> <code>grid(t, s)</code>) em latitude e longitude reais (<a class="term-ref" href="#termo-wgs84">WGS84</a>) alinhadas às fotos de satélite do campus.</p>
+          <div class="flow-artifact">gerar_camadas.js ➔ arquivos .geojson</div>
+        </div>
+
+        <div class="flow-step">
+          <span class="flow-step-num">Etapa 02 • Conferência</span>
+          <h3>Validação no Banco Geográfico</h3>
+          <p>O banco espacial (<a class="term-ref" href="#termo-postgis">PostgreSQL + PostGIS</a>) confere se nenhuma linha ou sala ficou inválida e mede o comprimento real em metros de cada corredor.</p>
+          <div class="flow-artifact">01_schema.sql + ingest.js</div>
+        </div>
+
+        <div class="flow-step">
+          <span class="flow-step-num">Etapa 03 • Pacote Leve</span>
+          <h3>Exportação Para Rodar Offline</h3>
+          <p>Exporta os caminhos já medidos e as camadas de cada andar em arquivos leves (<a class="term-ref" href="#termo-cenario-b">JSON</a> e <a class="term-ref" href="#termo-geojson">GeoJSON</a>). Assim, quem acessa o site não precisa de banco de dados.</p>
+          <div class="flow-artifact">export.js ➔ grafo_parangaba_completo.json</div>
+        </div>
+
+        <div class="flow-step">
+          <span class="flow-step-num">Etapa 04 • Cérebro</span>
+          <h3>Cálculo da Menor Rota</h3>
+          <p>Identifica o ponto mais próximo do QR Code lido (<a class="term-ref" href="#termo-snapping">snapping</a>) e usa o algoritmo de <a class="term-ref" href="#termo-dijkstra">Dijkstra</a> para achar o menor caminho entre andares, desviando de escadas no modo <abbr title="Pessoa com Deficiência">PCD</abbr>.</p>
+          <div class="flow-artifact">snapping.js + dijkstra.js</div>
+        </div>
+
+        <div class="flow-step">
+          <span class="flow-step-num">Etapa 05 • Tela &amp; Testes</span>
+          <h3>Mapa Interativo &amp; Qualidade</h3>
+          <p>O mapa <a class="term-ref" href="#termo-openlayers">OpenLayers</a> exibe o andar certo e risca o trajeto na tela. Toda atualização passa por testes automáticos antes de ir para o ar.</p>
+          <div class="flow-artifact">apps/web/ + server.js + ci.yml</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Por que diferenciamos o mesmo ponto por andar no cálculo da rota?</strong><br />
+        No prédio, uma escada ou elevador fica exatamente em cima do mesmo ponto nos vários pavimentos. Ao identificar cada passo como <code>local@andar</code> (<a class="term-ref" href="#termo-tupla">tupla de estado</a>), o sistema entende perfeitamente que passar <em>em frente</em> à escada no mesmo andar é permitido para cadeirantes, mas <strong>trocar de andar</strong> por ela é proibido quando o filtro acessível está ativo.
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: RAIO-X DE CADA ARQUIVO COM CITAÇÕES -->
+    <section id="secao-arquivos">
+      <div class="section-head">
+        <h2><span class="step-badge">3</span> O Que Cada Arquivo Faz (Com Trechos Reais)</h2>
+        <span class="section-tag">Explicação simples + citação literal do código</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- ARQUIVO 1: gerar_camadas.js -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">1. Gerador das Camadas do Mapa</span>
+            <span class="file-path">packages/data/camadas-geolibre/gerar_camadas.js</span>
+          </div>
+          <p>
+            Calcula matematicamente a posição de cada sala, parede e corredor em um eixo alinhado ao prédio real e gera os arquivos <a class="term-ref" href="#termo-geojson">GeoJSON</a> que o mapa desenha na tela.
+          </p>
+          <div class="plain-note">
+            <strong>Em palavras simples:</strong> Funciona como uma "régua digital inclinada" que transforma coordenadas simples do croqui (<code>t</code> e <code>s</code>) no endereço exato de GPS do prédio (<a class="term-ref" href="#termo-grade">transformação afim</a>).
+          </div>
+          <span class="quote-caption">Citação (Linhas 10–18) — Grade ortogonal alinhada à fachada do campus:</span>
+          <pre class="code-quote">const ORIGEM_ESQ = [-38.574525, -3.766495];
+const VETOR_VERT = [-0.00036, -0.000702];
+const VETOR_HORIZ = [-0.00043, 0.0002215];
+
+const grid = (t, s = 0) =&gt; [
+  Number((ORIGEM_ESQ[0] + VETOR_VERT[0] * t + VETOR_HORIZ[0] * s).toFixed(6)),
+  Number((ORIGEM_ESQ[1] + VETOR_VERT[1] * t + VETOR_HORIZ[1] * s).toFixed(6)),
+];</pre>
+        </div>
+
+        <!-- ARQUIVO 2: dijkstra.js -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">2. Motor de Rotas Multi-Andar e Acessibilidade</span>
+            <span class="file-path">packages/core/dijkstra.js</span>
+          </div>
+          <p>
+            Calcula o caminho mais curto passo a passo usando o <a class="term-ref" href="#termo-dijkstra">Algoritmo de Dijkstra</a> em <a class="term-ref" href="#termo-core">JavaScript universal (isomórfico)</a>, servindo tanto para testes no servidor quanto direto no navegador.
+          </p>
+          <div class="plain-note">
+            <strong>Em palavras simples:</strong> É o "GPS interno" que escolhe o trajeto mais curto e barra automaticamente qualquer troca de andar por escada se a pessoa precisar de rota acessível (<abbr title="Pessoa com Deficiência">PCD</abbr>).
+          </div>
+          <span class="quote-caption">Citação (Linhas 198–208) — Regra que bloqueia escadas apenas ao mudar de andar:</span>
+          <pre class="code-quote">if (
+  somenteAcessivel &amp;&amp;
+  pavAtual !== null &amp;&amp;
+  proxPav !== null &amp;&amp;
+  pavAtual !== proxPav &amp;&amp;
+  ehNoEscada(noAtual, mapaPontos)
+) {
+  continue;
+}
+const proxEstado = `${aresta.vizinho}@${proxPav ?? ''}`;</pre>
+        </div>
+
+        <!-- ARQUIVO 3: snapping.js -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">3. Medição de Distâncias e Ajuste de Ponto</span>
+            <span class="file-path">packages/core/snapping.js</span>
+          </div>
+          <p>
+            Recebe coordenadas em diferentes formatos, mede a distância real em metros pela <a class="term-ref" href="#termo-haversine">Fórmula de Haversine</a> e liga a posição do usuário ao ponto de corredor mais próximo (<a class="term-ref" href="#termo-snapping">snapping</a>).
+          </p>
+          <div class="plain-note">
+            <strong>Em palavras simples:</strong> Garante que o sistema nunca some "metros" com "graus de GPS" por engano (<a class="term-ref" href="#termo-wgs84">trava de CRS</a>) e sempre encontre a porta ou corredor mais perto.
+          </div>
+          <span class="quote-caption">Citação (Linhas 46–55) — Proteção contra mistura de sistemas de coordenadas:</span>
+          <pre class="code-quote">function ehCoordenadaGeograficaWGS84(a, b) {
+  const ehPontoWGS84 = (p) =&gt; p.x &gt;= -180 &amp;&amp; p.x &lt;= -10 &amp;&amp; p.y &gt;= -90 &amp;&amp; p.y &lt;= 15;
+  if (ehPontoWGS84(a) !== ehPontoWGS84(b)) {
+    throw new Error('Incompatibilidade de CRS: não é permitido misturar WGS84 e plano cartesiano.');
+  }
+  return ehPontoWGS84(a);
+}</pre>
+        </div>
+
+        <!-- ARQUIVO 4: 01_schema.sql & ingest.js -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">4. Banco Geográfico e Regras de Qualidade</span>
+            <span class="file-path">packages/data/sql/01_schema.sql + scripts/ingest.js</span>
+          </div>
+          <p>
+            Define as tabelas de pontos, corredores e blocos no <a class="term-ref" href="#termo-postgis">PostgreSQL + PostGIS</a> com <a class="term-ref" href="#termo-constraints">regras rígidas (constraints)</a> que recusam desenhos corrompidos ou trechos ligados neles mesmos.
+          </p>
+          <div class="plain-note">
+            <strong>Em palavras simples:</strong> Funciona como um "fiscal de obra" automático que não deixa salvar um corredor com tamanho menor que 10 cm, uma sala ligada nela mesma ou um polígono quebrado.
+          </div>
+          <span class="quote-caption">Citação (01_schema.sql, Linhas 35–39) — Regras obrigatórias na tabela de corredores:</span>
+          <pre class="code-quote">geom GEOMETRY(LineString, 4326) NOT NULL,
+CONSTRAINT check_aresta_sem_loop CHECK (origem_id &lt;&gt; destino_id),
+CONSTRAINT check_comprimento_minimo CHECK (comprimento_metros &gt;= 0.10),
+CONSTRAINT check_aresta_geom_valida CHECK (ST_IsValid(geom))</pre>
+        </div>
+
+        <!-- ARQUIVO 5: export.js & layers.js -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">5. Exportador Offline e Leitor de Camadas</span>
+            <span class="file-path">packages/data/scripts/export.js + layers.js</span>
+          </div>
+          <p>
+            O <code>export.js</code> lê as rotas válidas do banco, remove duplicidades por pavimento e gera o pacote fechado <code>grafo_parangaba_completo.json</code>. Já o <code>layers.js</code> organiza essas camadas para leitura imediata.
+          </p>
+          <div class="plain-note">
+            <strong>Em palavras simples:</strong> Converte os dados pesados do banco em um único "mapa de bolso" leve e organizado, permitindo que o site funcione offline no celular.
+          </div>
+          <span class="quote-caption">Citação (export.js, Linhas 23–30) — Remoção de duplicidades por andar na exportação:</span>
+          <pre class="code-quote">SELECT DISTINCT ON (pavimento, origem, destino)
+  origem, destino, metros, pcd, pavimento, transicao_andar, instrucao
+FROM (
+  SELECT a.origem_id AS origem, a.destino_id AS destino,
+         ROUND(a.comprimento_metros, 2)::float AS metros,
+         a.permite_pcd AS pcd, a.pavimento, a.transicao_andar ...</pre>
+        </div>
+
+        <!-- ARQUIVO 6: server.js -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">6. Servidor Web Rápido com Erro Honesto</span>
+            <span class="file-path">server.js</span>
+          </div>
+          <p>
+            Usa o servidor nativo do <a class="term-ref" href="#termo-bun">Bun</a> (<code>Bun.serve</code>) para entregar as páginas e os mapas. Quando alguém solicita um caminho que não existe, devolve um erro <a class="term-ref" href="#termo-http">HTTP 404</a> padronizado em JSON.
+          </p>
+          <div class="plain-note">
+            <strong>Em palavras simples:</strong> Antes, se um arquivo de mapa faltasse, o servidor devolvia uma página normal enganando o sistema. Agora ele avisa com clareza: "não encontrado (404)".
+          </div>
+          <span class="quote-caption">Citação (Linhas 44–54) — Resposta JSON correta para recurso inexistente:</span>
+          <pre class="code-quote">return new Response(
+  JSON.stringify({
+    erro: 'Recurso não encontrado',
+    status: 404,
+    pathname: url.pathname,
+  }),
+  { status: 404, headers: { 'Content-Type': 'application/json; charset=utf-8' } }
+);</pre>
+        </div>
+
+        <!-- ARQUIVO 7: Testes & CI Duplo -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">7. Testes Automáticos e Auditoria no GitHub</span>
+            <span class="file-path">tests/*.test.js + .github/workflows/ci.yml</span>
+          </div>
+          <p>
+            As 3 suítes de testes garantem que nenhuma sala fique isolada (<a class="term-ref" href="#termo-grafo">zero nós órfãos</a>), que cadeirantes sempre tenham saída sem escadas e que os contratos funcionem. O <a class="term-ref" href="#termo-ci">CI</a> roda tudo a cada atualização.
+          </p>
+          <div class="plain-note">
+            <strong>Em palavras simples:</strong> É o "controle de qualidade robótico" do projeto: confere estilo do texto (<a class="term-ref" href="#termo-lint">Prettier/ESLint</a>), testa 25 cenários, monta o pacote <a class="term-ref" href="#termo-docker">Docker</a> e checa se o servidor liga (<a class="term-ref" href="#termo-smoke">Smoke Test</a>).
+          </div>
+          <span class="quote-caption">Citação (ci.yml, Linhas 119–123) — Conferência automática de sincronia do mapa:</span>
+          <pre class="code-quote">- name: 'Validar Sincronização das Camadas GeoLibre'
+  run: |
+    bun run layers:generate
+    bunx prettier --write packages/data/camadas-geolibre/
+    git diff -w --exit-code packages/data/camadas-geolibre/</pre>
+        </div>
+
+        <!-- ARQUIVO 8: apps/web/src/main.js -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">8. Mapa Interativo na Tela (Front-End)</span>
+            <span class="file-path">apps/web/src/main.js (origin/feature/front-end)</span>
+          </div>
+          <p>
+            Desenha os 3 pavimentos do campus na tela usando <a class="term-ref" href="#termo-openlayers">OpenLayers</a>, gira o prédio para manter a entrada principal na parte inferior, permite buscar salas e ativa a troca automática de andar na rota.
+          </p>
+          <div class="plain-note">
+            <strong>Em palavras simples:</strong> É a tela final que o aluno enxerga no navegador, já usando os endereços geográficos oficiais definidos no mapeamento v3.
+          </div>
+          <span class="quote-caption">Citação (main.js, Linhas 15–18) — Referência direta ao mapeamento v3:</span>
+          <pre class="code-quote">// Coordenadas oficiais (MAPEAMENTO_POSICOES_E_COORDENADAS_V3)
+const COORD_ENTRADA = fromLonLat([-38.574503, -3.766506]); // PAR-T-ENTRADA
+const COORD_PATIO = fromLonLat([-38.574916, -3.766781]); // PAR-T-PATIO</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: FECHAMENTO V3 & 4 CORREÇÕES TÉCNICAS -->
+    <section id="secao-v3">
+      <div class="section-head">
+        <h2><span class="step-badge">4</span> Fechamento do Mapa v3 e Ajustes Restantes</h2>
+        <span class="section-tag">Croqui 4 Páginas + lista_de_salas.pdf + GeoLibre v3</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Decisões Confirmadas Entre o Papel e o Digital</span>
+            <span class="badge badge-ok">Conferido</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong><code>NAE</code> confirmado no Térreo:</strong> Embora desenhado na folha da Secretaria (Pág. 3), há a anotação explícita <em>"NAE = FICA NO TÉRREO"</em>. Posicionado em <code>grid(0.350, -0.150)</code>, entre a Escada da Secretaria e a Cantina.</li>
+            <li><strong><code>1H101</code> e <code>2H101</code> separados:</strong> O espaço antes marcado como <code>(X)</code> ao lado de <code>H101</code> no 1º andar passou a abrigar os dois laboratórios oficiais de Nutrição lado a lado.</li>
+            <li><strong>Siglas de Campo Preservadas:</strong> Mantidos os rótulos reais <code>LPG</code> (Práticas de Gestão), <code>NPJ</code> (Assistência Jurídica), <code>SEP</code>, <code>DHL</code> e <code>Refeitório dos Professores (Acesso Restrito)</code> conforme o croqui e o modelo v3.</li>
+            <li><strong>Bebedouros Incluídos:</strong> Adicionados o bebedouro na ponta leste do Bloco E (Térreo) e os bebedouros do Bloco H (1º e 2º andares).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">4 Ajustes Técnicos ao Atualizar o Gerador para v3</span>
+            <span class="badge badge-info">Próxima Etapa na Branch v3</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>1. Inserir os 3 Pontos Faltantes no Gerador:</strong> Adicionar <code>PAR-T-NAE</code>, <code>PAR-T-BEBEDOURO-E</code> e <code>PAR-1-BEBEDOURO-H</code> com seus respectivos <a class="term-ref" href="#termo-centerline">ramais de ligação até o corredor</a>.</li>
+            <li><strong>2. Ligar Toda a Ala da Secretaria (1º Andar):</strong> Corrigir a ligação do elevador (que apontava por engano para o <code>CPA</code>) e conectar <code>SPTI</code> e <code>Acesso Restrito</code> ao corredor principal da Secretaria.</li>
+            <li><strong>3. Fechar a Ligação do Elevador do Bloco H:</strong> Criar a conexão vertical <code>1º ↔ 2º andar</code> (acessível <abbr title="Pessoa com Deficiência">PCD</abbr>, sem passar pelo Térreo).</li>
+            <li><strong>4. Corrigir Junções e Rótulos do Bloco A:</strong> Garantir que todo ramal de sala conecte no meio exato do corredor e desinverter os rótulos <code>Bloco A (Entrada)</code> e <code>Bloco A (Secretaria)</code> no arquivo de blocos.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: GLOSSÁRIO SIMPLES E REFERÊNCIAS DE CONSULTA -->
+    <section id="secao-referencias">
+      <div class="section-head">
+        <h2><span class="step-badge">5</span> Conceitos Simples &amp; Referências de Consulta</h2>
+        <span class="section-tag">Explicação sem tecniquês + documentação oficial</span>
+      </div>
+      <p>
+        Todo termo técnico citado acima tem abaixo sua tradução direta para linguagem do dia a dia e o link oficial para estudo ou conferência:
+      </p>
+
+      <div class="glossary-grid">
+        <article class="glossary-item" id="termo-pr">
+          <div class="glossary-term">PR (Pull Request), Branch e Merge (<code>main</code>)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Uma <em>branch</em> é uma cópia segura para trabalhar sem atrapalhar os outros; o <em>PR</em> é o pedido formal para revisar e aprovar essas mudanças antes de juntá-las (<em>merge</em>) à versão oficial do projeto (<code>main</code>).</div>
+          <div class="glossary-ref">Consulta: <a href="https://docs.github.com/pt/pull-requests" target="_blank" rel="noopener noreferrer">GitHub Docs — Sobre Pull Requests ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-ci">
+          <div class="glossary-term">CI (Integração Contínua) / Esteira Dupla</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> É um robô de conferência que roda sozinho no GitHub sempre que alguém envia código novo, testando se tudo funciona antes de liberar a atualização.</div>
+          <div class="glossary-ref">Consulta: <a href="https://docs.github.com/pt/actions" target="_blank" rel="noopener noreferrer">GitHub Actions — Documentação Oficial ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-dijkstra">
+          <div class="glossary-term">Algoritmo de Dijkstra</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Fórmula clássica de matemática e computação que calcula automaticamente qual é o trajeto com menor soma de metros entre um ponto de partida e um destino.</div>
+          <div class="glossary-ref">Consulta: <a href="https://pt.wikipedia.org/wiki/Algoritmo_de_Dijkstra" target="_blank" rel="noopener noreferrer">Wikipédia — Algoritmo de Dijkstra ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-grafo">
+          <div class="glossary-term">Grafo, Nó, Aresta e Nó Órfão</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> É a "rede de caminhos" do mapa: cada ponto (porta, escada) é um <em>nó</em>, cada trecho de corredor é uma <em>aresta</em>, e um <em>nó órfão</em> é um ponto que ficou solto e sem caminho até os demais.</div>
+          <div class="glossary-ref">Consulta: <a href="https://pt.wikipedia.org/wiki/Teoria_dos_grafos" target="_blank" rel="noopener noreferrer">Wikipédia — Teoria dos Grafos ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-tupla">
+          <div class="glossary-term">Tupla de Estado (<code>noId@pavimento</code>)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Juntar duas informações em uma etiqueta única ("local + andar") para o sistema não confundir a escada do Térreo com a mesma escada no 1º ou 2º andar.</div>
+          <div class="glossary-ref">Consulta: <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Map" target="_blank" rel="noopener noreferrer">MDN Web Docs — Estrutura Map em JavaScript ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-snapping">
+          <div class="glossary-term">Snapping Espacial</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Efeito "ímã" que aproxima um clique ou ponto na tela exatamente para cima da linha do corredor mais próximo, evitando rotas soltas no vazio.</div>
+          <div class="glossary-ref">Consulta: <a href="https://postgis.net/docs/ST_ClosestPoint.html" target="_blank" rel="noopener noreferrer">PostGIS Docs — ST_ClosestPoint (Ponto Mais Próximo) ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-haversine">
+          <div class="glossary-term">Fórmula de Haversine</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Conta trigonométrica que calcula a distância exata em metros entre dois pontos de GPS levando em conta que a Terra é redonda.</div>
+          <div class="glossary-ref">Consulta: <a href="https://pt.wikipedia.org/wiki/F%C3%B3rmula_de_haversine" target="_blank" rel="noopener noreferrer">Wikipédia — Fórmula de Haversine ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-wgs84">
+          <div class="glossary-term">WGS84, EPSG:4326 e CRS</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> <em>CRS</em> é o "idioma" usado para medir posições no mapa; o padrão mundial de GPS em longitude e latitude chama-se <em>WGS84</em> (código <code>EPSG:4326</code>).</div>
+          <div class="glossary-ref">Consulta: <a href="https://epsg.io/4326" target="_blank" rel="noopener noreferrer">EPSG.io — Padrão Espacial WGS 84 (EPSG:4326) ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-geojson">
+          <div class="glossary-term">GeoJSON (RFC 7946) e FeatureCollection</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Arquivo de texto aberto usado na internet para guardar desenhos de pontos, linhas e blocos de mapas junto com seus nomes e atributos.</div>
+          <div class="glossary-ref">Consulta: <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener noreferrer">IETF — Especificação Oficial GeoJSON (RFC 7946) ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-grade">
+          <div class="glossary-term">Grade Ortogonal / Transformação Afim (<code>grid(t, s)</code>)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Sistema de alinhamento que acompanha a inclinação real dos prédios no mapa para posicionar portas e corredores sem ficarem tortos.</div>
+          <div class="glossary-ref">Consulta: <a href="https://pt.wikipedia.org/wiki/Transforma%C3%A7%C3%A3o_afim" target="_blank" rel="noopener noreferrer">Wikipédia — Transformação Afim ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-geolibre">
+          <div class="glossary-term">GeoLibre</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Software desktop utilizado pela modelagem espacial da equipe para desenhar visualmente as camadas do campus antes de gerar o código final.</div>
+          <div class="glossary-ref">Consulta interna: <code>packages/data/camadas-geolibre/README.md</code></div>
+        </article>
+
+        <article class="glossary-item" id="termo-centerline">
+          <div class="glossary-term">Centerline e Ramal</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> <em>Centerline</em> é a linha imaginária bem no meio de cada corredor onde as pessoas caminham; <em>ramal</em> é o pequeno traço que liga a porta de uma sala até esse corredor central.</div>
+          <div class="glossary-ref">Consulta: <a href="https://en.wikipedia.org/wiki/Centerline" target="_blank" rel="noopener noreferrer">Wikipédia — Definição de Centerline (Eixo Central) ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-postgis">
+          <div class="glossary-term">PostgreSQL + PostGIS (<code>ST_IsValid</code>, <code>ST_Length</code>, <code>GiST</code>)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Banco de dados especializado em mapas. Confere se nenhum desenho está quebrado (<code>ST_IsValid</code>), mede os corredores em metros (<code>ST_Length</code>) e cria índices rápidos de busca espacial (<code>GiST</code>).</div>
+          <div class="glossary-ref">Consulta: <a href="https://postgis.net/documentation/" target="_blank" rel="noopener noreferrer">PostGIS — Documentação Oficial ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-constraints">
+          <div class="glossary-term">Constraints SQL (Restrições de Banco)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Travas automáticas configuradas no banco de dados que impedem salvar dados errados, como um corredor com tamanho zero ou ligando um ponto a ele mesmo.</div>
+          <div class="glossary-ref">Consulta: <a href="https://www.postgresql.org/docs/current/ddl-constraints.html" target="_blank" rel="noopener noreferrer">PostgreSQL Docs — Constraints ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-cenario-b">
+          <div class="glossary-term">Cenário B (Offline-First) e JSON</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Estratégia em que os dados já vêm salvos em formato de texto estruturado leve (<code>JSON</code>) dentro do próprio site, permitindo usar o mapa mesmo sem internet ou banco ativo.</div>
+          <div class="glossary-ref">Consulta: <a href="https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/JSON" target="_blank" rel="noopener noreferrer">MDN Web Docs — Trabalhando com JSON ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-core">
+          <div class="glossary-term">Core Isomórfico (JavaScript ESM)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Código escrito em formato padrão moderno que funciona exatamente igual tanto no computador/servidor quanto direto no celular do usuário, sem precisar ser reescrito.</div>
+          <div class="glossary-ref">Consulta: <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Modules" target="_blank" rel="noopener noreferrer">MDN Web Docs — Módulos JavaScript (ESM) ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-path-traversal">
+          <div class="glossary-term">Path Traversal (<code>../../../../</code>)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Usar "voltar várias pastas" para ler arquivos fora do projeto. Bloquear isso garante que o código funcione em qualquer máquina e no servidor de testes.</div>
+          <div class="glossary-ref">Consulta: <a href="https://owasp.org/www-community/attacks/Path_Traversal" target="_blank" rel="noopener noreferrer">OWASP — Guia sobre Path Traversal ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-http">
+          <div class="glossary-term">HTTP Semântico (<code>200 OK</code> vs <code>404 Not Found</code>)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Códigos padrão de resposta da internet: <code>200</code> significa que tudo deu certo; <code>404</code> avisa honestamente que o arquivo ou rota pedida não existe.</div>
+          <div class="glossary-ref">Consulta: <a href="https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Reference/Status/404" target="_blank" rel="noopener noreferrer">MDN Web Docs — HTTP Status 404 ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-bun">
+          <div class="glossary-term">Bun (<code>Bun.serve</code> e <code>bun test</code>)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Ferramenta moderna e veloz usada no projeto para rodar o código JavaScript, servir o site local e executar nossos testes em milissegundos.</div>
+          <div class="glossary-ref">Consulta: <a href="https://bun.sh/docs" target="_blank" rel="noopener noreferrer">Bun — Documentação Oficial ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-docker">
+          <div class="glossary-term">Docker (Container)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> "Caixa fechada" que empacota o projeto com todas as suas dependências para que ele rode idêntico no Windows, Linux ou servidor na nuvem.</div>
+          <div class="glossary-ref">Consulta: <a href="https://docs.docker.com/" target="_blank" rel="noopener noreferrer">Docker — Documentação Oficial ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-openlayers">
+          <div class="glossary-term">OpenLayers (<code>ol</code>, <code>fromLonLat</code>)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Biblioteca gratuita de mapas na web que desenha nossas plantas, permite dar zoom, girar o campus e traçar o caminho na tela.</div>
+          <div class="glossary-ref">Consulta: <a href="https://openlayers.org/doc/" target="_blank" rel="noopener noreferrer">OpenLayers — Documentação Oficial ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-lint">
+          <div class="glossary-term">Prettier &amp; ESLint</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Corretores automáticos de código: o <em>Prettier</em> alinha espaçamento e estética; o <em>ESLint</em> aponta erros de programação ou variáveis esquecidas.</div>
+          <div class="glossary-ref">Consulta: <a href="https://eslint.org/docs/latest/" target="_blank" rel="noopener noreferrer">ESLint Docs ↗</a> · <a href="https://prettier.io/docs/" target="_blank" rel="noopener noreferrer">Prettier Docs ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-smoke">
+          <div class="glossary-term">Smoke Test</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> "Teste de fumaça" rápido: liga o servidor de verdade por alguns segundos e confere se a página abre e responde ao básico sem travar.</div>
+          <div class="glossary-ref">Consulta: <a href="https://en.wikipedia.org/wiki/Smoke_testing_(software)" target="_blank" rel="noopener noreferrer">Wikipédia — Smoke Testing ↗</a></div>
+        </article>
+
+        <article class="glossary-item" id="termo-asserts">
+          <div class="glossary-term">Asserts (Asserções de Teste)</div>
+          <div class="glossary-desc"><strong>Em palavras simples:</strong> Cada pergunta individual feita dentro dos testes automáticos (por exemplo: "esse ponto existe?", "a distância é maior que zero?"). Somamos 1.558 verificações aprovadas.</div>
+          <div class="glossary-ref">Consulta: <a href="https://bun.sh/docs/cli/test" target="_blank" rel="noopener noreferrer">Bun Test Runner — Documentação Oficial ↗</a></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6: TABELA COMPLETA DE POSIÇÕES E COORDENADAS -->
+    <section id="secao-tabela">
+      <div class="section-head">
+        <h2><span class="step-badge">6</span> Tabela Consolidada de Posições e Coordenadas (v3 — 110 Pontos)</h2>
+        <span class="section-tag">Catálogo Definitivo • <a class="term-ref" href="#termo-wgs84">EPSG:4326</a></span>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="filter-group">
+          <button class="filter-btn active" onclick="filtrarAndar('todos', this)">Todos (110)</button>
+          <button class="filter-btn" onclick="filtrarAndar('Térreo (0)', this)">Térreo (46)</button>
+          <button class="filter-btn" onclick="filtrarAndar('1º Andar (1)', this)">1º Andar (35)</button>
+          <button class="filter-btn" onclick="filtrarAndar('2º Andar (2)', this)">2º Andar (29)</button>
+        </div>
+        <div class="search-wrap">
+          <input
+            type="text"
+            id="buscaTabela"
+            class="search-input"
+            placeholder="Filtrar por ID, sala, bloco ou coordenada..."
+            oninput="aplicarFiltros()"
+          />
+          <span class="count-pill" id="contadorLinhas">110 exibidos</span>
+        </div>
+      </div>
+
+      <p class="scroll-hint">↔ Deslize a tabela lateralmente para visualizar todas as colunas em telas menores.</p>
+
+      <div class="table-wrap">
+        <table id="tabelaMapeamento">
+          <thead>
+            <tr>
+              <th>Andar</th>
+              <th>Setor / Bloco</th>
+              <th>ID</th>
+              <th>Rótulo</th>
+              <th>Nome</th>
+              <th>Tipo</th>
+              <th>Grade (t, s)</th>
+              <th>Coordenadas [lon, lat]</th>
+              <th>Posição / Referência</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- TÉRREO: Entrada / Recepção -->
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Entrada / Recepção</td>
+              <td class="mono">PAR-T-ENTRADA</td>
+              <td>Entrada Principal (Catracas)</td>
+              <td>Entrada Principal (Catracas)</td>
+              <td>acesso</td>
+              <td class="mono">(0.000, -0.051)</td>
+              <td class="mono">[-38.574503, -3.766506]</td>
+              <td>Início do corredor de entrada</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Entrada / Recepção</td>
+              <td class="mono">PAR-T-BANHEIRO-FAMILIA</td>
+              <td>Banheiro Família</td>
+              <td>Banheiro Família</td>
+              <td>banheiro</td>
+              <td class="mono">(0.100, -0.149)</td>
+              <td class="mono">[-38.574497, -3.766598]</td>
+              <td>Corredor de entrada (lado esquerdo)</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Entrada / Recepção</td>
+              <td class="mono">PAR-T-BANHEIROS-ENTRADA</td>
+              <td>Banheiros (Entrada)</td>
+              <td>Banheiros (Corredor de Entrada — Masc / Fem)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.129, -0.150)</td>
+              <td class="mono">[-38.574507, -3.766619]</td>
+              <td>Corredor de entrada (lado esquerdo)</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Entrada / Recepção</td>
+              <td class="mono">PAR-T-LAB-GESTAO</td>
+              <td>LPG — Lab. de Práticas de Gestão</td>
+              <td>LPG — Laboratório de Práticas de Gestão</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.141, 0.080)</td>
+              <td class="mono">[-38.574610, -3.766576]</td>
+              <td>Quina interna do corredor de entrada com o corredor esquerdo (LPG no esboço)</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Entrada / Recepção</td>
+              <td class="mono">PAR-T-ASSISTENCIA</td>
+              <td>NPJ — Escritório de Assistência Jurídica</td>
+              <td>NPJ — Escritório de Assistência Jurídica</td>
+              <td>servico</td>
+              <td class="mono">(0.150, 0.461)</td>
+              <td class="mono">[-38.574777, -3.766498]</td>
+              <td>Ao lado da Recepção, no corredor de entrada (NPS no esboço / NPJ na v3)</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Entrada / Recepção</td>
+              <td class="mono">PAR-T-RECEPCAO</td>
+              <td>Recepção / Portaria</td>
+              <td>Recepção / Portaria</td>
+              <td>servico</td>
+              <td class="mono">(0.100, 0.650)</td>
+              <td class="mono">[-38.574841, -3.766421]</td>
+              <td>Corredor de entrada (Recepção)</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Entrada / Recepção</td>
+              <td class="mono">PAR-T-COORDENACAO</td>
+              <td>Coordenação</td>
+              <td>Coordenação de Cursos</td>
+              <td>servico</td>
+              <td class="mono">(0.151, 0.820)</td>
+              <td class="mono">[-38.574932, -3.766419]</td>
+              <td>Corredor de entrada, canto direito</td>
+            </tr>
+
+            <!-- TÉRREO: Ala Esquerda -->
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Esquerda</td>
+              <td class="mono">PAR-T-LTD</td>
+              <td>LTD — Lab. de Transformação Digital</td>
+              <td>LTD — Laboratório de Transformação Digital</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.201, -0.149)</td>
+              <td class="mono">[-38.574533, -3.766669]</td>
+              <td>Parede externa da Ala Esquerda</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Esquerda</td>
+              <td class="mono">PAR-T-ELEVADOR-SECRETARIA</td>
+              <td>Elevador (Secretaria)</td>
+              <td>Elevador (Secretaria / Ala Esquerda)</td>
+              <td>elevador</td>
+              <td class="mono">(0.265, -0.089)</td>
+              <td class="mono">[-38.574582, -3.766701]</td>
+              <td>Transição vertical Térreo ↔ 1º Andar (Secretaria)</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Esquerda</td>
+              <td class="mono">PAR-T-SECRETARIA</td>
+              <td>Entrada Secretaria do Aluno</td>
+              <td>Entrada Secretaria do Aluno (Térreo)</td>
+              <td>servico</td>
+              <td class="mono">(0.290, -0.150)</td>
+              <td class="mono">[-38.574565, -3.766732]</td>
+              <td>Parede externa da Ala Esquerda, junto à Escada Secretaria</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Esquerda</td>
+              <td class="mono">PAR-T-SEP</td>
+              <td>SEP</td>
+              <td>SEP (Térreo)</td>
+              <td>servico</td>
+              <td class="mono">(0.290, 0.080)</td>
+              <td class="mono">[-38.574664, -3.766681]</td>
+              <td>Parede interna do corredor esquerdo, em frente à Entrada Secretaria / Escadas</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Esquerda</td>
+              <td class="mono">PAR-T-ESCADA-SECRETARIA</td>
+              <td>Escada Secretaria (Térreo)</td>
+              <td>Escada de Acesso à Secretaria do Aluno (Térreo)</td>
+              <td>escada</td>
+              <td class="mono">(0.301, -0.140)</td>
+              <td class="mono">[-38.574573, -3.766737]</td>
+              <td>Transição vertical Térreo ↔ 1º Andar (Secretaria)</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Esquerda</td>
+              <td class="mono">PAR-T-NAE</td>
+              <td>NAE — Núcleo de Apoio Estudantil</td>
+              <td>NAE — Núcleo de Apoio Estudantil (Térreo)</td>
+              <td>servico</td>
+              <td class="mono">(0.350, -0.150)</td>
+              <td class="mono">[-38.574586, -3.766774]</td>
+              <td>Projeção da Pág. 3 ("NAE = FICA NO TÉRREO"), entre Escada Secretaria e Cantina</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Esquerda</td>
+              <td class="mono">PAR-T-CANTINA</td>
+              <td>Cantina</td>
+              <td>Cantina / Área de Convivência</td>
+              <td>convivencia</td>
+              <td class="mono">(0.420, -0.149)</td>
+              <td class="mono">[-38.574612, -3.766823]</td>
+              <td>Parede externa da Ala Esquerda, após NAE</td>
+            </tr>
+
+            <!-- TÉRREO: Bloco D -->
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco D</td>
+              <td class="mono">PAR-T-DHL</td>
+              <td>DHL</td>
+              <td>DHL (Bloco D - Térreo)</td>
+              <td>servico</td>
+              <td class="mono">(0.365, 0.280)</td>
+              <td class="mono">[-38.574801, -3.766678]</td>
+              <td>Extremidade oeste do Bloco D, entre o corredor esquerdo e D03/D04</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco D</td>
+              <td class="mono">PAR-T-D04</td>
+              <td>D04 — Ateliê Projeto e Expressão</td>
+              <td>Sala D04 — Ateliê de Projeto e Expressão</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.330, 0.400)</td>
+              <td class="mono">[-38.574816, -3.766638]</td>
+              <td>Bloco D, face norte</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco D</td>
+              <td class="mono">PAR-T-D03</td>
+              <td>D03 — Lab. Conforto Ambiental</td>
+              <td>Sala D03 — Laboratório de Conforto Ambiental / Física</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.400, 0.400)</td>
+              <td class="mono">[-38.574841, -3.766687]</td>
+              <td>Bloco D, face sul</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco D</td>
+              <td class="mono">PAR-T-D02</td>
+              <td>D02 — Lab. Química Geral</td>
+              <td>Sala D02 — Laboratório de Química Geral</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.329, 0.620)</td>
+              <td class="mono">[-38.574910, -3.766589]</td>
+              <td>Bloco D, face norte</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco D</td>
+              <td class="mono">PAR-T-D01</td>
+              <td>D01 — Lab. Física Mecânica</td>
+              <td>Sala D01 — Laboratório de Física Mecânica</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.400, 0.621)</td>
+              <td class="mono">[-38.574936, -3.766638]</td>
+              <td>Bloco D, face sul</td>
+            </tr>
+
+            <!-- TÉRREO: Pátio e Torre Central -->
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Pátio / Torre Central</td>
+              <td class="mono">PAR-T-PATIO</td>
+              <td>Pátio Central (Área de Convivência)</td>
+              <td>Pátio Central (Área de Convivência)</td>
+              <td>convivencia</td>
+              <td class="mono">(0.550, 0.449)</td>
+              <td class="mono">[-38.574916, -3.766781]</td>
+              <td>Área central entre Bloco D e Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Pátio / Torre Central</td>
+              <td class="mono">PAR-T-BANHEIRO-PATIO</td>
+              <td>Banheiros (Pátio)</td>
+              <td>Banheiros (Pátio Central — WC Masc / WC Fem)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.685, 0.050)</td>
+              <td class="mono">[-38.574793, -3.766965]</td>
+              <td>Ao lado da Escada Central (Térreo)</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Pátio / Torre Central</td>
+              <td class="mono">PAR-T-ESCADA-F</td>
+              <td>Escada Central (Térreo)</td>
+              <td>Escada Principal Central (Acesso 1º e 2º Andar)</td>
+              <td>escada</td>
+              <td class="mono">(0.710, 0.050)</td>
+              <td class="mono">[-38.574802, -3.766982]</td>
+              <td>Transição vertical Térreo ↔ 1º ↔ 2º Andar</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Pátio / Torre Central</td>
+              <td class="mono">PAR-T-ELEVADOR-CENTRAL</td>
+              <td>Elevador Central</td>
+              <td>Elevador Central (Acesso 1º e 2º Andar)</td>
+              <td>elevador</td>
+              <td class="mono">(0.711, 0.080)</td>
+              <td class="mono">[-38.574815, -3.766976]</td>
+              <td>Transição vertical Térreo ↔ 1º ↔ 2º Andar</td>
+            </tr>
+
+            <!-- TÉRREO: Ala Direita / Bloco C -->
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Direita / Bloco C</td>
+              <td class="mono">PAR-T-REFEITORIO</td>
+              <td>Refeitório dos Professores</td>
+              <td>Refeitório dos Professores (Acesso Restrito)</td>
+              <td>servico</td>
+              <td class="mono">(0.251, 0.920)</td>
+              <td class="mono">[-38.575011, -3.766467]</td>
+              <td>Parede leste no início do corredor direito (ACESSO RESTRITO no PDF)</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Direita / Bloco C</td>
+              <td class="mono">PAR-T-C02</td>
+              <td>C02 — Lab. Informática (Software)</td>
+              <td>Sala C02 — Laboratório de Informática (Software)</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.364, 0.920)</td>
+              <td class="mono">[-38.575052, -3.766547]</td>
+              <td>Ala Direita / Bloco C</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Direita / Bloco C</td>
+              <td class="mono">PAR-T-C01</td>
+              <td>C01 — Lab. Informática (Hardware/Redes)</td>
+              <td>Sala C01 — Laboratório de Informática (Hardware/Redes)</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.480, 0.919)</td>
+              <td class="mono">[-38.575093, -3.766628]</td>
+              <td>Ala Direita / Bloco C</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Direita / Bloco C</td>
+              <td class="mono">PAR-T-BIBLIOTECA</td>
+              <td>Biblioteca</td>
+              <td>Biblioteca Central</td>
+              <td>biblioteca</td>
+              <td class="mono">(0.540, 0.920)</td>
+              <td class="mono">[-38.575115, -3.766670]</td>
+              <td>Ala Direita / Bloco C</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Ala Direita / Bloco C</td>
+              <td class="mono">PAR-T-NTI</td>
+              <td>NTI — Núcleo de Tecnologia da Informação</td>
+              <td>NTI — Núcleo de Tecnologia da Informação</td>
+              <td>servico</td>
+              <td class="mono">(0.591, 0.910)</td>
+              <td class="mono">[-38.575129, -3.766708]</td>
+              <td>Ala Direita, após a Biblioteca</td>
+            </tr>
+
+            <!-- TÉRREO: Bloco E -->
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-T-E04</td>
+              <td>E04 — Sala de Aula</td>
+              <td>Sala E04 — Sala de Aula (Térreo Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.755, 0.180)</td>
+              <td class="mono">[-38.574874, -3.766985]</td>
+              <td>Fileira norte do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-T-LAB-SAUDE</td>
+              <td>Lab. Saúde</td>
+              <td>Laboratório de Saúde (Bloco E)</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.755, 0.263)</td>
+              <td class="mono">[-38.574910, -3.766967]</td>
+              <td>Fileira norte do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-T-E03</td>
+              <td>E03 — Lab. Semiologia</td>
+              <td>Sala E03 — Laboratório de Semiologia e Semiotécnica</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.756, 0.347)</td>
+              <td class="mono">[-38.574946, -3.766949]</td>
+              <td>Fileira norte do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-T-E02-I</td>
+              <td>1E02 — Laboratório de Observação</td>
+              <td>Sala 1E02 — Laboratório de Observação</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.755, 0.433)</td>
+              <td class="mono">[-38.574983, -3.766929]</td>
+              <td>Fileira norte do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-T-E02-II</td>
+              <td>2E02 — Lab. Avaliação Psicologia</td>
+              <td>Sala 2E02 — Lab. Avaliação e Medidas em Psicologia</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.754, 0.516)</td>
+              <td class="mono">[-38.575018, -3.766910]</td>
+              <td>Fileira norte do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-T-E01</td>
+              <td>E01 — Lab. Cinesioterapia</td>
+              <td>Sala E01 — Laboratório de Cinesioterapia e Mecanoterapia</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.756, 0.600)</td>
+              <td class="mono">[-38.575055, -3.766893]</td>
+              <td>Fileira norte do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-T-E09</td>
+              <td>E09 — Lab. Eletrotermofototerapia</td>
+              <td>Sala E09 — Laboratório de Eletrotermofototerapia</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.665, 0.180)</td>
+              <td class="mono">[-38.574842, -3.766922]</td>
+              <td>Fileira sul do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-T-E08</td>
+              <td>E08 — Lab. Reabilitação</td>
+              <td>Sala E08 — Laboratório de Reabilitação Funcional</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.665, 0.264)</td>
+              <td class="mono">[-38.574878, -3.766903]</td>
+              <td>Fileira sul do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-T-E07</td>
+              <td>E07 — Lab. Enfermagem</td>
+              <td>Sala E07 — Laboratório de Enfermagem</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.665, 0.348)</td>
+              <td class="mono">[-38.574914, -3.766885]</td>
+              <td>Fileira sul do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-T-VESTIARIO</td>
+              <td>Vestiário</td>
+              <td>Vestiário (Bloco E)</td>
+              <td>servico</td>
+              <td class="mono">(0.665, 0.432)</td>
+              <td class="mono">[-38.574950, -3.766866]</td>
+              <td>Fileira sul do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-T-E06</td>
+              <td>E06 — Lab. Morfofuncional</td>
+              <td>Sala E06 — Laboratório Morfofuncional</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.664, 0.515)</td>
+              <td class="mono">[-38.574985, -3.766847]</td>
+              <td>Fileira sul do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-T-E05</td>
+              <td>E05 — Lab. Microscopia</td>
+              <td>Sala E05 — Laboratório de Microscopia e Microbiologia</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.664, 0.599)</td>
+              <td class="mono">[-38.575022, -3.766828]</td>
+              <td>Fileira sul do Bloco E</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco E (Leste)</td>
+              <td class="mono">PAR-T-BEBEDOURO-E</td>
+              <td>Bebedouro (Bloco E)</td>
+              <td>Bebedouro (Bloco E - Térreo)</td>
+              <td>servico</td>
+              <td class="mono">(0.710, 0.640)</td>
+              <td class="mono">[-38.575056, -3.766851]</td>
+              <td>Cabeceira leste do Bloco E (entre E01 e E05), junto ao corredor direito (BEBEDOR no PDF Pág. 4)</td>
+            </tr>
+
+            <!-- TÉRREO: Bloco F -->
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-T-BANHEIROS-F</td>
+              <td>Banheiros / PCD (Bloco F)</td>
+              <td>Banheiros Masc / Fem / PCD (Bloco F)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.710, 0.910)</td>
+              <td class="mono">[-38.575172, -3.766792]</td>
+              <td>Início do Bloco F</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-T-F01</td>
+              <td>F01 — Sala de Aula</td>
+              <td>Sala F01 — Sala de Aula (Térreo Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.790, 0.911)</td>
+              <td class="mono">[-38.575201, -3.766848]</td>
+              <td>Corredor Bloco F</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-T-F02</td>
+              <td>F02 — Sala de Aula</td>
+              <td>Sala F02 — Sala de Aula (Térreo Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.870, 0.909)</td>
+              <td class="mono">[-38.575229, -3.766904]</td>
+              <td>Corredor Bloco F</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-T-F03</td>
+              <td>F03 — Sala de Aula</td>
+              <td>Sala F03 — Sala de Aula (Térreo Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.949, 0.910)</td>
+              <td class="mono">[-38.575258, -3.766960]</td>
+              <td>Corredor Bloco F</td>
+            </tr>
+            <tr>
+              <td>Térreo (0)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-T-F04</td>
+              <td>F04 — Sala de Aula</td>
+              <td>Sala F04 — Sala de Aula (Térreo Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(1.065, 0.820)</td>
+              <td class="mono">[-38.575261, -3.767061]</td>
+              <td>Extremidade norte do Bloco F</td>
+            </tr>
+
+            <!-- 1º ANDAR: Ala Isolada - Secretaria / Polo EAD -->
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-SEC-ACESSO-RESTRITO</td>
+              <td>Acesso Restrito (Secretaria)</td>
+              <td>Acesso Restrito (Secretaria - 1º Andar)</td>
+              <td>servico</td>
+              <td class="mono">(0.195, -0.140)</td>
+              <td class="mono">[-38.574535, -3.766663]</td>
+              <td>Ponta sul do corredor da Secretaria (Pág. 3)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-CPA</td>
+              <td>CPA — Comissão Própria de Avaliação</td>
+              <td>CPA — Comissão Própria de Avaliação (Secretaria 1º Andar)</td>
+              <td>servico</td>
+              <td class="mono">(0.220, -0.184)</td>
+              <td class="mono">[-38.574525, -3.766690]</td>
+              <td>Parede esquerda da Ala Secretaria (Pág. 3)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-AREA-DESCANSO</td>
+              <td>Área de Descanso (Secretaria)</td>
+              <td>Área de Descanso / Atendimento Secretaria (1º Andar)</td>
+              <td>convivencia</td>
+              <td class="mono">(0.231, -0.100)</td>
+              <td class="mono">[-38.574565, -3.766679]</td>
+              <td>Parede direita da Ala Secretaria (Pág. 3)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-MERCADO</td>
+              <td>Mercado (Autoatendimento)</td>
+              <td>Mercado Autoatendimento (Secretaria 1º Andar)</td>
+              <td>convivencia</td>
+              <td class="mono">(0.245, -0.184)</td>
+              <td class="mono">[-38.574534, -3.766708]</td>
+              <td>Parede esquerda, entre CPA e WC Masc (Pág. 3)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-ELEVADOR-SEC</td>
+              <td>Elevador Secretaria (1º Andar)</td>
+              <td>Chegada Elevador Secretaria (1º Andar)</td>
+              <td>elevador</td>
+              <td class="mono">(0.265, -0.089)</td>
+              <td class="mono">[-38.574582, -3.766701]</td>
+              <td>Transição vertical Térreo ↔ 1º Andar (Secretaria)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-WC-MASC-SEC</td>
+              <td>WC Masculino (Secretaria)</td>
+              <td>Banheiro Masculino (Secretaria 1º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.285, -0.185)</td>
+              <td class="mono">[-38.574548, -3.766736]</td>
+              <td>Parede esquerda da Ala Secretaria (Pág. 3)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-ESCADA-SEC</td>
+              <td>Escada Secretaria (1º Andar)</td>
+              <td>Chegada Escada Secretaria (1º Andar)</td>
+              <td>escada</td>
+              <td class="mono">(0.301, -0.140)</td>
+              <td class="mono">[-38.574573, -3.766737]</td>
+              <td>Transição vertical Térreo ↔ 1º Andar (Secretaria)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-WC-FEM-SEC</td>
+              <td>WC Feminino (Secretaria)</td>
+              <td>Banheiro Feminino (Secretaria 1º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.315, -0.185)</td>
+              <td class="mono">[-38.574559, -3.766757]</td>
+              <td>Parede esquerda da Ala Secretaria (Pág. 3)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-SPTI</td>
+              <td>SPTI — Sala dos Professores TI</td>
+              <td>SPTI — Sala dos Professores / Suporte TI (1º Andar)</td>
+              <td>servico</td>
+              <td class="mono">(0.335, -0.141)</td>
+              <td class="mono">[-38.574585, -3.766761]</td>
+              <td>Ala Secretaria, próximo ao P.E. (Pág. 3)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-PE</td>
+              <td>PE — Polo EAD</td>
+              <td>PE — Polo EAD (Secretaria 1º Andar)</td>
+              <td>servico</td>
+              <td class="mono">(0.348, -0.184)</td>
+              <td class="mono">[-38.574571, -3.766780]</td>
+              <td>Parede esquerda da Ala Secretaria (Pág. 3)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Ala Secretaria / EAD</td>
+              <td class="mono">PAR-1-COORD-EAD</td>
+              <td>Coordenação EAD</td>
+              <td>Coordenação EAD (1º Andar)</td>
+              <td>servico</td>
+              <td class="mono">(0.365, -0.140)</td>
+              <td class="mono">[-38.574596, -3.766782]</td>
+              <td>Extremidade norte do corredor da Secretaria (Pág. 3)</td>
+            </tr>
+
+            <!-- 1º ANDAR: Bloco H e Torre Central -->
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-1-1H101</td>
+              <td>1H101 — Análise Sensorial</td>
+              <td>Sala 1H101 — Laboratório de Análise Sensorial</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.710, -0.211)</td>
+              <td class="mono">[-38.574690, -3.767040]</td>
+              <td>Lado oeste do Bloco H, início sul (H101 no esboço)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-1-2H101</td>
+              <td>2H101 — Práticas Dietéticas</td>
+              <td>Sala 2H101 — Laboratório de Práticas Dietéticas</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.770, -0.210)</td>
+              <td class="mono">[-38.574711, -3.767082]</td>
+              <td>Lado oeste do Bloco H, contíguo a 1H101 ((X) no esboço)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-1-H102</td>
+              <td>H102 — Tecnologia dos Alimentos</td>
+              <td>Sala H102 — Laboratório de Tecnologia dos Alimentos</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.850, -0.209)</td>
+              <td class="mono">[-38.574741, -3.767138]</td>
+              <td>Lado oeste do Bloco H</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-1-H103</td>
+              <td>H103 — Avaliação Nutricional</td>
+              <td>Sala H103 — Laboratório de Avaliação Nutricional</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.930, -0.209)</td>
+              <td class="mono">[-38.574770, -3.767194]</td>
+              <td>Lado oeste do Bloco H</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-1-BEBEDOURO-H</td>
+              <td>Bebedouro H (1º)</td>
+              <td>Bebedouro (Bloco H - 1º Andar)</td>
+              <td>servico</td>
+              <td class="mono">(1.100, -0.210)</td>
+              <td class="mono">[-38.574830, -3.767314]</td>
+              <td>Extremidade norte do lado oeste do Bloco H, após H103 (BEBEDOR no PDF Pág. 2)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-1-WC-FEM-H</td>
+              <td>WC Fem H (1º)</td>
+              <td>Banheiro Feminino (Bloco H - 1º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.980, -0.070)</td>
+              <td class="mono">[-38.574848, -3.767199]</td>
+              <td>Bateria leste do Bloco H</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-1-WC-PCD-FEM-H</td>
+              <td>WC PCD Fem H (1º)</td>
+              <td>Banheiro PCD Feminino (Bloco H - 1º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(1.020, -0.071)</td>
+              <td class="mono">[-38.574862, -3.767227]</td>
+              <td>Bateria leste do Bloco H</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-1-ELEVADOR-H</td>
+              <td>Elevador H (1º)</td>
+              <td>Elevador Bloco H (1º Andar)</td>
+              <td>elevador</td>
+              <td class="mono">(1.061, -0.069)</td>
+              <td class="mono">[-38.574877, -3.767255]</td>
+              <td>Transição vertical 1º ↔ 2º Andar (exclusivo Bloco H)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-1-WC-PCD-MASC-H</td>
+              <td>WC PCD Masc H (1º)</td>
+              <td>Banheiro PCD Masculino (Bloco H - 1º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(1.100, -0.070)</td>
+              <td class="mono">[-38.574891, -3.767283]</td>
+              <td>Bateria leste do Bloco H</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-1-WC-MASC-H</td>
+              <td>WC Masc H (1º)</td>
+              <td>Banheiro Masculino (Bloco H - 1º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(1.140, -0.070)</td>
+              <td class="mono">[-38.574905, -3.767311]</td>
+              <td>Bateria leste do Bloco H</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Torre Central</td>
+              <td class="mono">PAR-1-WC-MASC-TORRE</td>
+              <td>WC Masc / Bebedouro (1º)</td>
+              <td>Banheiro Masculino e Bebedouro (Torre 1º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.676, 0.050)</td>
+              <td class="mono">[-38.574790, -3.766958]</td>
+              <td>Torre Central, ao lado da Escada Central</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Torre Central</td>
+              <td class="mono">PAR-1-ESCADA-CENTRAL</td>
+              <td>Escada Central (1º Andar)</td>
+              <td>Escada Central (1º Andar)</td>
+              <td>escada</td>
+              <td class="mono">(0.710, 0.050)</td>
+              <td class="mono">[-38.574802, -3.766982]</td>
+              <td>Transição vertical Térreo ↔ 1º ↔ 2º Andar</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Torre Central</td>
+              <td class="mono">PAR-1-ELEVADOR-CENTRAL</td>
+              <td>Elevador Central (1º Andar)</td>
+              <td>Elevador Central (1º Andar)</td>
+              <td>elevador</td>
+              <td class="mono">(0.711, 0.080)</td>
+              <td class="mono">[-38.574815, -3.766976]</td>
+              <td>Transição vertical Térreo ↔ 1º ↔ 2º Andar</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Torre Central</td>
+              <td class="mono">PAR-1-WC-FEM-TORRE</td>
+              <td>WC Feminino (1º)</td>
+              <td>Banheiro Feminino (Torre 1º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.745, 0.050)</td>
+              <td class="mono">[-38.574815, -3.767007]</td>
+              <td>Torre Central, ao lado da Escada Central</td>
+            </tr>
+
+            <!-- 1º ANDAR: Blocos E e F -->
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-1-E101</td>
+              <td>E101 — Sala de Aula</td>
+              <td>Sala E101 — Sala de Aula (1º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.755, 0.640)</td>
+              <td class="mono">[-38.575072, -3.766883]</td>
+              <td>Fileira norte do Bloco E (1º Andar)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-1-E102</td>
+              <td>E102 — Sala de Aula</td>
+              <td>Sala E102 — Sala de Aula (1º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.756, 0.291)</td>
+              <td class="mono">[-38.574922, -3.766961]</td>
+              <td>Fileira norte do Bloco E (1º Andar)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-1-E103</td>
+              <td>E103 — Sala de Aula</td>
+              <td>Sala E103 — Sala de Aula (1º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.665, 0.499)</td>
+              <td class="mono">[-38.574979, -3.766851]</td>
+              <td>Fileira sul do Bloco E (1º Andar)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-1-E104</td>
+              <td>E104 — Sala de Aula</td>
+              <td>Sala E104 — Sala de Aula (1º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.665, 0.220)</td>
+              <td class="mono">[-38.574859, -3.766913]</td>
+              <td>Fileira sul do Bloco E (1º Andar)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-1-F101</td>
+              <td>F101 — Lab. Redes de Computadores</td>
+              <td>Sala F101 — Laboratório de Redes de Computadores</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.750, 0.911)</td>
+              <td class="mono">[-38.575187, -3.766820]</td>
+              <td>Corredor Bloco F (1º Andar)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-1-F102</td>
+              <td>F102 — Sala de Aula</td>
+              <td>Sala F102 — Sala de Aula (1º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.810, 0.910)</td>
+              <td class="mono">[-38.575208, -3.766862]</td>
+              <td>Corredor Bloco F (1º Andar)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-1-F103</td>
+              <td>F103 — Sala de Aula</td>
+              <td>Sala F103 — Sala de Aula (1º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.870, 0.909)</td>
+              <td class="mono">[-38.575229, -3.766904]</td>
+              <td>Corredor Bloco F (1º Andar)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-1-F104</td>
+              <td>F104 — Sala de Aula</td>
+              <td>Sala F104 — Sala de Aula (1º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.930, 0.910)</td>
+              <td class="mono">[-38.575251, -3.766946]</td>
+              <td>Corredor Bloco F (1º Andar)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-1-F105</td>
+              <td>F105 — Sala de Aula</td>
+              <td>Sala F105 — Sala de Aula (1º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.990, 0.911)</td>
+              <td class="mono">[-38.575273, -3.766988]</td>
+              <td>Corredor Bloco F (1º Andar)</td>
+            </tr>
+            <tr>
+              <td>1º Andar (1)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-1-F106</td>
+              <td>F106 — Sala de Aula</td>
+              <td>Sala F106 — Sala de Aula (1º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(1.065, 0.820)</td>
+              <td class="mono">[-38.575261, -3.767061]</td>
+              <td>Extremidade norte do Bloco F (1º Andar)</td>
+            </tr>
+
+            <!-- 2º ANDAR: Bloco H e Torre Central -->
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-2-H201</td>
+              <td>H201 — Sala de Aula</td>
+              <td>Sala H201 — Sala de Aula (2º Andar Bloco H)</td>
+              <td>sala</td>
+              <td class="mono">(0.710, -0.211)</td>
+              <td class="mono">[-38.574690, -3.767040]</td>
+              <td>Lado oeste do Bloco H (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-2-H202</td>
+              <td>H202 — Sala de Aula</td>
+              <td>Sala H202 — Sala de Aula (2º Andar Bloco H)</td>
+              <td>sala</td>
+              <td class="mono">(0.780, -0.210)</td>
+              <td class="mono">[-38.574715, -3.767089]</td>
+              <td>Lado oeste do Bloco H (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-2-H203</td>
+              <td>H203 — Sala de Aula</td>
+              <td>Sala H203 — Sala de Aula (2º Andar Bloco H)</td>
+              <td>sala</td>
+              <td class="mono">(0.850, -0.209)</td>
+              <td class="mono">[-38.574741, -3.767138]</td>
+              <td>Lado oeste do Bloco H (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-2-H204</td>
+              <td>H204 — Sala de Aula</td>
+              <td>Sala H204 — Sala de Aula (2º Andar Bloco H)</td>
+              <td>sala</td>
+              <td class="mono">(0.920, -0.210)</td>
+              <td class="mono">[-38.574766, -3.767187]</td>
+              <td>Lado oeste do Bloco H (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-2-H205</td>
+              <td>H205 — Sala de Aula</td>
+              <td>Sala H205 — Sala de Aula (2º Andar Bloco H)</td>
+              <td>sala</td>
+              <td class="mono">(0.989, -0.210)</td>
+              <td class="mono">[-38.574791, -3.767236]</td>
+              <td>Lado oeste do Bloco H (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Oeste)</td>
+              <td class="mono">PAR-2-BEBEDOURO-H</td>
+              <td>Bebedouro H (2º)</td>
+              <td>Bebedouro (Bloco H - 2º Andar)</td>
+              <td>servico</td>
+              <td class="mono">(1.100, -0.210)</td>
+              <td class="mono">[-38.574830, -3.767314]</td>
+              <td>Extremidade norte do lado oeste do Bloco H, após H205 (BEBEDOR no PDF Pág. 1)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-2-WC-FEM-H</td>
+              <td>WC Fem H (2º)</td>
+              <td>Banheiro Feminino (Bloco H - 2º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.980, -0.070)</td>
+              <td class="mono">[-38.574848, -3.767199]</td>
+              <td>Bateria leste do Bloco H (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-2-WC-PCD-FEM-H</td>
+              <td>WC PCD Fem H (2º)</td>
+              <td>Banheiro PCD Feminino (Bloco H - 2º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(1.020, -0.071)</td>
+              <td class="mono">[-38.574862, -3.767227]</td>
+              <td>Bateria leste do Bloco H (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-2-ELEVADOR-H</td>
+              <td>Elevador H (2º)</td>
+              <td>Elevador Bloco H (2º Andar)</td>
+              <td>elevador</td>
+              <td class="mono">(1.061, -0.069)</td>
+              <td class="mono">[-38.574877, -3.767255]</td>
+              <td>Transição vertical 1º ↔ 2º Andar (exclusivo Bloco H)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-2-WC-PCD-MASC-H</td>
+              <td>WC PCD Masc H (2º)</td>
+              <td>Banheiro PCD Masculino (Bloco H - 2º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(1.100, -0.070)</td>
+              <td class="mono">[-38.574891, -3.767283]</td>
+              <td>Bateria leste do Bloco H (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco H (Leste)</td>
+              <td class="mono">PAR-2-WC-MASC-H</td>
+              <td>WC Masc H (2º)</td>
+              <td>Banheiro Masculino (Bloco H - 2º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(1.140, -0.070)</td>
+              <td class="mono">[-38.574905, -3.767311]</td>
+              <td>Bateria leste do Bloco H (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Torre Central</td>
+              <td class="mono">PAR-2-WC-MASC-TORRE</td>
+              <td>WC Masc / Bebedouro (2º)</td>
+              <td>Banheiro Masculino e Bebedouro (Torre 2º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.676, 0.050)</td>
+              <td class="mono">[-38.574790, -3.766958]</td>
+              <td>Torre Central, ao lado da Escada Central (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Torre Central</td>
+              <td class="mono">PAR-2-ESCADA-CENTRAL</td>
+              <td>Escada Central (2º Andar)</td>
+              <td>Escada Central (2º Andar)</td>
+              <td>escada</td>
+              <td class="mono">(0.710, 0.050)</td>
+              <td class="mono">[-38.574802, -3.766982]</td>
+              <td>Transição vertical Térreo ↔ 1º ↔ 2º Andar</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Torre Central</td>
+              <td class="mono">PAR-2-ELEVADOR-CENTRAL</td>
+              <td>Elevador Central (2º Andar)</td>
+              <td>Elevador Central (2º Andar)</td>
+              <td>elevador</td>
+              <td class="mono">(0.711, 0.080)</td>
+              <td class="mono">[-38.574815, -3.766976]</td>
+              <td>Transição vertical Térreo ↔ 1º ↔ 2º Andar</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Torre Central</td>
+              <td class="mono">PAR-2-WC-FEM-TORRE</td>
+              <td>WC Feminino (2º)</td>
+              <td>Banheiro Feminino (Torre 2º Andar)</td>
+              <td>banheiro</td>
+              <td class="mono">(0.745, 0.050)</td>
+              <td class="mono">[-38.574815, -3.767007]</td>
+              <td>Torre Central, ao lado da Escada Central (2º Andar)</td>
+            </tr>
+
+            <!-- 2º ANDAR: Blocos E e F -->
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-2-E201</td>
+              <td>E201 — Ateliê de Projetos</td>
+              <td>Sala E201 — Ateliê de Projetos (2º Andar Bloco E)</td>
+              <td>laboratorio</td>
+              <td class="mono">(0.755, 0.640)</td>
+              <td class="mono">[-38.575072, -3.766883]</td>
+              <td>Fileira norte do Bloco E (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-2-E202</td>
+              <td>E202 — Sala de Aula</td>
+              <td>Sala E202 — Sala de Aula (2º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.755, 0.519)</td>
+              <td class="mono">[-38.575020, -3.766910]</td>
+              <td>Fileira norte do Bloco E (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-2-E203</td>
+              <td>E203 — Sala de Aula</td>
+              <td>Sala E203 — Sala de Aula (2º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.755, 0.401)</td>
+              <td class="mono">[-38.574969, -3.766936]</td>
+              <td>Fileira norte do Bloco E (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco E (Norte)</td>
+              <td class="mono">PAR-2-E204</td>
+              <td>E204 — Sala de Aula</td>
+              <td>Sala E204 — Sala de Aula (2º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.755, 0.280)</td>
+              <td class="mono">[-38.574917, -3.766963]</td>
+              <td>Fileira norte do Bloco E (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-2-E205</td>
+              <td>E205 — Sala de Aula</td>
+              <td>Sala E205 — Sala de Aula (2º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.665, 0.559)</td>
+              <td class="mono">[-38.575005, -3.766838]</td>
+              <td>Fileira sul do Bloco E (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-2-E206</td>
+              <td>E206 — Sala de Aula</td>
+              <td>Sala E206 — Sala de Aula (2º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.665, 0.424)</td>
+              <td class="mono">[-38.574947, -3.766868]</td>
+              <td>Fileira sul do Bloco E (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-2-E207-II</td>
+              <td>2E207 — Sala de Aula</td>
+              <td>Sala 2E207 — Sala de Aula (2º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.665, 0.280)</td>
+              <td class="mono">[-38.574885, -3.766900]</td>
+              <td>Fileira sul do Bloco E (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco E (Sul)</td>
+              <td class="mono">PAR-2-E207-I</td>
+              <td>1E207 — Sala de Aula</td>
+              <td>Sala 1E207 — Sala de Aula (2º Andar Bloco E)</td>
+              <td>sala</td>
+              <td class="mono">(0.665, 0.171)</td>
+              <td class="mono">[-38.574838, -3.766924]</td>
+              <td>Fileira sul do Bloco E (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-2-F201</td>
+              <td>F201 — Sala de Aula</td>
+              <td>Sala F201 — Sala de Aula (2º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.750, 0.911)</td>
+              <td class="mono">[-38.575187, -3.766820]</td>
+              <td>Corredor Bloco F (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-2-F202</td>
+              <td>F202 — Sala de Aula</td>
+              <td>Sala F202 — Sala de Aula (2º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.810, 0.910)</td>
+              <td class="mono">[-38.575208, -3.766862]</td>
+              <td>Corredor Bloco F (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-2-F203</td>
+              <td>F203 — Sala de Aula</td>
+              <td>Sala F203 — Sala de Aula (2º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.870, 0.909)</td>
+              <td class="mono">[-38.575229, -3.766904]</td>
+              <td>Corredor Bloco F (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-2-F204</td>
+              <td>F204 — Sala de Aula</td>
+              <td>Sala F204 — Sala de Aula (2º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.930, 0.910)</td>
+              <td class="mono">[-38.575251, -3.766946]</td>
+              <td>Corredor Bloco F (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-2-F205</td>
+              <td>F205 — Sala de Aula</td>
+              <td>Sala F205 — Sala de Aula (2º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(0.990, 0.911)</td>
+              <td class="mono">[-38.575273, -3.766988]</td>
+              <td>Corredor Bloco F (2º Andar)</td>
+            </tr>
+            <tr>
+              <td>2º Andar (2)</td>
+              <td>Bloco F</td>
+              <td class="mono">PAR-2-F206</td>
+              <td>F206 — Sala de Aula</td>
+              <td>Sala F206 — Sala de Aula (2º Andar Bloco F)</td>
+              <td>sala</td>
+              <td class="mono">(1.065, 0.820)</td>
+              <td class="mono">[-38.575261, -3.767061]</td>
+              <td>Extremidade norte do Bloco F (2º Andar)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let andarSelecionado = 'todos';
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.setAttribute('data-theme', 'light');
+        btn.textContent = '🌙 Modo Escuro';
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️ Modo Claro';
+      }
+    }
+
+    function filtrarAndar(andar, btnEl) {
+      andarSelecionado = andar;
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      aplicarFiltros();
+    }
+
+    function aplicarFiltros() {
+      const termo = (document.getElementById('buscaTabela')?.value || '').toLowerCase().trim();
+      const linhas = document.querySelectorAll('#tabelaMapeamento tbody tr');
+      let visiveis = 0;
+      linhas.forEach((tr) => {
+        const colAndar = tr.children[0]?.textContent || '';
+        const textoLinha = tr.textContent.toLowerCase();
+        const bateAndar = andarSelecionado === 'todos' || colAndar === andarSelecionado;
+        const bateBusca = !termo || textoLinha.includes(termo);
+        const exibir = bateAndar && bateBusca;
+        tr.style.display = exibir ? '' : 'none';
+        if (exibir) visiveis += 1;
+      });
+      const contador = document.getElementById('contadorLinhas');
+      if (contador) {
+        contador.textContent = `${visiveis} exibido${visiveis === 1 ? '' : 's'}`;
+      }
+    }
+
+    document.querySelectorAll('a.term-ref').forEach((link) => {
+      link.addEventListener('click', () => {
+        const alvoId = link.getAttribute('href')?.slice(1);
+        const alvo = alvoId ? document.getElementById(alvoId) : null;
+        if (!alvo) return;
+        document.querySelectorAll('.glossary-item.highlight').forEach((el) => el.classList.remove('highlight'));
+        alvo.classList.add('highlight');
+        setTimeout(() => alvo.classList.remove('highlight'), 2200);
+      });
+    });
+  </script>
+</body>
+</html>

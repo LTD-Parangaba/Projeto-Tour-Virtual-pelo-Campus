@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa Definitivo — Campus Estácio Parangaba (Prévia Interativa)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      /* Identidade Visual Oficial LTD Estácio Parangaba (Única Paleta — Claro Institucional) */
+      --ltd-navy: #063b55;
+      --ltd-navy-mid: #0b5875;
+      --ltd-teal: #39bfa3;
+      --ltd-teal-hover: #4ee0c2;
+
+      --bg: #f4f8fb;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #eaf2f7;
+      --border: #bfd4e2;
+      --border-strong: #0b5875;
+
+      --text: #06283d;
+      --text-muted: #355469;
+      --text-dim: #52738a;
+
+      --topbar-bg: linear-gradient(135deg, #063b55 0%, #052536 100%);
+      --topbar-text: #ffffff;
+      --topbar-sub: #cce7f5;
+      --topbar-btn-bg: rgba(255, 255, 255, 0.14);
+      --topbar-btn-hover: rgba(255, 255, 255, 0.24);
+      --topbar-btn-border: rgba(57, 191, 163, 0.55);
+
+      --tab-active-bg: #063b55;
+      --tab-active-border: #0c6e66;
+      --tab-active-text: #ffffff;
+
+      --accent: #0c6e66;
+      --accent-soft: rgba(15, 118, 110, 0.12);
+      --accent-border: rgba(12, 110, 102, 0.45);
+      --pcd: #0369a1;
+      --pcd-soft: rgba(3, 105, 161, 0.12);
+      --pcd-border: rgba(3, 105, 161, 0.45);
+      --warn: #9a3412;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --warn-border: rgba(180, 83, 9, 0.45);
+      --danger: #b91c1c;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --green: #15803d;
+      --green-soft: rgba(21, 128, 61, 0.12);
+      --green-border: rgba(21, 128, 61, 0.42);
+      --purple: #6d28d9;
+      --purple-soft: rgba(109, 40, 217, 0.11);
+
+      /* Cartografia Arquitetônica LTD (Branco + #063b55 + Turquesa) */
+      --corridor-fill: #dce8f0;
+      --corridor-stroke: #7fa5bd;
+      --wall-stroke: #063b55;
+      --room-classroom: #ffffff;
+      --room-service: #e8f4fa;
+      --room-wc: #f3efff;
+      --room-tech: #e2f8f3;
+      --room-restricted: #fef2f2;
+      --room-pending: #fffbeb;
+      --grid-line: rgba(6, 59, 85, 0.05);
+      --shadow: 0 10px 28px rgba(6, 59, 85, 0.10);
+      --radius: 12px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--topbar-bg);
+      color: var(--topbar-text);
+      border-bottom: 3px solid var(--ltd-teal);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(6, 59, 85, 0.25);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--ltd-teal), var(--ltd-teal-hover));
+      color: #052536;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 2px 10px rgba(57, 191, 163, 0.28);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--topbar-text);
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--topbar-sub);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topbar .pill-btn {
+      background: var(--topbar-btn-bg);
+      border-color: var(--topbar-btn-border);
+      color: var(--topbar-text);
+    }
+
+    .topbar .pill-btn:hover {
+      background: var(--topbar-btn-hover);
+      border-color: var(--ltd-teal);
+    }
+
+    .topbar .pill-btn.pcd-active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--tab-active-bg);
+      border-color: var(--tab-active-border);
+      color: var(--tab-active-text);
+      box-shadow: inset 0 0 0 1px var(--tab-active-border);
+    }
+
+    .tools-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      min-width: 240px;
+      max-width: 320px;
+      flex: 1 1 240px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 30px 8px 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 5px;
+      display: none;
+    }
+
+    .search-clear.visible { display: block; }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      max-height: 310px;
+      overflow-y: auto;
+      z-index: 60;
+      display: none;
+    }
+
+    .search-results.open { display: block; }
+
+    .search-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--bg-subtle); }
+
+    .search-item small {
+      color: var(--text-muted);
+      font-size: 11px;
+      display: block;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover { border-color: var(--border-strong); }
+
+    .pill-btn.pcd-active {
+      background: var(--pcd-soft);
+      border-color: var(--pcd);
+      color: var(--pcd);
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 0;
+      flex: 1 1 auto;
+      min-height: 620px;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Map Stage */
+    .stage-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .floor-summary-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .badge.ok { border-color: var(--green-border); color: var(--green); background: var(--green-soft); }
+    .badge.pcd { border-color: var(--pcd-border); color: var(--pcd); background: var(--pcd-soft); }
+    .badge.warn { border-color: var(--warn-border); color: var(--warn); background: var(--warn-soft); }
+    .badge.accent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .zoom-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover { background: var(--bg-subtle); }
+    .zoom-btn + .zoom-btn { border-left: 1px solid var(--border); }
+
+    .svg-viewport {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 540px;
+      height: calc(100vh - 230px);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    @media (max-width: 1080px) {
+      .svg-viewport {
+        height: 58vh;
+        min-height: 390px;
+      }
+    }
+
+    .svg-viewport.dragging { cursor: grabbing; }
+
+    #mapSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    /* SVG Room & Element States */
+    .map-node {
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .map-node:hover .node-shape {
+      stroke: var(--accent);
+      stroke-width: 2.6;
+      filter: drop-shadow(0 3px 8px rgba(6, 59, 85, 0.22));
+    }
+
+    .map-node.selected .node-shape {
+      stroke: var(--warn);
+      stroke-width: 3.4;
+      filter: drop-shadow(0 0 7px rgba(180, 83, 9, 0.38));
+    }
+
+    .pcd-mode .map-node.is-stairs {
+      opacity: 0.28;
+    }
+
+    .pcd-mode .map-node.is-stairs .node-shape {
+      stroke: var(--danger) !important;
+      stroke-dasharray: 6 4 !important;
+    }
+
+    .pcd-mode .map-node.is-pcd .node-shape {
+      stroke: var(--pcd) !important;
+      stroke-width: 3 !important;
+      filter: drop-shadow(0 0 7px rgba(3, 105, 161, 0.38));
+    }
+
+    .pcd-route-layer {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .pcd-mode .pcd-route-layer {
+      opacity: 1;
+    }
+
+    @keyframes pulseDash {
+      to { stroke-dashoffset: -36; }
+    }
+
+    .pcd-flow-line {
+      stroke-dasharray: 10 8;
+      animation: pulseDash 1.3s linear infinite;
+    }
+
+    /* Inspector Panel */
+    .inspector-panel {
+      background: var(--bg-elevated);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .inspector-panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    .inspector-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inspector-header h2 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .inspector-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .insp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .insp-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      line-height: 1.3;
+    }
+
+    .insp-code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .insp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .insp-field {
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .insp-field label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+
+    .insp-field span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .insp-note {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .quick-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .quick-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Footer / Legend & Pending Drawer */
+    .footer-drawer {
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+    }
+
+    .drawer-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 11px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .drawer-toggle:hover { background: var(--bg-subtle); }
+
+    .drawer-content {
+      padding: 0 18px 18px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+
+    .drawer-content.collapsed { display: none; }
+
+    @media (max-width: 900px) {
+      .drawer-content { grid-template-columns: 1fr; }
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+    }
+
+    .pending-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .pending-list li strong { color: var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">LTD</div>
+        <div class="brand-text">
+          <h1>Mapa Definitivo — Campus Estácio Parangaba</h1>
+          <p>Alinhamento cartográfico 3 pavimentos + Conectividade Vertical PCD (Prévia Interativa SVG)</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="pcdToggleBtn" class="pill-btn" type="button" aria-pressed="false">
+          <span>♿</span>
+          <span>Destacar Apenas Rotas PCD (Sem Escadas)</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="controls-bar" aria-label="Navegação e filtros do mapa">
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="0" role="tab" aria-selected="true">🗺️ Térreo (Pav. 0)</button>
+        <button class="tab-btn" data-tab="1" role="tab" aria-selected="false">📐 1º Andar (Pav. 1)</button>
+        <button class="tab-btn" data-tab="2" role="tab" aria-selected="false">🏗️ 2º Andar (Pav. 2)</button>
+        <button class="tab-btn" data-tab="vertical" role="tab" aria-selected="false">♿ Conectividade Vertical &amp; PCD (Corte 3 Andares)</button>
+      </nav>
+
+      <div class="tools-cluster">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" class="search-input" type="search" placeholder="Buscar sala, WC, rampa, NTI, H205..." autocomplete="off" />
+          <button id="searchClear" class="search-clear" type="button" title="Limpar busca">✕</button>
+          <div id="searchResults" class="search-results" role="listbox"></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="stage-panel">
+        <div class="stage-toolbar">
+          <div id="floorBadges" class="floor-summary-badges"></div>
+          <div class="zoom-group" aria-label="Controles de zoom">
+            <button id="zoomOutBtn" class="zoom-btn" type="button" title="Reduzir zoom">−</button>
+            <button id="zoomResetBtn" class="zoom-btn" type="button" title="Restaurar 100%">100%</button>
+            <button id="zoomInBtn" class="zoom-btn" type="button" title="Aumentar zoom">+</button>
+          </div>
+        </div>
+
+        <div id="svgViewport" class="svg-viewport">
+          <svg id="mapSvg" viewBox="0 0 1480 1160" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Planta arquitetônica do Campus Estácio Parangaba"></svg>
+        </div>
+      </section>
+
+      <aside class="inspector-panel" aria-label="Inspetor de ambiente">
+        <div class="inspector-header">
+          <h2>Inspetor do Ambiente</h2>
+          <span id="inspFloorPill" class="badge accent">Pav. 0</span>
+        </div>
+        <div id="inspectorBody" class="inspector-body">
+          <div class="insp-card">
+            <p class="insp-note">Clique em qualquer sala, WC, bebedouro, rampa, elevador ou escada na planta para ver detalhes de localização, acessibilidade PCD, conexões verticais e status de validação.</p>
+            <div class="quick-list">
+              <button class="quick-chip" data-jump="t-rampa-cantina">Rampa Cantina (0→1)</button>
+              <button class="quick-chip" data-jump="p1-elev-h">Elevador Bloco H (1↔2)</button>
+              <button class="quick-chip" data-jump="t-rampa-f">Rampa NTI/F (0↔1↔2)</button>
+              <button class="quick-chip" data-jump="t-e02">E02 (I+II)</button>
+              <button class="quick-chip" data-jump="t-e07">E07*</button>
+              <button class="quick-chip" data-jump="p2-e207">E207 (2 portas)</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer-drawer">
+      <button id="drawerToggle" class="drawer-toggle" type="button" aria-expanded="true">
+        <span>📌 Legenda Cartográfica &amp; Resumo de Pendências de Campo</span>
+        <span id="drawerChevron">▾ Recolher</span>
+      </button>
+      <div id="drawerContent" class="drawer-content">
+        <div>
+          <strong style="font-size:12.5px;">Legenda de Cores &amp; Simbologia</strong>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="swatch" style="background:var(--room-classroom);border-color:var(--wall-stroke)"></span>Salas / Laboratórios</div>
+            <div class="legend-item"><span class="swatch" style="background:var(--room-service);border-color:var(--border-strong)"></span>Serviços / Gestão / Apoio</div>
+            <div class="legend-item"><span class="swatch" style="background:var(--pcd-soft);border-color:var(--pcd)"></span>Rampa / Elevador / WC PCD</div>
+            <div class="legend-item"><span class="swatch" style="background:var(--warn-soft);border-color:var(--warn)"></span>Escadas (Não-PCD)</div>
+            <div class="legend-item"><span class="swatch" style="background:var(--room-wc);border-color:var(--purple)"></span>Sanitários / Bebedouro</div>
+            <div class="legend-item"><span class="swatch" style="background:var(--green-soft);border-color:var(--green)"></span>Área Verde / Praça Central</div>
+            <div class="legend-item"><span class="swatch" style="background:var(--room-restricted);border-color:var(--danger)"></span>Acesso Restrito</div>
+            <div class="legend-item"><span class="swatch" style="background:var(--room-pending);border-color:var(--warn)"></span>Pendência / Mapeamento Hoje</div>
+          </div>
+        </div>
+        <div>
+          <strong style="font-size:12.5px;">Pendências Registradas (Pós-PDF lista_de_salas.pdf)</strong>
+          <ul class="pending-list">
+            <li><strong>Planta Reformulada (Térreo + Secretaria/NAE):</strong> aguardar nova planta da Isabelle confirmando Térreo consolidado, subdivisões da <code>Secretaria do Aluno</code> e posição exata do <code>NAE</code>.</li>
+            <li><strong>Bloco H 1º Andar (<code>1H101</code> / <code>2H101</code> vs <code>(X)</code>):</strong> confirmar na planta reformulada a posição exata das duas unidades <code>H101</code> e da sala <code>(X)</code> sem identificação.</li>
+            <li><strong>Siglas SEP / NPS e Coordenação GeoJSON:</strong> confirmar significado de <code>SEP</code> e <code>NPS</code> no Térreo Sul e aguardar retorno do Yuri para migração v3.</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <script>
+    const FLOOR_META = {
+      '0': {
+        title: 'Pavimento 0 — Térreo',
+        badges: [
+          { text: 'Orientação: Sul (Av. Sen. Fernandes Távora) → Norte (Auditório)', cls: 'accent' },
+          { text: 'Bloco C: Apenas Térreo (C01/C02 = Labs PDF)', cls: '' },
+          { text: '3 Rampas PCD (Cantina 0→1, Auditório/Sul, NTI/F 0↔1↔2)', cls: 'pcd' },
+          { text: 'PDF 26 Salas Aplicado · Aguardando Planta Reformulada', cls: 'warn' }
+        ]
+      },
+      '1': {
+        title: 'Pavimento 1 — 1º Andar',
+        badges: [
+          { text: 'Bloco H: 1H101/2H101, H102 (Anatomia Sintética), H103, (X), Bebedouro', cls: 'ok' },
+          { text: 'Bloco E: Apenas 4 salas (E101–E104 numeração pura)', cls: 'ok' },
+          { text: 'Bloco F: F101–F103 (Labs PDF) + F104–F106 (ZERO banheiros)', cls: 'ok' },
+          { text: 'Ala Secretaria + NAE (isolada via LTD 0↔1)', cls: 'warn' }
+        ]
+      },
+      '2': {
+        title: 'Pavimento 2 — 2º Andar',
+        badges: [
+          { text: 'Bloco H: H201–H205 + Bebedouro (nada além de H205)', cls: 'ok' },
+          { text: 'Bloco E: 7 salas (E207 com 2 portas)', cls: 'ok' },
+          { text: 'Bloco F: F201–F206 (ZERO banheiros)', cls: 'ok' },
+          { text: 'Acesso PCD: Elevador H (1↔2) ou Rampa F (0↔1↔2)', cls: 'pcd' }
+        ]
+      },
+      'vertical': {
+        title: 'Conectividade Vertical & Rotas PCD (Corte 3 Andares)',
+        badges: [
+          { text: '6 Conectores Verticais Mapeados', cls: 'accent' },
+          { text: '4 Acessíveis PCD ✅ | 2 Escadas ❌', cls: 'pcd' },
+          { text: 'Elevador Bloco H: 1º↔2º APENAS (não vai ao Térreo)', cls: 'warn' }
+        ]
+      }
+    };
+
+    const SPACES = [
+      // ==================== PAVIMENTO 0 — TÉRREO ====================
+      // Base / Sul & Corredor Principal Esquerdo (Sul -> Norte)
+      { id: 't-entrada', floor: '0', code: 'ENTRADA', name: 'Entrada Principal (Av. Sen. Fernandes Távora)', block: 'Acesso Sul', cat: 'service', pcd: true, status: 'confirmed', x: 326, y: 1054, w: 86, h: 46, door: 'S', labelLines: ['ENTRADA', 'Principal'], note: 'Acesso principal do campus pela Av. Senador Fernandes Távora, alinhado ao corredor principal Oeste.' },
+      { id: 't-matricula', floor: '0', code: 'Matrícula', name: 'Sala de Matrícula', block: 'Ala Oeste', cat: 'service', pcd: true, status: 'confirmed', x: 152, y: 990, w: 174, h: 64, door: 'E', labelLines: ['Sala de Matrícula'], note: 'Primeiro ambiente à esquerda logo após a entrada.' },
+      { id: 't-wc-fam', floor: '0', code: 'WC Familiar', name: 'WC Familiar (Térreo Oeste)', block: 'Ala Oeste', cat: 'wc', pcd: true, status: 'confirmed', x: 152, y: 938, w: 174, h: 52, door: 'E', labelLines: ['WC Familiar'], note: 'Sanitário familiar acessível na ala oeste térrea.' },
+      { id: 't-wc-masc-s', floor: '0', code: 'WC Masc', name: 'WC Masculino (Térreo Sul)', block: 'Ala Oeste', cat: 'wc', pcd: false, status: 'confirmed', x: 152, y: 892, w: 174, h: 46, door: 'E', labelLines: ['WC Masc'], note: 'Sanitário masculino do corredor oeste sul.' },
+      { id: 't-wc-fem-s', floor: '0', code: 'WC Fem', name: 'WC Feminino (Térreo Sul)', block: 'Ala Oeste', cat: 'wc', pcd: false, status: 'confirmed', x: 152, y: 846, w: 174, h: 46, door: 'E', labelLines: ['WC Fem'], note: 'Sanitário feminino do corredor oeste sul.' },
+      { id: 't-ltd', floor: '0', code: 'LTD', name: 'LTD — Laboratório de Transformação Digital', block: 'Ala Oeste', cat: 'tech', pcd: true, status: 'confirmed', x: 152, y: 790, w: 174, h: 56, door: 'E', labelLines: ['LTD'], note: 'Laboratório de Transformação Digital na ala oeste.' },
+      { id: 't-elev-ltd', floor: '0', code: 'ELEV. LTD', name: 'Elevador do LTD (0↔1 Secretaria)', block: 'Conector Vertical', cat: 'elevator', pcd: true, vertical: 'Térreo (0) ↔ 1º Andar (1) APENAS → Secretaria do Aluno', status: 'confirmed', x: 152, y: 744, w: 174, h: 46, door: 'E', labelLines: ['ELEVADOR (0↔1 PCD)', '↳ p/ Secretaria'], note: 'Elevador exclusivo entre Térreo e a ala isolada da Secretaria do Aluno no 1º Andar. Não acessa Bloco H/E/F nem 2º Andar.' },
+      { id: 't-esc-ltd', floor: '0', code: 'ESC. LTD', name: 'Escadas do LTD (0↔1 Secretaria)', block: 'Conector Vertical', cat: 'stairs', pcd: false, vertical: 'Térreo (0) ↔ 1º Andar (1) APENAS → Secretaria do Aluno', status: 'confirmed', x: 152, y: 698, w: 174, h: 46, door: 'E', labelLines: ['ESCADAS (0↔1)', '↳ p/ Secretaria'], note: 'Escada de acesso exclusivo à ala limitada da Secretaria do Aluno no 1º Andar. Não acessível para PCD.' },
+      { id: 't-cantina', floor: '0', code: 'Cantina', name: 'Cantina / Lanchonete', block: 'Ala Oeste', cat: 'service', pcd: true, status: 'confirmed', x: 122, y: 622, w: 204, h: 76, door: 'E', labelLines: ['Cantina'], note: 'Área de alimentação com acesso direto pelo corredor principal oeste e área de mesas ao norte.' },
+      { id: 't-mesas', floor: '0', code: 'Mesas', name: 'Área das Mesas (4 mesas redondas)', block: 'Ala Oeste', cat: 'service', pcd: true, status: 'confirmed', x: 122, y: 534, w: 204, h: 88, door: 'E', labelLines: ['Área das Mesas'], special: 'tables', note: 'Espaço aberto com 4 mesas redondas adjacente à Cantina; atrás dela fica a Rampa 1º Andar.' },
+      { id: 't-rampa-cantina', floor: '0', code: 'RAMPA 1º', name: 'Rampa da Cantina (0↔1 Bloco H)', block: 'Conector Vertical', cat: 'ramp', pcd: true, vertical: 'Térreo (0) ↔ 1º Andar (1) APENAS → Bloco H', status: 'confirmed', x: 158, y: 424, w: 72, h: 110, door: 'S', labelLines: ['RAMPA', '1º ANDAR', '0→1 PCD'], note: 'Rampa PCD atrás das mesas da Cantina. Sobe apenas do Térreo ao 1º Andar dando acesso ao Bloco H e Bloco E.' },
+      { id: 't-espaco-fechado', floor: '0', code: 'Corredor/Esp.', name: 'Espaço / Corredor Fechado (Apoio Bloco E)', block: 'Torre Central', cat: 'service', pcd: true, status: 'confirmed', x: 232, y: 476, w: 94, h: 58, door: 'E', labelLines: ['Espaço /', 'Circulação'], note: 'Retângulo fechado imediatamente ao sul do WC Masc ligando ao corredor de circulação rumo ao Bloco E.' },
+      { id: 't-wc-masc-c', floor: '0', code: 'WC Masc', name: 'WC Masculino (Torre Central Térreo)', block: 'Torre Central', cat: 'wc', pcd: false, status: 'confirmed', x: 232, y: 414, w: 94, h: 62, door: 'E', labelLines: ['WC Masc'], note: 'Sanitário masculino antes das Escadas Centrais, alinhado aos WCs Masc dos pavimentos 1 e 2.' },
+      { id: 't-esc-central', floor: '0', code: 'ESCADAS', name: 'Escadas Centrais (Torre Central 0↔1↔2)', block: 'Conector Vertical', cat: 'stairs', pcd: false, vertical: 'Térreo (0) ↔ 1º Andar (1) ↔ 2º Andar (2)', status: 'confirmed', x: 232, y: 352, w: 94, h: 62, door: 'E', labelLines: ['ESCADAS', '1º/2º AND.', '0↔1↔2'], note: 'Escadaria central ligando Térreo, 1º Andar e 2º Andar entre Bloco H e Bloco E. Não acessível PCD.' },
+      { id: 't-wc-fem-c', floor: '0', code: 'WC Fem', name: 'WC Feminino (Torre Central Térreo)', block: 'Torre Central', cat: 'wc', pcd: false, status: 'confirmed', x: 232, y: 294, w: 94, h: 58, door: 'E', labelLines: ['WC Fem'], note: 'Sanitário feminino logo ao norte das Escadas Centrais, alinhado aos andares superiores.' },
+      { id: 't-estac', floor: '0', code: 'ESTAC.', name: 'Estacionamento (Saída / Pilotis)', block: 'Ala Norte-Oeste', cat: 'service', pcd: true, status: 'confirmed', x: 52, y: 170, w: 158, h: 98, door: 'W', labelLines: ['ESTACIONAMENTO', '(SAÍDA)'], note: 'Passagem aberta a oeste rumo ao estacionamento sob o pilotis do Bloco H.' },
+      { id: 't-green-nw', floor: '0', code: 'ÁREA VERDE', name: 'Área Verde (Entre Estacionamento e Auditório)', block: 'Área Verde', cat: 'green', pcd: true, status: 'confirmed', x: 214, y: 170, w: 112, h: 98, labelLines: ['ÁREA', 'VERDE'], note: 'Confirmado: pequena área verde sem salas fechadas entre a saída do estacionamento e o corredor do Auditório.' },
+      { id: 't-rampa-aud', floor: '0', code: 'RAMPA PCD', name: 'Rampa PCD (Acesso Auditório)', block: 'Topo Norte', cat: 'ramp', pcd: true, status: 'confirmed', x: 330, y: 128, w: 122, h: 44, labelLines: ['♿ RAMPA PCD →'], note: 'Rampa acessível no corredor norte conduzindo à porta de entrada do Auditório.' },
+
+      // Miolo Sul & Bloco D
+      { id: 't-hub', floor: '0', code: 'HUB', name: 'Hub de Carreiras', block: 'Miolo Sul', cat: 'service', pcd: true, status: 'confirmed', x: 388, y: 988, w: 162, h: 66, door: 'W', labelLines: ['Hub de', 'Carreiras'], note: 'Localizado a leste do corredor de entrada, próximo à Av. Senador Fernandes Távora.' },
+      { id: 't-lpg', floor: '0', code: 'LPG', name: 'LPG — Lab. Práticas de Gestão', block: 'Miolo Sul', cat: 'tech', pcd: true, status: 'confirmed', x: 388, y: 920, w: 162, h: 68, door: 'W', labelLines: ['LPG', '(Práticas Gestão)'], note: 'Laboratório de Práticas de Gestão, ao norte do Hub de Carreiras.' },
+      { id: 't-rampa-sul', floor: '0', code: 'RAMPA PCD', name: 'Rampa PCD (Corredor Transversal Sul)', block: 'Miolo Sul', cat: 'ramp', pcd: true, status: 'confirmed', x: 520, y: 868, w: 200, h: 50, labelLines: ['♿ RAMPA PCD → Coordenação'], note: 'Rampa acessível no corredor transversal sul interligando a entrada/ala oeste à Coordenação e ala leste.' },
+      { id: 't-nps', floor: '0', code: 'NPS*', name: 'NPS (Sigla a confirmar no PDF)', block: 'Miolo Sul', cat: 'pending', pcd: true, status: 'pending', x: 574, y: 920, w: 280, h: 114, door: 'N', labelLines: ['NPS', '⏳ Confirmar sigla PDF'], note: 'Voltada para o corredor transversal sul. Aguardando confirmação oficial da sigla no PDF da planta.' },
+      { id: 't-sep', floor: '0', code: 'SEP*', name: 'SEP (Sigla a confirmar no PDF)', block: 'Miolo Sul', cat: 'pending', pcd: true, status: 'pending', x: 388, y: 702, w: 128, h: 164, door: 'W', labelLines: ['SEP', '⏳ Confirmar', 'sigla PDF'], note: 'Voltada para o corredor principal esquerdo, entre LPG e Área Verde do Bloco D. Aguardando confirmação da sigla no PDF.' },
+      { id: 't-green-d', floor: '0', code: 'ÁREA VERDE', name: 'Área Verde (Oeste do Bloco D)', block: 'Bloco D', cat: 'green', pcd: true, status: 'confirmed', x: 516, y: 702, w: 200, h: 164, labelLines: ['ÁREA VERDE', '(Bloco D)'], note: 'Jardim interno na face oeste do Bloco D.' },
+      { id: 't-dml', floor: '0', code: 'DML', name: 'DML — Depósito de Material de Limpeza', block: 'Bloco D', cat: 'service', pcd: false, status: 'confirmed', x: 716, y: 702, w: 160, h: 72, door: 'N', labelLines: ['DML'], note: 'Depósito de Material de Limpeza no setor noroeste do Bloco D.' },
+      { id: 't-d04', floor: '0', code: 'D04', name: 'D04 — Laboratório de Radiologia', block: 'Bloco D', cat: 'tech', pcd: true, status: 'confirmed', x: 716, y: 774, w: 160, h: 92, door: 'W', labelLines: ['D04', 'Radiologia'], note: 'Oficial PDF: Laboratório de Radiologia no Bloco D (acesso pelo setor oeste/área verde).' },
+      { id: 't-d03', floor: '0', code: 'D03', name: 'D03 — Laboratório de Informática', block: 'Bloco D', cat: 'tech', pcd: true, status: 'confirmed', x: 876, y: 702, w: 236, h: 82, door: 'N', labelLines: ['D03', 'Lab. Info'], note: 'Oficial PDF: Laboratório de Informática voltado para a Praça Central.' },
+      { id: 't-d02', floor: '0', code: 'D02', name: 'D02 — Laboratório de Informática', block: 'Bloco D', cat: 'tech', pcd: true, status: 'confirmed', x: 876, y: 784, w: 118, h: 82, door: 'E', labelLines: ['D02', 'Lab. Info'], note: 'Oficial PDF: Laboratório de Informática próximo ao corredor leste e Bloco C.' },
+      { id: 't-d01', floor: '0', code: 'D01', name: 'D01 — Laboratório de Informática', block: 'Bloco D', cat: 'tech', pcd: true, status: 'confirmed', x: 994, y: 784, w: 118, h: 82, door: 'E', labelLines: ['D01', 'Lab. Info'], note: 'Oficial PDF: Laboratório de Informática na face leste do Bloco D.' },
+
+      // Praça Central & Bloco E Térreo
+      { id: 't-praca', floor: '0', code: 'PRAÇA', name: 'Área Verde — Praça Central', block: 'Praça Central', cat: 'green', pcd: true, status: 'confirmed', x: 412, y: 522, w: 700, h: 160, labelLines: ['ÁREA VERDE — PRAÇA CENTRAL'], note: 'Grande praça arborizada de convivência entre o Bloco D e a Ala Sul do Bloco E.' },
+      { id: 't-e09', floor: '0', code: 'E09', name: 'Sala E09 (Confirmar planta reformulada)', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 412, y: 414, w: 110, h: 94, door: 'N', labelLines: ['E09'], note: 'Ala Sul do Bloco E. Mantida por numeração pura; confirmar existência/posição na planta reformulada.' },
+      { id: 't-e08', floor: '0', code: 'E08', name: 'E08 — Sala Multidisciplinar (Química, Saúde e Análises Clínicas)', block: 'Bloco E', cat: 'tech', pcd: true, status: 'confirmed', x: 522, y: 414, w: 110, h: 94, door: 'N', labelLines: ['E08', 'Multidisc.'], note: 'Oficial PDF: Sala Multidisciplinar — Química, Saúde e Análises Clínicas.' },
+      { id: 't-e07', floor: '0', code: 'E07', name: 'E07 — Área Técnica Laboratorial (2 sub-salas)', block: 'Bloco E', cat: 'tech', pcd: true, status: 'confirmed', x: 632, y: 414, w: 144, h: 94, door: 'N', special: 'split2', labelLines: ['E07 · Área Téc.', '(2 sub-salas)'], note: 'Oficial PDF + Campo 3A: 1 entrada única dando acesso a 2 sub-salas lado a lado de Área Técnica Laboratorial.' },
+      { id: 't-vesti', floor: '0', code: 'VESTI', name: 'Vestiário de Apoio (VESTI)', block: 'Bloco E', cat: 'wc', pcd: true, status: 'confirmed', x: 776, y: 414, w: 100, h: 94, door: 'N', labelLines: ['VESTI'], note: 'Vestiário de apoio aos laboratórios na Ala Sul do Bloco E.' },
+      { id: 't-e06', floor: '0', code: 'E06', name: 'E06 — Técnicas de Enfermagem (Semiologia)', block: 'Bloco E', cat: 'tech', pcd: true, status: 'confirmed', x: 876, y: 414, w: 118, h: 94, door: 'N', labelLines: ['E06', 'Enfermagem'], note: 'Oficial PDF: Técnicas de Enfermagem — Semiologia.' },
+      { id: 't-e05', floor: '0', code: 'E05', name: 'E05 — Clínica (Núcleo Integrado de Saúde)', block: 'Bloco E', cat: 'tech', pcd: true, status: 'confirmed', x: 994, y: 414, w: 118, h: 94, door: 'N', labelLines: ['E05', 'Clínica NIS'], note: 'Oficial PDF: Clínica — Núcleo Integrado de Saúde (extremidade leste da Ala Sul do Bloco E).' },
+
+      { id: 't-e04', floor: '0', code: 'E04', name: 'Sala E04', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 412, y: 258, w: 112, h: 94, door: 'S', labelLines: ['E04'], note: 'Ala Norte do Bloco E. Não consta no PDF de labs — mantida estritamente por numeração (E04).' },
+      { id: 't-lab-saude', floor: '0', code: 'LAB. SAÚDE', name: 'Laboratório de Saúde', block: 'Bloco E', cat: 'tech', pcd: true, status: 'confirmed', x: 524, y: 258, w: 126, h: 94, door: 'S', labelLines: ['LAB.', 'SAÚDE'], note: 'Laboratório da área de saúde na Ala Norte do Bloco E (confirmar vínculo/código na planta reformulada).' },
+      { id: 't-e03', floor: '0', code: 'E03', name: 'E03 — Microscopia', block: 'Bloco E', cat: 'tech', pcd: true, status: 'confirmed', x: 650, y: 258, w: 108, h: 94, door: 'S', labelLines: ['E03', 'Microscopia'], note: 'Oficial PDF: Laboratório de Microscopia (Ala Norte do Bloco E).' },
+      { id: 't-e02', floor: '0', code: '1E02 / 2E02', name: '1E02 (Observação) + 2E02 (Avaliação e Medidas em Psicologia)', block: 'Bloco E', cat: 'tech', pcd: true, status: 'confirmed', x: 758, y: 258, w: 174, h: 94, door: 'S2', special: 'doubleDoor', labelLines: ['1E02 Obs. + 2E02 Psic.', '1 sala grande · 2 portas'], note: 'Campo 3B + PDF: sala grande E02 com 2 portas/divisões — 1E02 (Laboratório de Observação) e 2E02 (Laboratório de Avaliação e Medidas em Psicologia).' },
+      { id: 't-e01', floor: '0', code: 'E01', name: 'E01 — Habilidades Fisioterapêuticas', block: 'Bloco E', cat: 'tech', pcd: true, status: 'confirmed', x: 932, y: 258, w: 102, h: 94, door: 'S', labelLines: ['E01', 'Hab. Fisio'], note: 'Oficial PDF: Habilidades Fisioterapêuticas (Ala Norte do Bloco E).' },
+      { id: 't-beb-e', floor: '0', code: 'Bebedouro', name: 'Bebedouro (Bloco E / F Térreo)', block: 'Bloco E', cat: 'wc', pcd: true, status: 'confirmed', x: 1034, y: 258, w: 78, h: 94, door: 'E', labelLines: ['💧', 'Bebed.'], note: 'Bebedouro na extremidade leste do Bloco E voltado ao corredor do Bloco F.' },
+
+      // Topo Norte (Térreo)
+      { id: 't-green-n', floor: '0', code: 'ÁREA VERDE', name: 'Área Verde Norte (Entre Bloco E e Auditório)', block: 'Topo Norte', cat: 'green', pcd: true, status: 'confirmed', x: 412, y: 176, w: 604, h: 82, labelLines: ['ÁREA VERDE (NORTE)'], note: 'Área ajardinada entre a Ala Norte do Bloco E e o Auditório.' },
+      { id: 't-rampa-n', floor: '0', code: 'RAMPA PCD', name: 'Rampa PCD Lateral (Norte-Leste)', block: 'Topo Norte', cat: 'ramp', pcd: true, status: 'confirmed', x: 1016, y: 176, w: 96, h: 82, labelLines: ['♿ RAMPA', 'PCD'], note: 'Rampa lateral à direita entre Bloco E/F e a saída do Auditório.' },
+      { id: 't-auditorio', floor: '0', code: 'AUDITÓRIO', name: 'Auditório (Entrar Oeste / Saída Leste)', block: 'Topo Norte', cat: 'service', pcd: true, status: 'confirmed', x: 412, y: 54, w: 700, h: 70, door: 'S_AUD', labelLines: ['AUDITÓRIO', 'Porta Entrar (Esq.)  ·  Porta Saída (Dir.)'], note: 'Auditório principal no topo norte-centro. Entrada pelo lado oeste (via Rampa PCD) e saída pelo lado leste junto ao Bloco F.' },
+
+      // Eixo Direito / Leste (Sul -> Norte)
+      { id: 't-coord', floor: '0', code: 'Coordenação', name: 'Coordenação', block: 'Ala Leste', cat: 'service', pcd: true, status: 'confirmed', x: 1174, y: 930, w: 248, h: 110, door: 'W', labelLines: ['Coordenação'], note: 'Localizada na extremidade sul-leste, conectada pelo corredor transversal com Rampa PCD.' },
+      { id: 't-restrito', floor: '0', code: 'ACESSO RESTRITO', name: 'Acesso Restrito (Apoio Estácio)', block: 'Ala Leste', cat: 'restricted', pcd: false, status: 'confirmed', x: 1174, y: 860, w: 248, h: 70, door: 'W', labelLines: ['ACESSO RESTRITO'], note: 'Setor operacional interno Estácio ao lado da sala C02.' },
+      { id: 't-c02', floor: '0', code: 'C02', name: 'C02 — Saúde / Estética (Lab. Fisioterapia)', block: 'Bloco C (Só Térreo)', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 804, w: 248, h: 56, door: 'W', labelLines: ['C02 · Saúde / Estética (Fisio)'], note: 'Oficial PDF: Saúde / Estética — Laboratório de Fisioterapia. Bloco C possui apenas Térreo.' },
+      { id: 't-c01', floor: '0', code: 'C01', name: 'C01 — LEPE / LPSS (Lab. de Informática)', block: 'Bloco C (Só Térreo)', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 748, w: 248, h: 56, door: 'W', labelLines: ['C01 · LEPE / LPSS (Lab. Info)'], note: 'Oficial PDF: LEPE / LPSS — Laboratório de Informática. Bloco C possui apenas Térreo.' },
+      { id: 't-rampa-dc', floor: '0', code: 'RAMPA PCD', name: 'Rampa PCD (Corredor Leste Bloco D/C)', block: 'Ala Leste', cat: 'ramp', pcd: true, status: 'confirmed', x: 1114, y: 760, w: 58, h: 78, labelLines: ['♿', 'RAMPA', 'PCD'], note: 'Pequena rampa PCD de nivelamento no corredor leste próximo ao Bloco D e Bloco C.' },
+      { id: 't-bib', floor: '0', code: 'BIBLIOTECA', name: 'Biblioteca Central', block: 'Ala Leste', cat: 'service', pcd: true, status: 'confirmed', x: 1174, y: 616, w: 248, h: 132, door: 'W', labelLines: ['BIBLIOTECA'], note: 'Biblioteca no eixo leste entre o Bloco C e o NTI.' },
+      { id: 't-rampa-bib', floor: '0', code: 'RAMPA PCD', name: 'Rampa PCD (Próximo à Biblioteca / Praça)', block: 'Ala Leste', cat: 'ramp', pcd: true, status: 'confirmed', x: 1114, y: 622, w: 58, h: 78, labelLines: ['♿', 'RAMPA', 'PCD'], note: 'Pequena rampa PCD de nivelamento no corredor leste junto à Biblioteca.' },
+      { id: 't-nti', floor: '0', code: 'NTI', name: 'NTI — Núcleo de Tecnologia da Informação', block: 'Ala Leste', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 544, w: 248, h: 72, door: 'W', labelLines: ['NTI'], note: 'Núcleo de Tecnologia da Informação imediatamente antes da Rampa do Bloco F.' },
+      { id: 't-rampa-f', floor: '0', code: 'RAMPA F', name: 'Rampa do NTI / Bloco F (0↔1↔2 PCD)', block: 'Conector Vertical', cat: 'ramp', pcd: true, vertical: 'Térreo (0) ↔ 1º Andar (1) ↔ 2º Andar (2) → Bloco F', status: 'confirmed', x: 1174, y: 454, w: 248, h: 90, door: 'W', labelLines: ['♿ RAMPA P/ 1º e 2º ANDAR', '(Bloco F · 0↔1↔2 PCD)'], note: 'Rampa contínua acessível conectando Térreo, 1º Andar e 2º Andar pelo Bloco F. Principal acesso PCD contínuo até o 2º Andar.' },
+      { id: 't-wc-fem-f', floor: '0', code: 'WC FEM', name: 'WC Feminino (Bloco F Térreo)', block: 'Bloco F', cat: 'wc', pcd: false, status: 'confirmed', x: 1174, y: 408, w: 248, h: 46, door: 'W', labelLines: ['WC FEM (Bloco F Térreo)'], note: 'Banheiro existente APENAS no Térreo do Bloco F (não há banheiros no Bloco F do 1º ou 2º andar).' },
+      { id: 't-wc-pcd-f', floor: '0', code: 'WC PCD', name: 'WC PCD (Bloco F Térreo)', block: 'Bloco F', cat: 'wc_pcd', pcd: true, status: 'confirmed', x: 1174, y: 362, w: 248, h: 46, door: 'W', labelLines: ['♿ WC PCD (Bloco F Térreo)'], note: 'Sanitário acessível no Térreo do Bloco F.' },
+      { id: 't-wc-masc-f', floor: '0', code: 'WC MASC', name: 'WC Masculino (Bloco F Térreo)', block: 'Bloco F', cat: 'wc', pcd: false, status: 'confirmed', x: 1174, y: 316, w: 248, h: 46, door: 'W', labelLines: ['WC MASC (Bloco F Térreo)'], note: 'Banheiro existente APENAS no Térreo do Bloco F.' },
+      { id: 't-f01', floor: '0', code: 'F01', name: 'F01 — Laboratório de Informática', block: 'Bloco F', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 270, w: 248, h: 46, door: 'W', labelLines: ['F01 · Lab. Informática'], note: 'Oficial PDF: Laboratório de Informática (Bloco F Térreo — sequência direta F01–F04).' },
+      { id: 't-f02', floor: '0', code: 'F02', name: 'F02 — Ginástica Artística (Sala de Lutas)', block: 'Bloco F', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 224, w: 248, h: 46, door: 'W', labelLines: ['F02 · Ginástica / Lutas'], note: 'Oficial PDF: Ginástica Artística — Sala de Lutas (Bloco F Térreo).' },
+      { id: 't-f03', floor: '0', code: 'F03', name: 'F03 — Tecnologia Farmacêutica', block: 'Bloco F', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 178, w: 248, h: 46, door: 'W', labelLines: ['F03 · Tec. Farmacêutica'], note: 'Oficial PDF: Tecnologia Farmacêutica (Bloco F Térreo).' },
+      { id: 't-f04', floor: '0', code: 'F04', name: 'F04 — Laboratório de Informática', block: 'Bloco F', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 132, w: 248, h: 46, door: 'W', labelLines: ['F04 · Lab. Informática'], note: 'Oficial PDF: Laboratório de Informática na extremidade norte do Bloco F Térreo, ao lado da saída do Auditório.' },
+
+      // ==================== PAVIMENTO 1 — 1º ANDAR ====================
+      // Ala Isolada da Secretaria (Sul-Oeste)
+      { id: 'p1-esc-ltd', floor: '1', code: 'ESCADAS LTD', name: 'Escadas do LTD (Chegada 0↔1)', block: 'Ala Secretaria', cat: 'stairs', pcd: false, vertical: 'Térreo (0) ↔ 1º Andar (1) APENAS', status: 'confirmed', x: 152, y: 698, w: 174, h: 46, door: 'E', labelLines: ['ESCADAS (0↔1)', '↳ vindas do LTD'], note: 'Chegada das escadas do corredor do LTD exclusivamente para a ala da Secretaria do Aluno.' },
+      { id: 'p1-elev-ltd', floor: '1', code: 'ELEV. LTD', name: 'Elevador do LTD (Chegada 0↔1 PCD)', block: 'Ala Secretaria', cat: 'elevator', pcd: true, vertical: 'Térreo (0) ↔ 1º Andar (1) APENAS (PCD)', status: 'confirmed', x: 152, y: 744, w: 174, h: 46, door: 'E', labelLines: ['♿ ELEVADOR (0↔1 PCD)', '↳ vindo do LTD'], note: 'Chegada PCD do Elevador do LTD à Secretaria do Aluno. Esta ala é isolada dos blocos H, E e F no 1º andar.' },
+      { id: 'p1-sec', floor: '1', code: 'Secretaria', name: 'Secretaria do Aluno (1º Andar)', block: 'Ala Secretaria', cat: 'service', pcd: true, status: 'confirmed', x: 152, y: 790, w: 236, h: 114, door: 'W', labelLines: ['Secretaria do Aluno', '(1º Andar · Ala Isolada)'], note: 'Atendimento da Secretaria do Aluno. Acesso exclusivo pelo Elevador ou Escadas do LTD.' },
+      { id: 'p1-sec-pend', floor: '1', code: 'Pend. Sec. / NAE', name: '+ Secretaria / NAE (Planta Reformulada)', block: 'Ala Secretaria', cat: 'pending', pcd: true, status: 'pending', x: 152, y: 912, w: 236, h: 142, special: 'dashedPending', labelLines: ['[+ Secretaria / NAE]', '⏳ Aguardando Planta Reformulada'], note: 'Zona anexa à Secretaria do Aluno aguardando mapeamento detalhado e confirmação da posição do NAE (Núcleo de Apoio Estudantil).' },
+
+      // Rampa Cantina & Torre Central (1º Andar)
+      { id: 'p1-rampa-cantina', floor: '1', code: 'RAMPA 1º', name: 'Chegada Rampa da Cantina (0→1 apenas)', block: 'Conector Vertical', cat: 'ramp', pcd: true, vertical: 'Térreo (0) ↔ 1º Andar (1) APENAS → Bloco H', status: 'confirmed', x: 162, y: 424, w: 72, h: 110, labelLines: ['♿ RAMPA', 'vindo da', 'Cantina 0→1'], note: 'Chegada PCD vinda da Cantina (Térreo) entrando diretamente no corredor do Bloco H.' },
+      { id: 'p1-esc-central', floor: '1', code: 'Escadas', name: 'Escadas Centrais (0↔1↔2)', block: 'Torre Central', cat: 'stairs', pcd: false, vertical: 'Térreo (0) ↔ 1º Andar (1) ↔ 2º Andar (2)', status: 'confirmed', x: 234, y: 352, w: 94, h: 62, labelLines: ['ESCADAS', '0↔1↔2'], note: 'Núcleo central de escadas ligando Bloco H e Bloco E entre todos os pavimentos.' },
+      { id: 'p1-wc-fem-c', floor: '1', code: 'WC FEM', name: 'WC Feminino (Torre Central 1º Andar)', block: 'Torre Central', cat: 'wc', pcd: false, status: 'confirmed', x: 234, y: 294, w: 94, h: 58, door: 'S', labelLines: ['WC FEM'], note: 'Localizado imediatamente acima (norte) das Escadas Centrais.' },
+      { id: 'p1-wc-masc-c', floor: '1', code: 'WC MASC', name: 'WC Masculino (Torre Central 1º Andar)', block: 'Torre Central', cat: 'wc', pcd: false, status: 'confirmed', x: 234, y: 414, w: 94, h: 62, door: 'N', labelLines: ['WC MASC'], note: 'Localizado imediatamente abaixo (sul) das Escadas Centrais.' },
+      { id: 'p1-beb-c', floor: '1', code: 'Bebedouro', name: 'Bebedouro em frente ao WC MASC', block: 'Torre Central', cat: 'wc', pcd: true, status: 'confirmed', x: 334, y: 422, w: 70, h: 54, labelLines: ['💧', 'Bebedouro'], note: 'Confirmado em campo: bebedouro posicionado em frente ao WC Masculino da torre central.' },
+
+      // Bloco H (1º Andar)
+      { id: 'p1-h101', floor: '1', code: '1H101 / 2H101', name: '1H101 (Análise Sensorial) / 2H101 (Práticas Dietéticas)', block: 'Bloco H', cat: 'tech', pcd: true, status: 'confirmed', x: 52, y: 348, w: 118, h: 74, door: 'E', labelLines: ['1H101 · Sensorial', '2H101 · Dietéticas'], note: 'Oficial PDF: 1H101 (Análise Sensorial) e 2H101 (Práticas Dietéticas). Confirmar subdivisão exata vs sala (X) na planta reformulada.' },
+      { id: 'p1-h102', floor: '1', code: 'H102', name: 'H102 — Laboratório de Anatomia Sintética', block: 'Bloco H', cat: 'tech', pcd: true, status: 'confirmed', x: 52, y: 274, w: 118, h: 74, door: 'E', labelLines: ['H102', 'Anat. Sintética'], note: 'Oficial PDF: Laboratório de Anatomia Sintética (substitui o rótulo antigo errado Lab. Redes da v2).' },
+      { id: 'p1-hx', floor: '1', code: '(X)', name: '(X) Sala sem identificação', block: 'Bloco H', cat: 'pending', pcd: true, status: 'pending', x: 52, y: 200, w: 118, h: 74, door: 'E', labelLines: ['(X) Sala s/', 'identificação'], note: 'Sala física existente entre H102 e H103, sem placa no esboço. Confirmar se corresponde a parte de 1H101/2H101 na planta reformulada.' },
+      { id: 'p1-h103', floor: '1', code: 'H103', name: 'Sala H103', block: 'Bloco H', cat: 'classroom', pcd: true, status: 'confirmed', x: 52, y: 126, w: 118, h: 74, door: 'E', labelLines: ['H103'], note: 'Última sala de aula da parede oeste do Bloco H (1º andar). Mantida em numeração pura; NÃO existe H104.' },
+      { id: 'p1-beb-h', floor: '1', code: 'Bebedouro', name: 'Bebedouro Norte (Bloco H 1º Andar)', block: 'Bloco H', cat: 'wc', pcd: true, status: 'confirmed', x: 52, y: 75, w: 118, h: 51, door: 'E', labelLines: ['💧 Bebedouro'], note: 'Confirmado acima da H103 (esquecido no esboço original). Substitui o antigo erro de H104.' },
+
+      { id: 'p1-h-wc-fem', floor: '1', code: 'WC FEM', name: 'WC Feminino (Norte Bloco H)', block: 'Bloco H', cat: 'wc', pcd: false, status: 'confirmed', x: 232, y: 239, w: 154, h: 41, door: 'W', labelLines: ['WC FEM'], note: 'Bateria norte de sanitários do Bloco H (lado leste).' },
+      { id: 'p1-h-wcpcd-fem', floor: '1', code: 'WC PCD FEM', name: 'WC PCD Feminino (Norte Bloco H)', block: 'Bloco H', cat: 'wc_pcd', pcd: true, status: 'confirmed', x: 232, y: 198, w: 154, h: 41, door: 'W', labelLines: ['♿ WC PCD FEM'], note: 'Sanitário feminino acessível no topo norte do Bloco H.' },
+      { id: 'p1-elev-h', floor: '1', code: 'ELEV. H', name: 'Elevador Norte Bloco H (1º↔2º ONLY)', block: 'Conector Vertical', cat: 'elevator', pcd: true, vertical: '1º Andar (1) ↔ 2º Andar (2) APENAS — NÃO atende o Térreo!', status: 'confirmed', x: 232, y: 157, w: 154, h: 41, door: 'W', labelLines: ['♿ ELEVADOR (1↔2)'], note: 'Elevador do Bloco H entre WC PCD Fem e WC PCD Masc. Liga apenas 1º e 2º andares! Para chegar aqui vindo do Térreo em rota PCD, utilize a Rampa da Cantina (0→1) ou a Rampa do NTI/F.' },
+      { id: 'p1-h-wcpcd-masc', floor: '1', code: 'WC PCD MASC', name: 'WC PCD Masculino (Norte Bloco H)', block: 'Bloco H', cat: 'wc_pcd', pcd: true, status: 'confirmed', x: 232, y: 116, w: 154, h: 41, door: 'W', labelLines: ['♿ WC PCD MASC'], note: 'Sanitário masculino acessível no topo norte do Bloco H.' },
+      { id: 'p1-h-wc-masc', floor: '1', code: 'WC MASC', name: 'WC Masculino (Norte Bloco H)', block: 'Bloco H', cat: 'wc', pcd: false, status: 'confirmed', x: 232, y: 75, w: 154, h: 41, door: 'W', labelLines: ['WC MASC'], note: 'Sanitário masculino na extremidade norte-leste do Bloco H.' },
+
+      // Bloco E (1º Andar — apenas 4 salas!)
+      { id: 'p1-e102', floor: '1', code: 'E102', name: 'Sala E102', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 412, y: 258, w: 350, h: 94, door: 'S', labelLines: ['E102'], note: 'Lado norte do corredor do Bloco E (1º andar). Confirmado: apenas E101–E104 em numeração pura (não existem E105/E106).' },
+      { id: 'p1-e101', floor: '1', code: 'E101', name: 'Sala E101', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 762, y: 258, w: 350, h: 94, door: 'S', labelLines: ['E101'], note: 'Lado norte do corredor do Bloco E (1º andar). Mantida em numeração pura.' },
+      { id: 'p1-e104', floor: '1', code: 'E104', name: 'Sala E104', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 412, y: 414, w: 350, h: 94, door: 'N', labelLines: ['E104'], note: 'Lado sul do corredor do Bloco E (1º andar). Revertida para numeração pura (não consta Lab. Saúde no PDF).' },
+      { id: 'p1-e103', floor: '1', code: 'E103', name: 'Sala E103', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 762, y: 414, w: 350, h: 94, door: 'N', labelLines: ['E103'], note: 'Lado sul do corredor do Bloco E (1º andar). Mantida em numeração pura.' },
+
+      // Bloco F (1º Andar — ZERO banheiros!)
+      { id: 'p1-rampa-f', floor: '1', code: 'RAMPA F', name: 'Rampa Bloco F (0↔1↔2 vindo do NTI)', block: 'Conector Vertical', cat: 'ramp', pcd: true, vertical: 'Térreo (0) ↔ 1º Andar (1) ↔ 2º Andar (2) → Bloco F', status: 'confirmed', x: 1174, y: 454, w: 186, h: 90, door: 'W', labelLines: ['♿ RAMPA (0↔1↔2)', 'vindo do NTI (PCD)'], note: 'Chegada e continuidade da Rampa PCD do Bloco F interligando Térreo, 1º Andar e 2º Andar.' },
+      { id: 'p1-f101', floor: '1', code: 'F101', name: 'F101 — Laboratório de Informática', block: 'Bloco F', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 356, w: 248, h: 58, door: 'W', labelLines: ['F101 · Lab. Informática'], note: 'Oficial PDF: Laboratório de Informática (Bloco F 1º andar). Confirmado: ZERO banheiros no Bloco F.' },
+      { id: 'p1-f102', floor: '1', code: 'F102', name: 'F102 — Laboratório de Informática', block: 'Bloco F', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 302, w: 248, h: 54, door: 'W', labelLines: ['F102 · Lab. Informática'], note: 'Oficial PDF: Laboratório de Informática (Bloco F 1º andar).' },
+      { id: 'p1-f103', floor: '1', code: 'F103', name: 'F103 — Habilidades Fisioterapêuticas', block: 'Bloco F', cat: 'tech', pcd: true, status: 'confirmed', x: 1174, y: 248, w: 248, h: 54, door: 'W', labelLines: ['F103 · Hab. Fisioterapêuticas'], note: 'Oficial PDF: Habilidades Fisioterapêuticas (Bloco F 1º andar).' },
+      { id: 'p1-f104', floor: '1', code: 'F104', name: 'Sala F104', block: 'Bloco F', cat: 'classroom', pcd: true, status: 'confirmed', x: 1174, y: 194, w: 248, h: 54, door: 'W', labelLines: ['F104'], note: 'Bloco F 1º andar.' },
+      { id: 'p1-f105', floor: '1', code: 'F105', name: 'Sala F105', block: 'Bloco F', cat: 'classroom', pcd: true, status: 'confirmed', x: 1174, y: 140, w: 248, h: 54, door: 'W', labelLines: ['F105'], note: 'Bloco F 1º andar.' },
+      { id: 'p1-f106', floor: '1', code: 'F106', name: 'Sala F106 (Topo Bloco F)', block: 'Bloco F', cat: 'classroom', pcd: true, status: 'confirmed', x: 1112, y: 84, w: 310, h: 56, door: 'S', labelLines: ['F106'], note: 'Extremidade norte do Bloco F (1º andar), com porta voltada para o corredor.' },
+
+      // ==================== PAVIMENTO 2 — 2º ANDAR ====================
+      // Torre Central (2º Andar)
+      { id: 'p2-esc-central', floor: '2', code: 'Escadas', name: 'Escadas Centrais (0↔1↔2)', block: 'Torre Central', cat: 'stairs', pcd: false, vertical: 'Térreo (0) ↔ 1º Andar (1) ↔ 2º Andar (2)', status: 'confirmed', x: 234, y: 352, w: 94, h: 62, labelLines: ['ESCADAS', '0↔1↔2'], note: 'Torre central de escadas. Não existe Rampa da Cantina nem Secretaria neste pavimento.' },
+      { id: 'p2-wc-fem-c', floor: '2', code: 'WC FEM', name: 'WC Feminino (Torre Central 2º Andar)', block: 'Torre Central', cat: 'wc', pcd: false, status: 'confirmed', x: 234, y: 294, w: 94, h: 58, door: 'S', labelLines: ['WC FEM'], note: 'Sanitário feminino acima das Escadas Centrais.' },
+      { id: 'p2-wc-masc-c', floor: '2', code: 'WC MASC', name: 'WC Masculino (Torre Central 2º Andar)', block: 'Torre Central', cat: 'wc', pcd: false, status: 'confirmed', x: 234, y: 414, w: 94, h: 62, door: 'N', labelLines: ['WC MASC'], note: 'Sanitário masculino abaixo das Escadas Centrais.' },
+
+      // Bloco H (2º Andar)
+      { id: 'p2-h201', floor: '2', code: 'H201', name: 'Sala H201', block: 'Bloco H', cat: 'classroom', pcd: true, status: 'confirmed', x: 52, y: 356, w: 118, h: 64, door: 'E', labelLines: ['H201'], note: 'Primeira sala do Bloco H no 2º andar, alinhada à Torre Central.' },
+      { id: 'p2-h202', floor: '2', code: 'H202', name: 'Sala H202', block: 'Bloco H', cat: 'classroom', pcd: true, status: 'confirmed', x: 52, y: 296, w: 118, h: 60, door: 'E', labelLines: ['H202'], note: 'Bloco H 2º andar.' },
+      { id: 'p2-h203', floor: '2', code: 'H203', name: 'Sala H203', block: 'Bloco H', cat: 'classroom', pcd: true, status: 'confirmed', x: 52, y: 236, w: 118, h: 60, door: 'E', labelLines: ['H203'], note: 'Bloco H 2º andar.' },
+      { id: 'p2-h204', floor: '2', code: 'H204', name: 'Sala H204', block: 'Bloco H', cat: 'classroom', pcd: true, status: 'confirmed', x: 52, y: 176, w: 118, h: 60, door: 'E', labelLines: ['H204'], note: 'Bloco H 2º andar.' },
+      { id: 'p2-h205', floor: '2', code: 'H205', name: 'Sala H205', block: 'Bloco H', cat: 'classroom', pcd: true, status: 'confirmed', x: 52, y: 116, w: 118, h: 60, door: 'E', labelLines: ['H205'], note: 'Última sala do Bloco H (2º andar). Confirmado: não há sala além da H205.' },
+      { id: 'p2-beb-h', floor: '2', code: 'Bebedouro', name: 'Bebedouro Norte (Bloco H 2º Andar)', block: 'Bloco H', cat: 'wc', pcd: true, status: 'confirmed', x: 52, y: 75, w: 118, h: 41, door: 'E', labelLines: ['💧 Bebedouro'], note: 'Bebedouro no topo esquerdo do Bloco H, acima da H205.' },
+
+      { id: 'p2-h-wc-fem', floor: '2', code: 'WC FEM', name: 'WC Feminino (Norte Bloco H)', block: 'Bloco H', cat: 'wc', pcd: false, status: 'confirmed', x: 232, y: 239, w: 154, h: 41, door: 'W', labelLines: ['WC FEM'], note: 'Bateria norte de sanitários do Bloco H (2º andar).' },
+      { id: 'p2-h-wcpcd-fem', floor: '2', code: 'WC PCD FEM', name: 'WC PCD Feminino (Norte Bloco H)', block: 'Bloco H', cat: 'wc_pcd', pcd: true, status: 'confirmed', x: 232, y: 198, w: 154, h: 41, door: 'W', labelLines: ['♿ WC PCD FEM'], note: 'Sanitário feminino acessível no topo norte do Bloco H.' },
+      { id: 'p2-elev-h', floor: '2', code: 'ELEV. H', name: 'Elevador Norte Bloco H (1º↔2º ONLY)', block: 'Conector Vertical', cat: 'elevator', pcd: true, vertical: '1º Andar (1) ↔ 2º Andar (2) APENAS — NÃO atende o Térreo!', status: 'confirmed', x: 232, y: 157, w: 154, h: 41, door: 'W', labelLines: ['♿ ELEVADOR (1↔2)'], note: 'Chegada PCD ao 2º Andar do Bloco H vindo do 1º Andar (não desce ao Térreo).' },
+      { id: 'p2-h-wcpcd-masc', floor: '2', code: 'WC PCD MASC', name: 'WC PCD Masculino (Norte Bloco H)', block: 'Bloco H', cat: 'wc_pcd', pcd: true, status: 'confirmed', x: 232, y: 116, w: 154, h: 41, door: 'W', labelLines: ['♿ WC PCD MASC'], note: 'Sanitário masculino acessível no topo norte do Bloco H.' },
+      { id: 'p2-h-wc-masc', floor: '2', code: 'WC MASC', name: 'WC Masculino (Norte Bloco H)', block: 'Bloco H', cat: 'wc', pcd: false, status: 'confirmed', x: 232, y: 75, w: 154, h: 41, door: 'W', labelLines: ['WC MASC'], note: 'Sanitário masculino no topo norte do Bloco H.' },
+
+      // Bloco E (2º Andar — 7 salas: E201–E207)
+      { id: 'p2-e204', floor: '2', code: 'E204', name: 'Sala E204', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 412, y: 258, w: 175, h: 94, door: 'S', labelLines: ['E204'], note: 'Lado norte do Bloco E (2º andar).' },
+      { id: 'p2-e203', floor: '2', code: 'E203', name: 'Sala E203', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 587, y: 258, w: 175, h: 94, door: 'S', labelLines: ['E203'], note: 'Lado norte do Bloco E (2º andar).' },
+      { id: 'p2-e202', floor: '2', code: 'E202', name: 'Sala E202', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 762, y: 258, w: 175, h: 94, door: 'S', labelLines: ['E202'], note: 'Lado norte do Bloco E (2º andar).' },
+      { id: 'p2-e201', floor: '2', code: 'E201', name: 'Sala E201', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 937, y: 258, w: 175, h: 94, door: 'S', labelLines: ['E201'], note: 'Lado norte do Bloco E (2º andar).' },
+      { id: 'p2-e207', floor: '2', code: 'E207 (2 portas)', name: 'Sala E207 (1 Sala Grande com 2 Portas)', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 412, y: 414, w: 350, h: 94, door: 'N2', special: 'doubleDoor', labelLines: ['E207', '1 sala grande · 2 portas'], note: 'Confirmado: 1 sala ampla na ala sul do Bloco E (2º andar) com duas portas abrindo para o corredor.' },
+      { id: 'p2-e206', floor: '2', code: 'E206', name: 'Sala E206', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 762, y: 414, w: 175, h: 94, door: 'N', labelLines: ['E206'], note: 'Lado sul do Bloco E (2º andar).' },
+      { id: 'p2-e205', floor: '2', code: 'E205', name: 'Sala E205', block: 'Bloco E', cat: 'classroom', pcd: true, status: 'confirmed', x: 937, y: 414, w: 175, h: 94, door: 'N', labelLines: ['E205'], note: 'Lado sul do Bloco E (2º andar).' },
+
+      // Bloco F (2º Andar — ZERO banheiros!)
+      { id: 'p2-rampa-f', floor: '2', code: 'RAMPA F', name: 'Rampa Bloco F (0↔1↔2 vindo do NTI)', block: 'Conector Vertical', cat: 'ramp', pcd: true, vertical: 'Térreo (0) ↔ 1º Andar (1) ↔ 2º Andar (2) → Bloco F', status: 'confirmed', x: 1174, y: 454, w: 186, h: 90, door: 'W', labelLines: ['♿ RAMPA (0↔1↔2)', 'vindo do NTI (PCD)'], note: 'Chegada ao 2º andar pela Rampa contínua do Bloco F / NTI.' },
+      { id: 'p2-f201', floor: '2', code: 'F201', name: 'Sala F201', block: 'Bloco F', cat: 'classroom', pcd: true, status: 'confirmed', x: 1174, y: 356, w: 248, h: 58, door: 'W', labelLines: ['F201'], note: 'Bloco F 2º andar. Confirmado: ZERO banheiros no Bloco F neste pavimento.' },
+      { id: 'p2-f202', floor: '2', code: 'F202', name: 'Sala F202', block: 'Bloco F', cat: 'classroom', pcd: true, status: 'confirmed', x: 1174, y: 302, w: 248, h: 54, door: 'W', labelLines: ['F202'], note: 'Bloco F 2º andar.' },
+      { id: 'p2-f203', floor: '2', code: 'F203', name: 'Sala F203', block: 'Bloco F', cat: 'classroom', pcd: true, status: 'confirmed', x: 1174, y: 248, w: 248, h: 54, door: 'W', labelLines: ['F203'], note: 'Bloco F 2º andar.' },
+      { id: 'p2-f204', floor: '2', code: 'F204', name: 'Sala F204', block: 'Bloco F', cat: 'classroom', pcd: true, status: 'confirmed', x: 1174, y: 194, w: 248, h: 54, door: 'W', labelLines: ['F204'], note: 'Bloco F 2º andar.' },
+      { id: 'p2-f205', floor: '2', code: 'F205', name: 'Sala F205', block: 'Bloco F', cat: 'classroom', pcd: true, status: 'confirmed', x: 1174, y: 140, w: 248, h: 54, door: 'W', labelLines: ['F205'], note: 'Bloco F 2º andar.' },
+      { id: 'p2-f206', floor: '2', code: 'F206', name: 'Sala F206 (Topo Bloco F)', block: 'Bloco F', cat: 'classroom', pcd: true, status: 'confirmed', x: 1112, y: 84, w: 310, h: 56, door: 'S', labelLines: ['F206'], note: 'Extremidade norte do Bloco F (2º andar), com porta voltada ao corredor.' }
+    ];
+
+    const VERTICAL_NODES = [
+      { id: 'v-elev-ltd', floor: 'vertical', code: '1. Elevador LTD', name: 'Elevador do LTD (Ala Oeste Sul)', block: 'Conectividade Vertical', cat: 'elevator', pcd: true, vertical: 'Pav. 0 (Térreo) ↔ Pav. 1 (1º Andar) APENAS', status: 'confirmed', note: 'Atende exclusivamente a ala isolada da Secretaria do Aluno no 1º Andar. Não conecta com Bloco H, E ou F.' },
+      { id: 'v-esc-ltd', floor: 'vertical', code: '2. Escadas LTD', name: 'Escadas do LTD (Ala Oeste Sul)', block: 'Conectividade Vertical', cat: 'stairs', pcd: false, vertical: 'Pav. 0 (Térreo) ↔ Pav. 1 (1º Andar) APENAS', status: 'confirmed', note: 'Escada dedicada apenas à Secretaria do Aluno (1º Andar). Não acessível PCD.' },
+      { id: 'v-rampa-cantina', floor: 'vertical', code: '3. Rampa Cantina', name: 'Rampa da Cantina (Bloco H Sul)', block: 'Conectividade Vertical', cat: 'ramp', pcd: true, vertical: 'Pav. 0 (Térreo) ↔ Pav. 1 (1º Andar) APENAS', status: 'confirmed', note: 'Sobe atrás das mesas da Cantina até o corredor do Bloco H (1º Andar). Para ir ao 2º Andar em rota PCD a partir daqui, siga até o Elevador Norte do Bloco H (1→2).' },
+      { id: 'v-esc-central', floor: 'vertical', code: '4. Escadas Centrais', name: 'Escadas Centrais (Torre Central)', block: 'Conectividade Vertical', cat: 'stairs', pcd: false, vertical: 'Pav. 0 (Térreo) ↔ Pav. 1 (1º Andar) ↔ Pav. 2 (2º Andar)', status: 'confirmed', note: 'Núcleo central entre Bloco H e Bloco E nos 3 pavimentos. Não acessível PCD.' },
+      { id: 'v-elev-h', floor: 'vertical', code: '5. Elevador Bloco H', name: 'Elevador Norte do Bloco H', block: 'Conectividade Vertical', cat: 'elevator', pcd: true, vertical: 'Pav. 1 (1º Andar) ↔ Pav. 2 (2º Andar) APENAS', status: 'confirmed', note: 'NÃO atende o Térreo! Fica entre WC PCD Fem e WC PCD Masc na ponta norte do Bloco H. Recebe usuários PCD vindos pela Rampa da Cantina (0→1) ou Rampa NTI/F.' },
+      { id: 'v-rampa-f', floor: 'vertical', code: '6. Rampa NTI / F', name: 'Rampa do NTI / Bloco F', block: 'Conectividade Vertical', cat: 'ramp', pcd: true, vertical: 'Pav. 0 (Térreo) ↔ Pav. 1 (1º Andar) ↔ Pav. 2 (2º Andar)', status: 'confirmed', note: 'Único conector PCD contínuo do Térreo direto até o 2º Andar (e também conectado ao Bloco E e Bloco H via corredor central).' }
+    ];
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, v);
+      }
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function catStyle(cat) {
+      switch (cat) {
+        case 'classroom': return { fill: 'var(--room-classroom)', stroke: 'var(--wall-stroke)', text: 'var(--text)' };
+        case 'service': return { fill: 'var(--room-service)', stroke: 'var(--border-strong)', text: 'var(--text)' };
+        case 'tech': return { fill: 'var(--room-tech)', stroke: 'var(--accent)', text: 'var(--text)' };
+        case 'wc': return { fill: 'var(--room-wc)', stroke: 'var(--purple)', text: 'var(--text)' };
+        case 'wc_pcd': return { fill: 'var(--pcd-soft)', stroke: 'var(--pcd)', text: 'var(--text)' };
+        case 'ramp': return { fill: 'var(--pcd-soft)', stroke: 'var(--pcd)', text: 'var(--pcd)' };
+        case 'elevator': return { fill: 'var(--pcd-soft)', stroke: 'var(--pcd)', text: 'var(--pcd)' };
+        case 'stairs': return { fill: 'var(--warn-soft)', stroke: 'var(--warn)', text: 'var(--warn)' };
+        case 'green': return { fill: 'var(--green-soft)', stroke: 'var(--green)', text: 'var(--green)' };
+        case 'restricted': return { fill: 'var(--room-restricted)', stroke: 'var(--danger)', text: 'var(--danger)' };
+        case 'pending': return { fill: 'var(--room-pending)', stroke: 'var(--warn)', text: 'var(--warn)' };
+        default: return { fill: 'var(--bg-card)', stroke: 'var(--border)', text: 'var(--text)' };
+      }
+    }
+
+    function drawDoor(g, s) {
+      if (!s.door) return;
+      const stroke = s.pcd && (s.cat === 'ramp' || s.cat === 'elevator' || s.cat === 'wc_pcd')
+        ? 'var(--pcd)' : 'var(--accent)';
+      const cx = s.x + s.w / 2;
+      const cy = s.y + s.h / 2;
+      const d = 18;
+
+      if (s.door === 'E') {
+        const x = s.x + s.w;
+        el('line', { x1: x, y1: cy - d / 2, x2: x, y2: cy + d / 2, stroke: 'var(--corridor-fill)', 'stroke-width': 4 }, g);
+        el('line', { x1: x, y1: cy - d / 2, x2: x + 11, y2: cy - d / 2 + 4, stroke, 'stroke-width': 2 }, g);
+      } else if (s.door === 'W') {
+        const x = s.x;
+        el('line', { x1: x, y1: cy - d / 2, x2: x, y2: cy + d / 2, stroke: 'var(--corridor-fill)', 'stroke-width': 4 }, g);
+        el('line', { x1: x, y1: cy - d / 2, x2: x - 11, y2: cy - d / 2 + 4, stroke, 'stroke-width': 2 }, g);
+      } else if (s.door === 'N') {
+        const y = s.y;
+        el('line', { x1: cx - d / 2, y1: y, x2: cx + d / 2, y2: y, stroke: 'var(--corridor-fill)', 'stroke-width': 4 }, g);
+        el('line', { x1: cx - d / 2, y1: y, x2: cx - d / 2 + 4, y2: y - 11, stroke, 'stroke-width': 2 }, g);
+      } else if (s.door === 'S') {
+        const y = s.y + s.h;
+        el('line', { x1: cx - d / 2, y1: y, x2: cx + d / 2, y2: y, stroke: 'var(--corridor-fill)', 'stroke-width': 4 }, g);
+        el('line', { x1: cx - d / 2, y1: y, x2: cx - d / 2 + 4, y2: y + 11, stroke, 'stroke-width': 2 }, g);
+      } else if (s.door === 'S2') {
+        const y = s.y + s.h;
+        [s.x + s.w * 0.27, s.x + s.w * 0.73].forEach((px) => {
+          el('line', { x1: px - 9, y1: y, x2: px + 9, y2: y, stroke: 'var(--corridor-fill)', 'stroke-width': 4 }, g);
+          el('line', { x1: px - 9, y1: y, x2: px - 5, y2: y + 11, stroke, 'stroke-width': 2 }, g);
+        });
+      } else if (s.door === 'N2') {
+        const y = s.y;
+        [s.x + s.w * 0.27, s.x + s.w * 0.73].forEach((px) => {
+          el('line', { x1: px - 9, y1: y, x2: px + 9, y2: y, stroke: 'var(--corridor-fill)', 'stroke-width': 4 }, g);
+          el('line', { x1: px - 9, y1: y, x2: px - 5, y2: y - 11, stroke, 'stroke-width': 2 }, g);
+        });
+      } else if (s.door === 'S_AUD') {
+        const y = s.y + s.h;
+        const leftX = s.x + 68;
+        const rightX = s.x + s.w - 68;
+        el('line', { x1: leftX - 14, y1: y, x2: leftX + 14, y2: y, stroke: 'var(--corridor-fill)', 'stroke-width': 5 }, g);
+        el('text', { x: leftX, y: y + 15, 'text-anchor': 'middle', fill: 'var(--accent)', 'font-size': 10.5, 'font-weight': 700 }, g).textContent = 'ENTRAR ↑';
+        el('line', { x1: rightX - 14, y1: y, x2: rightX + 14, y2: y, stroke: 'var(--corridor-fill)', 'stroke-width': 5 }, g);
+        el('text', { x: rightX, y: y + 15, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 10.5, 'font-weight': 700 }, g).textContent = 'SAÍDA ↓';
+      }
+    }
+
+    function drawCompassAndFrame(svg, floor) {
+      // Subtle campus frame & compass
+      el('rect', {
+        x: 22, y: 18, width: 1436, height: 1124, rx: 16,
+        fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.5
+      }, svg);
+
+      // Compass Rose top-left corner
+      const comp = el('g', { transform: 'translate(1388, 56)' }, svg);
+      el('circle', { cx: 0, cy: 0, r: 24, fill: 'var(--bg-card)', stroke: 'var(--border-strong)', 'stroke-width': 1.5 }, comp);
+      el('polygon', { points: '0,-16 -5,2 0,-2 5,2', fill: 'var(--accent)' }, comp);
+      el('polygon', { points: '0,16 -5,2 0,6 5,2', fill: 'var(--text-dim)' }, comp);
+      el('text', { x: 0, y: -18, 'text-anchor': 'middle', fill: 'var(--text)', 'font-size': 9.5, 'font-weight': 800 }, comp).textContent = 'N';
+
+      // Bottom Street Anchor (Aligned on all 3 floor views)
+      el('rect', {
+        x: 152, y: 1106, width: 1270, height: 28, rx: 6,
+        fill: 'var(--bg-subtle)', stroke: 'var(--border)'
+      }, svg);
+      const streetTxt = el('text', {
+        x: 787, y: 1124, 'text-anchor': 'middle', fill: 'var(--text-muted)',
+        'font-size': 12, 'font-weight': 700, 'letter-spacing': '0.06em'
+      }, svg);
+      streetTxt.textContent = floor === '0'
+        ? 'SUL · AV. SENADOR FERNANDES TÁVORA (FACHADA PRINCIPAL / ENTRADA)'
+        : 'REFERÊNCIA SUL · AV. SENADOR FERNANDES TÁVORA (PROJEÇÃO DA FACHADA TÉRREA)';
+
+      // Floor Title Banner top-left (2 compact lines, always clear of Auditório/Bloco H)
+      const titleMap = {
+        '0': ['PAVIMENTO 0 — TÉRREO', 'Orientação Unificada Sul → Norte'],
+        '1': ['PAVIMENTO 1 — 1º ANDAR', 'Alinhado sobre o Térreo'],
+        '2': ['PAVIMENTO 2 — 2º ANDAR', 'Alinhado sobre o 1º Andar']
+      };
+      const [t1, t2] = titleMap[floor];
+      el('text', {
+        x: 42, y: 38, fill: 'var(--text)', 'font-size': 13, 'font-weight': 800, 'letter-spacing': '0.04em'
+      }, svg).textContent = t1;
+      el('text', {
+        x: 42, y: 54, fill: 'var(--text-muted)', 'font-size': 10.5, 'font-weight': 600
+      }, svg).textContent = t2;
+    }
+
+    function drawCorridors(svg, floor) {
+      const cg = el('g', { id: 'corridorsLayer' }, svg);
+      const cFill = 'var(--corridor-fill)';
+      const cStroke = 'var(--corridor-stroke)';
+
+      if (floor === '0') {
+        const corridors = [
+          { x: 326, y: 124, w: 62, h: 930 },
+          { x: 326, y: 124, w: 848, h: 52 },
+          { x: 326, y: 352, w: 848, h: 62 },
+          { x: 326, y: 866, w: 848, h: 54 },
+          { x: 1112, y: 124, w: 62, h: 916 }
+        ];
+        corridors.forEach((c) => {
+          el('rect', { x: c.x, y: c.y, width: c.w, height: c.h, fill: cFill }, cg);
+        });
+        // Subtle corridor center labels
+        el('text', { x: 760, y: 387, 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 11, 'font-weight': 700, 'letter-spacing': '0.16em' }, cg).textContent = 'CORREDOR HORIZONTAL BLOCO E (TÉRREO)';
+        el('text', { x: 357, y: 600, transform: 'rotate(-90 357 600)', 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.15em' }, cg).textContent = 'CORREDOR PRINCIPAL OESTE';
+        el('text', { x: 1143, y: 390, transform: 'rotate(-90 1143 390)', 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.15em' }, cg).textContent = 'CORREDOR LESTE';
+        el('text', { x: 890, y: 897, 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.12em' }, cg).textContent = 'CORREDOR TRANSVERSAL SUL →';
+
+        // Block headers
+        el('text', { x: 915, y: 696, 'text-anchor': 'middle', fill: 'var(--accent)', 'font-size': 11, 'font-weight': 700 }, cg).textContent = 'BLOCO D';
+        el('text', { x: 1298, y: 118, 'text-anchor': 'middle', fill: 'var(--accent)', 'font-size': 11, 'font-weight': 700 }, cg).textContent = 'BLOCO F (TÉRREO)';
+      } else {
+        // 1º and 2º Andar aligned corridors
+        const corridors = [
+          { x: 170, y: 75, w: 62, h: 349 },   // Bloco H vertical corridor
+          { x: 232, y: 352, w: 180, h: 62 }, // Throat across Escadas
+          { x: 412, y: 352, w: 700, h: 62 }, // Bloco E horizontal corridor
+          { x: 1112, y: 140, w: 62, h: 398 } // Bloco F vertical corridor
+        ];
+        corridors.forEach((c) => {
+          el('rect', { x: c.x, y: c.y, width: c.w, height: c.h, fill: cFill, stroke: cStroke, 'stroke-width': 1 }, cg);
+        });
+
+        el('text', { x: 201, y: 265, transform: 'rotate(-90 201 265)', 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.14em' }, cg).textContent = 'CORREDOR BLOCO H';
+        el('text', { x: 762, y: 387, 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 11, 'font-weight': 700, 'letter-spacing': '0.16em' }, cg).textContent = `CORREDOR BLOCO E (${floor}º ANDAR)`;
+        el('text', { x: 1143, y: 295, transform: 'rotate(-90 1143 295)', 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.14em' }, cg).textContent = 'CORREDOR BLOCO F';
+
+        // Wing labels
+        el('text', { x: 308, y: 62, 'text-anchor': 'middle', fill: 'var(--accent)', 'font-size': 11.5, 'font-weight': 700 }, cg).textContent = 'BLOCO H';
+        el('text', { x: 762, y: 244, 'text-anchor': 'middle', fill: 'var(--accent)', 'font-size': 11.5, 'font-weight': 700 }, cg).textContent = floor === '1' ? 'BLOCO E — APENAS 4 SALAS (SEM E105/E106)' : 'BLOCO E — 7 SALAS (E201–E207)';
+        el('text', { x: 1298, y: 68, 'text-anchor': 'middle', fill: 'var(--accent)', 'font-size': 11.5, 'font-weight': 700 }, cg).textContent = 'BLOCO F (ZERO BANHEIROS)';
+
+        // Informative note confirming zero bathrooms in Bloco F
+        el('rect', { x: 1176, y: 418, width: 244, height: 30, rx: 6, fill: 'var(--green-soft)', stroke: 'var(--green)', 'stroke-dasharray': '4 3', 'stroke-width': 1 }, cg);
+        el('text', { x: 1298, y: 437, 'text-anchor': 'middle', fill: 'var(--green)', 'font-size': 10.5, 'font-weight': 700 }, cg).textContent = '✓ ZERO banheiros no Bloco F';
+
+        if (floor === '1') {
+          // Cantina dashed ground projection anchor
+          el('rect', { x: 122, y: 534, width: 204, height: 160, rx: 8, fill: 'none', stroke: 'var(--border-strong)', 'stroke-dasharray': '6 5', 'stroke-width': 1.4 }, cg);
+          el('text', { x: 224, y: 604, 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 11, 'font-weight': 600 }, cg).textContent = 'Projeção Térreo:';
+          el('text', { x: 224, y: 622, 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 11, 'font-weight': 600 }, cg).textContent = 'Cantina & Mesas (Âncora)';
+
+          // Isolated Secretaria wing dashed outline
+          el('rect', { x: 138, y: 686, width: 266, height: 382, rx: 12, fill: 'rgba(217, 119, 6, 0.05)', stroke: 'var(--warn)', 'stroke-dasharray': '7 5', 'stroke-width': 1.5 }, cg);
+          el('text', { x: 271, y: 1084, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 10.5, 'font-weight': 700 }, cg).textContent = 'ALA ISOLADA SECRETARIA (Acesso único via LTD 0↔1)';
+        } else {
+          // 2º Andar: note confirming no Rampa Cantina & nothing beyond H205
+          el('rect', { x: 150, y: 432, width: 96, height: 64, rx: 8, fill: 'none', stroke: 'var(--border)', 'stroke-dasharray': '4 4' }, cg);
+          el('text', { x: 198, y: 461, 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 9.5, 'font-weight': 600 }, cg).textContent = 'Sem Rampa';
+          el('text', { x: 198, y: 475, 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 9.5, 'font-weight': 600 }, cg).textContent = 'Cantina aqui';
+          el('text', { x: 112, y: 62, 'text-anchor': 'middle', fill: 'var(--green)', 'font-size': 10, 'font-weight': 700 }, cg).textContent = '✓ Fim Bloco H (nada após H205)';
+        }
+      }
+    }
+
+    function drawPcdPaths(svg, floor) {
+      const pg = el('g', { class: 'pcd-route-layer' }, svg);
+      const addLine = (d) => {
+        el('path', {
+          d, fill: 'none', stroke: 'var(--pcd)', 'stroke-width': 4.5,
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'pcd-flow-line'
+        }, pg);
+      };
+
+      if (floor === '0') {
+        addLine('M 357 1054 L 357 893 L 520 893');
+        addLine('M 720 893 L 1143 893 L 1143 838');
+        addLine('M 1143 760 L 1143 700');
+        addLine('M 1143 622 L 1143 499 L 1174 499');
+        addLine('M 357 893 L 357 505 L 230 505');
+        addLine('M 357 767 L 326 767');
+        addLine('M 357 505 L 357 172');
+        addLine('M 452 150 L 466 150');
+      } else if (floor === '1') {
+        addLine('M 201 424 L 201 178 L 232 178');
+        addLine('M 201 383 L 1143 383 L 1143 499 L 1174 499');
+        addLine('M 355 767 L 326 767');
+      } else if (floor === '2') {
+        addLine('M 232 178 L 201 178 L 201 383 L 1143 383 L 1143 499 L 1174 499');
+      }
+    }
+
+    function drawPcdLabelPills(svg, floor) {
+      const lg = el('g', { class: 'pcd-route-layer' }, svg);
+      const addPill = (x, y, text) => {
+        const w = Math.max(120, text.length * 6.9 + 22);
+        el('rect', {
+          x: x - w / 2, y: y - 12, width: w, height: 24, rx: 12,
+          fill: 'var(--bg-elevated)', stroke: 'var(--pcd)', 'stroke-width': 1.6
+        }, lg);
+        el('text', {
+          x, y: y + 4, fill: 'var(--pcd)', 'font-size': 10.8,
+          'font-weight': 800, 'text-anchor': 'middle'
+        }, lg).textContent = text;
+      };
+
+      if (floor === '0') {
+        addPill(925, 893, '♿ ROTA PCD CONTÍNUA → RAMPA F (0↔1↔2)');
+      } else if (floor === '1') {
+        addPill(762, 383, '♿ ROTA PCD: BLOCO H ↔ BLOCO E ↔ RAMPA BLOCO F');
+      } else if (floor === '2') {
+        addPill(762, 383, '♿ ROTA PCD 2º ANDAR: ELEV. H (1↔2) ↔ BLOCO E ↔ RAMPA F');
+      }
+    }
+
+    function renderFloorSVG(svg, floor) {
+      svg.innerHTML = '';
+      drawCompassAndFrame(svg, floor);
+      drawCorridors(svg, floor);
+      drawPcdPaths(svg, floor);
+
+      const nodesLayer = el('g', { id: 'nodesLayer' }, svg);
+      const list = SPACES.filter((s) => s.floor === floor);
+
+      list.forEach((s) => {
+        const st = catStyle(s.cat);
+        const classes = ['map-node'];
+        if (s.cat === 'stairs') classes.push('is-stairs');
+        if (s.pcd && (s.cat === 'ramp' || s.cat === 'elevator' || s.cat === 'wc_pcd')) classes.push('is-pcd');
+
+        const g = el('g', { class: classes.join(' '), 'data-id': s.id, tabindex: '0', role: 'button', 'aria-label': s.name }, nodesLayer);
+
+        const rectAttrs = {
+          x: s.x, y: s.y, width: s.w, height: s.h, rx: 5,
+          fill: st.fill, stroke: st.stroke, 'stroke-width': s.cat === 'ramp' || s.cat === 'elevator' ? 2.2 : 1.5,
+          class: 'node-shape'
+        };
+        if (s.special === 'dashedPending') {
+          rectAttrs['stroke-dasharray'] = '6 4';
+        }
+        el('rect', rectAttrs, g);
+
+        // Special geometry details
+        if (s.special === 'tables') {
+          const coords = [
+            [s.x + 60, s.y + 30], [s.x + 144, s.y + 30],
+            [s.x + 60, s.y + 62], [s.x + 144, s.y + 62]
+          ];
+          coords.forEach(([tx, ty]) => {
+            el('circle', { cx: tx, cy: ty, r: 10, fill: 'var(--bg-subtle)', stroke: 'var(--accent)', 'stroke-width': 1.4 }, g);
+          });
+          el('text', { x: s.x + s.w / 2, y: s.y + 14, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': 10.5, 'font-weight': 700 }, g).textContent = 'Área das Mesas (4)';
+        } else if (s.special === 'split2') {
+          const midX = s.x + s.w / 2;
+          el('line', { x1: midX, y1: s.y + 18, x2: midX, y2: s.y + s.h - 4, stroke: 'var(--warn)', 'stroke-dasharray': '4 3', 'stroke-width': 1.3 }, g);
+          el('text', { x: s.x + s.w * 0.25, y: s.y + s.h - 14, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': 9.5, 'font-weight': 600 }, g).textContent = 'Sub-A';
+          el('text', { x: s.x + s.w * 0.75, y: s.y + s.h - 14, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': 9.5, 'font-weight': 600 }, g).textContent = 'Sub-B';
+        } else if (s.special === 'doubleDoor' && s.code.includes('E02')) {
+          const midX = s.x + s.w / 2;
+          el('line', { x1: midX, y1: s.y + 8, x2: midX, y2: s.y + s.h - 8, stroke: 'var(--border-strong)', 'stroke-dasharray': '3 4', 'stroke-width': 1.2 }, g);
+        }
+
+        drawDoor(g, s);
+
+        // Text labels (skip repeating title on tables since drawn above)
+        if (s.special !== 'tables') {
+          const lines = s.labelLines || [s.code];
+          const fontSize = s.w < 85 || s.h < 44 ? 10.5 : (lines.length > 2 ? 10.8 : 12);
+          const lineH = fontSize + 3.5;
+          const totalH = lines.length * lineH;
+          const startY = s.special === 'split2'
+            ? s.y + 24
+            : s.y + (s.h - totalH) / 2 + fontSize - 1;
+
+          lines.forEach((line, idx) => {
+            const t = el('text', {
+              x: s.x + s.w / 2,
+              y: startY + idx * lineH,
+              'text-anchor': 'middle',
+              fill: idx === 0 ? st.text : 'var(--text-muted)',
+              'font-size': idx === 0 ? fontSize : Math.max(9.5, fontSize - 1.5),
+              'font-weight': idx === 0 ? 700 : 600
+            }, g);
+            t.textContent = line;
+          });
+        }
+      });
+
+      drawPcdLabelPills(svg, floor);
+    }
+
+    function renderVerticalCutawaySVG(svg) {
+      svg.innerHTML = '';
+      el('rect', { x: 22, y: 18, width: 1436, height: 1124, rx: 16, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.5 }, svg);
+      el('text', { x: 52, y: 54, fill: 'var(--text)', 'font-size': 18, 'font-weight': 800 }, svg).textContent = 'CORTE ESQUEMÁTICO — CONECTIVIDADE VERTICAL & ROTAS PCD (3 PAVIMENTOS)';
+      el('text', { x: 52, y: 78, fill: 'var(--text-muted)', 'font-size': 12.5 }, svg).textContent = 'Comparação fiel dos 6 conectores verticais de Oeste (Esquerda) para Leste (Direita). Clique em qualquer conector para inspecionar.';
+
+      const levels = [
+        { floor: 2, y: 168, h: 165, label: '2º ANDAR (Pav. 2)', d1: 'Bloco H (H201–H205)', d2: 'Bloco E (7 salas) · Bloco F (0 WCs)' },
+        { floor: 1, y: 398, h: 165, label: '1º ANDAR (Pav. 1)', d1: 'Secretaria (Isolada) · Bloco H', d2: 'Bloco E (4 salas) · Bloco F (0 WCs)' },
+        { floor: 0, y: 628, h: 165, label: 'TÉRREO (Pav. 0)', d1: 'Entrada Sul · D · Praça · E', d2: 'Bloco C · Bib · NTI · F · Auditório' }
+      ];
+
+      levels.forEach((lv) => {
+        el('rect', { x: 52, y: lv.y, width: 1376, height: lv.h, rx: 12, fill: 'var(--bg-card)', stroke: 'var(--border-strong)', 'stroke-width': 1.6 }, svg);
+        el('rect', { x: 52, y: lv.y, width: 192, height: lv.h, rx: 12, fill: 'var(--bg-subtle)', stroke: 'var(--border)' }, svg);
+        el('text', { x: 148, y: lv.y + 58, 'text-anchor': 'middle', fill: 'var(--accent)', 'font-size': 14.5, 'font-weight': 800 }, svg).textContent = lv.label;
+        el('text', { x: 148, y: lv.y + 82, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': 10 }, svg).textContent = lv.d1;
+        el('text', { x: 148, y: lv.y + 98, 'text-anchor': 'middle', fill: 'var(--text-dim)', 'font-size': 9.8 }, svg).textContent = lv.d2;
+      });
+
+      // Isolation barrier on 1º Andar between Secretaria and Bloco H
+      el('line', { x1: 616, y1: 404, x2: 616, y2: 556, stroke: 'var(--warn)', 'stroke-width': 3, 'stroke-dasharray': '6 4' }, svg);
+      el('text', { x: 525, y: 386, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 10.5, 'font-weight': 700 }, svg).textContent = '⚠ Barreira: Ala Secretaria Isolada do Bloco H';
+
+      const shafts = [
+        { id: 'v-elev-ltd', x: 330, y1: 428, y2: 765, title: '1. Elevador LTD', sub: '0 ↔ 1 APENAS (Secretaria)', pcd: true, cat: 'elevator' },
+        { id: 'v-esc-ltd', x: 518, y1: 428, y2: 765, title: '2. Escadas LTD', sub: '0 ↔ 1 APENAS (Secretaria)', pcd: false, cat: 'stairs' },
+        { id: 'v-rampa-cantina', x: 708, y1: 428, y2: 765, title: '3. Rampa Cantina', sub: '0 → 1 APENAS (Bloco H)', pcd: true, cat: 'ramp' },
+        { id: 'v-esc-central', x: 898, y1: 192, y2: 765, title: '4. Escadas Centrais', sub: '0 ↔ 1 ↔ 2 (Torre H/E)', pcd: false, cat: 'stairs' },
+        { id: 'v-elev-h', x: 1094, y1: 192, y2: 536, title: '5. Elevador Bloco H', sub: '1 ↔ 2 APENAS (Sem Térreo!)', pcd: true, cat: 'elevator' },
+        { id: 'v-rampa-f', x: 1298, y1: 192, y2: 765, title: '6. Rampa NTI / F', sub: '0 ↔ 1 ↔ 2 (Bloco F)', pcd: true, cat: 'ramp' }
+      ];
+
+      // Highlight animated PCD paths on cutaway behind shaft cards when PCD mode is active
+      const pcdLayer = el('g', { class: 'pcd-route-layer' }, svg);
+      el('path', {
+        d: 'M 708 710 L 708 480 L 1094 480 L 1094 250',
+        fill: 'none', stroke: 'var(--pcd)', 'stroke-width': 5, class: 'pcd-flow-line'
+      }, pcdLayer);
+      el('path', {
+        d: 'M 1298 710 L 1298 250 L 1094 250',
+        fill: 'none', stroke: 'var(--accent)', 'stroke-width': 4, class: 'pcd-flow-line'
+      }, pcdLayer);
+
+      const ng = el('g', { id: 'nodesLayer' }, svg);
+      shafts.forEach((sh) => {
+        const st = catStyle(sh.cat);
+        const cls = ['map-node', sh.pcd ? 'is-pcd' : 'is-stairs'].join(' ');
+        const g = el('g', { class: cls, 'data-id': sh.id, tabindex: '0', role: 'button', 'aria-label': sh.title }, ng);
+        const w = 148;
+        const x = sh.x - w / 2;
+        const h = sh.y2 - sh.y1;
+
+        el('line', { x1: sh.x, y1: 142, x2: sh.x, y2: sh.y1, stroke: 'var(--border)', 'stroke-dasharray': '3 3' }, g);
+        el('text', { x: sh.x, y: 118, 'text-anchor': 'middle', fill: st.text, 'font-size': 13, 'font-weight': 800 }, g).textContent = sh.title;
+        el('text', { x: sh.x, y: 134, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': 10.2, 'font-weight': 600 }, g).textContent = sh.sub;
+
+        el('rect', {
+          x, y: sh.y1, width: w, height: h, rx: 12,
+          fill: st.fill, stroke: st.stroke, 'stroke-width': 2.4, class: 'node-shape'
+        }, g);
+
+        // Floor stop nodes
+        [0, 1, 2].forEach((fl) => {
+          const cy = fl === 2 ? 250 : (fl === 1 ? 480 : 710);
+          if (cy >= sh.y1 && cy <= sh.y2) {
+            el('circle', { cx: sh.x, cy, r: 9, fill: sh.pcd ? 'var(--pcd)' : 'var(--warn)' }, g);
+          } else if (sh.id === 'v-elev-h' && fl === 0) {
+            el('text', { x: sh.x, y: 715, 'text-anchor': 'middle', fill: 'var(--danger)', 'font-size': 11, 'font-weight': 800 }, g).textContent = '✕ Sem parada no Térreo';
+          }
+        });
+
+        // Status pill placed cleanly in the inter-floor gap (zero collision with stop circles)
+        const badgeY = sh.y1 < 350 ? 366 : 596;
+        el('rect', {
+          x: sh.x - 56, y: badgeY - 12, width: 112, height: 24, rx: 12,
+          fill: 'var(--bg-elevated)', stroke: st.stroke, 'stroke-width': 1.5
+        }, g);
+        el('text', { x: sh.x, y: badgeY + 4, 'text-anchor': 'middle', fill: st.text, 'font-size': 11, 'font-weight': 800 }, g).textContent = sh.pcd ? '♿ PCD ✅' : 'Não-PCD ❌';
+      });
+
+      // Route summary cards at bottom of cutaway SVG
+      const routes = [
+        {
+          x: 52, w: 440, color: 'var(--pcd)', title: 'ROTA PCD A — Até 2º Andar Bloco H (Via Cantina)',
+          l1: '1. Térreo (Entrada) → Corredor Oeste → Rampa da Cantina (0→1)',
+          l2: '2. 1º Andar (Corredor Bloco H) → Elevador Norte H (1→2) → 2º Andar'
+        },
+        {
+          x: 520, w: 440, color: 'var(--accent)', title: 'ROTA PCD B — Contínua Até 2º Andar (Via Bloco F)',
+          l1: '1. Térreo → Rampa PCD Sul → NTI → Rampa Bloco F (0→1→2)',
+          l2: '2. 2º Andar (Bloco F) → Corredor Bloco E → Bloco H (H201–H205)'
+        },
+        {
+          x: 988, w: 440, color: 'var(--warn)', title: 'ROTA PCD C — Exclusiva Secretaria (1º Andar)',
+          l1: '1. Térreo (Entrada) → Corredor Oeste (passando LTD)',
+          l2: '2. Elevador do LTD (0→1) → Secretaria do Aluno (Ala Isolada)'
+        }
+      ];
+
+      routes.forEach((rt) => {
+        el('rect', { x: rt.x, y: 838, width: rt.w, height: 118, rx: 12, fill: 'var(--bg-card)', stroke: rt.color, 'stroke-width': 1.8 }, svg);
+        el('text', { x: rt.x + 16, y: 868, fill: rt.color, 'font-size': 12.5, 'font-weight': 800 }, svg).textContent = rt.title;
+        el('text', { x: rt.x + 16, y: 896, fill: 'var(--text)', 'font-size': 11.5 }, svg).textContent = rt.l1;
+        el('text', { x: rt.x + 16, y: 920, fill: 'var(--text-muted)', 'font-size': 11.5 }, svg).textContent = rt.l2;
+      });
+    }
+
+    // ==================== STATE & CONTROLLER ====================
+    const state = {
+      tab: '0',
+      selectedId: null,
+      pcdMode: false,
+      vb: { x: 0, y: 0, w: 1480, h: 1160 }
+    };
+
+    const BASE_VB = { x: 0, y: 0, w: 1480, h: 1160 };
+    const mapSvg = document.getElementById('mapSvg');
+    const svgViewport = document.getElementById('svgViewport');
+    const floorBadges = document.getElementById('floorBadges');
+    const inspectorBody = document.getElementById('inspectorBody');
+    const inspFloorPill = document.getElementById('inspFloorPill');
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const searchResults = document.getElementById('searchResults');
+    const pcdToggleBtn = document.getElementById('pcdToggleBtn');
+    const zoomResetBtn = document.getElementById('zoomResetBtn');
+    const drawerToggle = document.getElementById('drawerToggle');
+    const drawerContent = document.getElementById('drawerContent');
+    const drawerChevron = document.getElementById('drawerChevron');
+
+    function applyViewBox() {
+      mapSvg.setAttribute('viewBox', `${state.vb.x.toFixed(1)} ${state.vb.y.toFixed(1)} ${state.vb.w.toFixed(1)} ${state.vb.h.toFixed(1)}`);
+      const pct = Math.round((BASE_VB.w / state.vb.w) * 100);
+      zoomResetBtn.textContent = `${pct}%`;
+    }
+
+    function resetZoom() {
+      state.vb = { ...BASE_VB };
+      applyViewBox();
+    }
+
+    function zoomBy(factor, clientX = null, clientY = null) {
+      const nextW = Math.min(2100, Math.max(420, state.vb.w * factor));
+      const actualFactor = nextW / state.vb.w;
+      const nextH = state.vb.h * actualFactor;
+
+      let rx = 0.5;
+      let ry = 0.5;
+      if (clientX !== null && clientY !== null) {
+        const rect = svgViewport.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          rx = (clientX - rect.left) / rect.width;
+          ry = (clientY - rect.top) / rect.height;
+        }
+      }
+      state.vb.x += (state.vb.w - nextW) * rx;
+      state.vb.y += (state.vb.h - nextH) * ry;
+      state.vb.w = nextW;
+      state.vb.h = nextH;
+      applyViewBox();
+    }
+
+    function getAllItems() {
+      return [...SPACES, ...VERTICAL_NODES];
+    }
+
+    function findById(id) {
+      return getAllItems().find((item) => item.id === id) || null;
+    }
+
+    function renderBadges() {
+      const meta = FLOOR_META[state.tab];
+      floorBadges.innerHTML = meta.badges
+        .map((b) => `<span class="badge ${b.cls}">${b.text}</span>`)
+        .join('');
+    }
+
+    function bindSvgNodeEvents() {
+      mapSvg.querySelectorAll('.map-node').forEach((node) => {
+        const id = node.getAttribute('data-id');
+        if (id === state.selectedId) node.classList.add('selected');
+
+        const handleSelect = () => {
+          if (dragMoved) return;
+          selectNode(id);
+        };
+        node.addEventListener('click', handleSelect);
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectNode(id);
+          }
+        });
+      });
+    }
+
+    function renderActiveView() {
+      renderBadges();
+      if (state.tab === 'vertical') {
+        renderVerticalCutawaySVG(mapSvg);
+      } else {
+        renderFloorSVG(mapSvg, state.tab);
+      }
+      svgViewport.classList.toggle('pcd-mode', state.pcdMode);
+      bindSvgNodeEvents();
+      applyViewBox();
+    }
+
+    function selectNode(id) {
+      const item = findById(id);
+      if (!item) return;
+      state.selectedId = id;
+
+      mapSvg.querySelectorAll('.map-node.selected').forEach((n) => n.classList.remove('selected'));
+      const target = mapSvg.querySelector(`.map-node[data-id="${id}"]`);
+      if (target) target.classList.add('selected');
+
+      const floorLabel = item.floor === 'vertical'
+        ? 'Corte 3 Andares'
+        : (item.floor === '0' ? 'Pav. 0 · Térreo' : `${item.floor}º Andar`);
+      inspFloorPill.textContent = floorLabel;
+
+      const pcdBadge = item.pcd
+        ? '<span class="badge pcd">♿ Acessível PCD ✅</span>'
+        : '<span class="badge warn">Não-PCD ❌</span>';
+      const statusBadge = item.status === 'pending'
+        ? '<span class="badge warn">⏳ Aguardando planta reformulada / confirmação</span>'
+        : '<span class="badge ok">✅ Confirmado (Campo 9/9 + PDF)</span>';
+
+      inspectorBody.innerHTML = `
+        <div class="insp-card">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            ${pcdBadge}
+            ${statusBadge}
+          </div>
+          <h3 class="insp-title">${item.name}</h3>
+          <div class="insp-code">Código: ${item.code}</div>
+
+          <div class="insp-grid">
+            <div class="insp-field">
+              <label>Pavimento</label>
+              <span>${floorLabel}</span>
+            </div>
+            <div class="insp-field">
+              <label>Bloco / Setor</label>
+              <span>${item.block}</span>
+            </div>
+          </div>
+
+          ${item.vertical ? `
+            <div class="insp-field" style="margin-top:10px;">
+              <label>Conexões Verticais</label>
+              <span>${item.vertical}</span>
+            </div>
+          ` : ''}
+
+          <div style="margin-top:12px;">
+            <p class="insp-note">${item.note}</p>
+          </div>
+        </div>
+        <div class="insp-card">
+          <strong style="font-size:12px;color:var(--text-muted);">Atalhos de Conferência Rápida</strong>
+          <div class="quick-list">
+            <button class="quick-chip" data-jump="t-rampa-cantina">Rampa Cantina (0→1)</button>
+            <button class="quick-chip" data-jump="p1-elev-h">Elevador Bloco H (1↔2)</button>
+            <button class="quick-chip" data-jump="t-rampa-f">Rampa NTI/F (0↔1↔2)</button>
+            <button class="quick-chip" data-jump="t-e02">E02 (I+II)</button>
+            <button class="quick-chip" data-jump="t-e07">E07*</button>
+            <button class="quick-chip" data-jump="p2-e207">E207 (2 portas)</button>
+          </div>
+        </div>
+      `;
+
+      bindQuickChips();
+    }
+
+    function jumpToItem(id) {
+      const item = findById(id);
+      if (!item) return;
+      if (state.tab !== item.floor) {
+        switchTab(item.floor, false);
+      }
+      selectNode(id);
+
+      // Center view smoothly around target room if it has coordinates
+      if (typeof item.x === 'number') {
+        const cx = item.x + item.w / 2;
+        const cy = item.y + item.h / 2;
+        state.vb.w = Math.min(state.vb.w, 1080);
+        state.vb.h = state.vb.w * (BASE_VB.h / BASE_VB.w);
+        state.vb.x = Math.max(-60, Math.min(BASE_VB.w - state.vb.w + 60, cx - state.vb.w / 2));
+        state.vb.y = Math.max(-60, Math.min(BASE_VB.h - state.vb.h + 60, cy - state.vb.h / 2));
+        applyViewBox();
+      }
+    }
+
+    function bindQuickChips() {
+      document.querySelectorAll('.quick-chip').forEach((btn) => {
+        btn.addEventListener('click', () => jumpToItem(btn.getAttribute('data-jump')));
+      });
+    }
+
+    function switchTab(nextTab, shouldResetZoom = true) {
+      state.tab = nextTab;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-tab') === nextTab;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      if (shouldResetZoom) resetZoom();
+      renderActiveView();
+    }
+
+    // Tab listeners
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+
+    // PCD Mode Toggle
+    pcdToggleBtn.addEventListener('click', () => {
+      state.pcdMode = !state.pcdMode;
+      pcdToggleBtn.classList.toggle('pcd-active', state.pcdMode);
+      pcdToggleBtn.setAttribute('aria-pressed', String(state.pcdMode));
+      svgViewport.classList.toggle('pcd-mode', state.pcdMode);
+    });
+
+    // Zoom Buttons
+    document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(0.8));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(1.25));
+    zoomResetBtn.addEventListener('click', resetZoom);
+
+    // Wheel Zoom & Pointer Pan
+    let isDragging = false;
+    let dragMoved = false;
+    let startClient = { x: 0, y: 0 };
+    let startVb = { x: 0, y: 0 };
+
+    svgViewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomBy(e.deltaY < 0 ? 0.88 : 1.14, e.clientX, e.clientY);
+    }, { passive: false });
+
+    svgViewport.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      dragMoved = false;
+      startClient = { x: e.clientX, y: e.clientY };
+      startVb = { x: state.vb.x, y: state.vb.y };
+      svgViewport.classList.add('dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startClient.x;
+      const dy = e.clientY - startClient.y;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+      const rect = svgViewport.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const scaleX = state.vb.w / rect.width;
+      const scaleY = state.vb.h / rect.height;
+      const scale = Math.max(scaleX, scaleY);
+      state.vb.x = startVb.x - dx * scale;
+      state.vb.y = startVb.y - dy * scale;
+      applyViewBox();
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      svgViewport.classList.remove('dragging');
+      setTimeout(() => { dragMoved = false; }, 0);
+    });
+
+    // Search & Filter across all 3 floors + vertical connectors
+    function updateSearchResults() {
+      const q = searchInput.value.trim().toLowerCase();
+      searchClear.classList.toggle('visible', q.length > 0);
+      if (!q) {
+        searchResults.classList.remove('open');
+        searchResults.innerHTML = '';
+        return;
+      }
+      const matches = getAllItems().filter((item) => {
+        const hay = `${item.code} ${item.name} ${item.block} ${item.note}`.toLowerCase();
+        return hay.includes(q);
+      }).slice(0, 14);
+
+      if (matches.length === 0) {
+        searchResults.innerHTML = `<div class="search-item"><span>Nenhum ambiente encontrado para "${q}"</span></div>`;
+        searchResults.classList.add('open');
+        return;
+      }
+
+      searchResults.innerHTML = matches.map((m) => {
+        const fl = m.floor === 'vertical' ? 'Corte 3D' : (m.floor === '0' ? 'Térreo' : `${m.floor}º Andar`);
+        return `
+          <button class="search-item" type="button" data-search-id="${m.id}">
+            <div>
+              <strong>${m.code}</strong> — ${m.name}
+              <small>${m.block}</small>
+            </div>
+            <span class="badge ${m.pcd ? 'pcd' : 'warn'}">${fl}</span>
+          </button>
+        `;
+      }).join('');
+      searchResults.classList.add('open');
+
+      searchResults.querySelectorAll('[data-search-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-search-id');
+          searchResults.classList.remove('open');
+          jumpToItem(id);
+        });
+      });
+    }
+
+    searchInput.addEventListener('input', updateSearchResults);
+    searchInput.addEventListener('focus', updateSearchResults);
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      updateSearchResults();
+      searchInput.focus();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) {
+        searchResults.classList.remove('open');
+      }
+    });
+
+    // Pending / Legend Drawer Toggle
+    drawerToggle.addEventListener('click', () => {
+      const collapsed = drawerContent.classList.toggle('collapsed');
+      drawerToggle.setAttribute('aria-expanded', String(!collapsed));
+      drawerChevron.textContent = collapsed ? '▸ Expandir' : '▾ Recolher';
+    });
+
+    // Initial Render
+    bindQuickChips();
+    renderActiveView();
+    selectNode('t-entrada');
+  </script>
+</body>
+</html>

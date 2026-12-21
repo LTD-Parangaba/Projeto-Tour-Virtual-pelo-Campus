@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia Front-End (v3) — LTD Estácio Parangaba</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root[data-theme="light"] {
+      --color-bg-primary: #f8fafc;
+      --color-bg-secondary: #ffffff;
+      --color-bg-card: #ffffff;
+      --color-bg-item: #f1f5f9;
+      --color-bg-code: #0f172a;
+      --color-text-primary: #0f172a;
+      --color-text-secondary: #334155;
+      --color-accent-primary: #d41111;
+      --color-ltd-blue: #0052a3;
+      --color-ltd-blue-bg: #eff6ff;
+      --color-ltd-blue-border: #93c5fd;
+      --color-verify-accent: #b45309;
+      --color-verify-bg: #fffbeb;
+      --color-verify-border: #f59e0b;
+      --color-success: #047857;
+      --color-success-bg: #d1fae5;
+      --color-danger-bg: #fee2e2;
+      --color-border: #cbd5e1;
+      --color-border-strong: #94a3b8;
+      --color-row-alt: #f8fafc;
+      --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    :root[data-theme="dark"] {
+      --color-bg-primary: #0c0c0e;
+      --color-bg-secondary: #141417;
+      --color-bg-card: #18181c;
+      --color-bg-item: #222228;
+      --color-bg-code: #101014;
+      --color-text-primary: #ffffff;
+      --color-text-secondary: #d4d4d8;
+      --color-accent-primary: #ff2a2a;
+      --color-ltd-blue: #38bdf8;
+      --color-ltd-blue-bg: rgba(56, 189, 248, 0.12);
+      --color-ltd-blue-border: rgba(56, 189, 248, 0.38);
+      --color-verify-accent: #fbbf24;
+      --color-verify-bg: rgba(245, 158, 11, 0.12);
+      --color-verify-border: rgba(245, 158, 11, 0.5);
+      --color-success: #34d399;
+      --color-success-bg: rgba(16, 185, 129, 0.16);
+      --color-danger-bg: rgba(255, 42, 42, 0.16);
+      --color-border: rgba(255, 255, 255, 0.12);
+      --color-border-strong: rgba(255, 255, 255, 0.22);
+      --color-row-alt: rgba(255, 255, 255, 0.03);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--color-bg-primary);
+      color: var(--color-text-primary);
+      font-size: 1.08rem;
+      line-height: 1.7;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Header Superior */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--color-bg-secondary);
+      border-bottom: 2px solid var(--color-border);
+      padding: 14px 28px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background-color: var(--color-ltd-blue);
+      display: inline-block;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--color-text-secondary);
+      font-weight: 600;
+      font-size: 0.98rem;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg-primary);
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      border-color: var(--color-ltd-blue);
+      color: var(--color-ltd-blue);
+    }
+
+    .nav-link-verify {
+      border-color: var(--color-verify-border);
+      background-color: var(--color-verify-bg);
+      color: var(--color-verify-accent);
+    }
+
+    /* Botão Ícone Sol / Lua Padrão */
+    .theme-icon-btn {
+      cursor: pointer;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--color-border-strong);
+      background-color: var(--color-bg-primary);
+      color: var(--color-text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .theme-icon-btn:hover {
+      border-color: var(--color-ltd-blue);
+      transform: scale(1.05);
+    }
+
+    .theme-icon-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    :root[data-theme="light"] .icon-sun {
+      display: none;
+    }
+
+    :root[data-theme="light"] .icon-moon {
+      display: block;
+    }
+
+    :root[data-theme="dark"] .icon-sun {
+      display: block;
+      color: #fbbf24;
+    }
+
+    :root[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    /* Container com Espaçamento Amplo entre Tópicos */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 44px 24px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
+      line-height: 1.35;
+      margin-bottom: 16px;
+      color: var(--color-text-primary);
+    }
+
+    h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      line-height: 1.4;
+      margin-bottom: 10px;
+      color: var(--color-text-primary);
+    }
+
+    p {
+      color: var(--color-text-secondary);
+      margin-bottom: 20px;
+    }
+
+    /* Cards de Seção Bem Separados */
+    .section-card {
+      background-color: var(--color-bg-card);
+      border: 2px solid var(--color-border);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Stack de Tópicos Espaçados (Substitui listas espremidas) */
+    .topic-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    .topic-box {
+      background-color: var(--color-bg-item);
+      border: 1px solid var(--color-border);
+      border-left: 6px solid var(--color-ltd-blue);
+      border-radius: 14px;
+      padding: 24px 28px;
+    }
+
+    .topic-box p {
+      margin-bottom: 0;
+    }
+
+    /* Grid de 2 Colunas Amplas */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      margin-top: 20px;
+    }
+
+    /* Seção Obrigatória Final (Destaque Visual Forte) */
+    .mandatory-section {
+      background-color: var(--color-bg-card);
+      border: 3px solid var(--color-verify-border);
+      border-radius: 22px;
+      padding: 40px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .mandatory-banner {
+      background-color: var(--color-verify-bg);
+      border: 2px solid var(--color-verify-border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 36px;
+    }
+
+    .mandatory-banner h2 {
+      color: var(--color-verify-accent);
+      margin-bottom: 10px;
+    }
+
+    .mandatory-banner p {
+      margin-bottom: 0;
+    }
+
+    /* Cards Largos de Rotas por Andar (1 Andar por Bloco,Itens Bem Separados) */
+    .floor-route-card {
+      background-color: var(--color-bg-item);
+      border: 1px solid var(--color-border-strong);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 28px;
+    }
+
+    .route-items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    .route-pill-box {
+      background-color: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-left: 5px solid var(--color-ltd-blue);
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+
+    .route-pill-title {
+      font-weight: 700;
+      color: var(--color-text-primary);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .route-pill-desc {
+      color: var(--color-text-secondary);
+      display: block;
+    }
+
+    /* Controles de Filtro da Tabela */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 24px 0;
+      padding: 20px;
+      background-color: var(--color-bg-item);
+      border: 1px solid var(--color-border-strong);
+      border-radius: 14px;
+    }
+
+    .filter-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .filter-btn {
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 2px solid var(--color-border-strong);
+      background-color: var(--color-bg-card);
+      color: var(--color-text-primary);
+    }
+
+    .filter-btn.active {
+      border-color: var(--color-verify-accent);
+      background-color: var(--color-verify-bg);
+      color: var(--color-verify-accent);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 260px;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--color-border-strong);
+      background-color: var(--color-bg-card);
+      color: var(--color-text-primary);
+    }
+
+    /* Tabelas */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--color-border-strong);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 1.02rem;
+    }
+
+    th {
+      background-color: var(--color-bg-item);
+      color: var(--color-text-primary);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      padding: 16px 20px;
+      border-bottom: 2px solid var(--color-border-strong);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--color-row-alt);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+
+    .tag-pcd-ok {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background-color: var(--color-success-bg);
+      color: var(--color-success);
+    }
+
+    .tag-pcd-no {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background-color: var(--color-danger-bg);
+      color: var(--color-accent-primary);
+    }
+
+    /* Blocos de Código */
+    .code-container {
+      margin-top: 16px;
+      border: 2px solid var(--color-border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: var(--color-bg-code);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background-color: #181820;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e4e4e7;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+    }
+
+    .copy-btn {
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background-color: #272732;
+      color: #ffffff;
+    }
+
+    .copy-btn:hover {
+      background-color: #3f3f50;
+    }
+
+    pre {
+      padding: 24px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #f4f4f6;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2,
+      .route-items-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-card,
+      .mandatory-section {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Fixo com Ícone Sol / Lua Padrão -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">
+        <span class="brand-dot"></span>
+        <span>LTD Estácio Parangaba — Guia Front-End (v3)</span>
+      </div>
+
+      <nav class="nav-bar" aria-label="Seções do Guia">
+        <a href="#arquivos" class="nav-link">1. Arquivos JSON</a>
+        <a href="#funcoes" class="nav-link">2. Funções Prontas</a>
+        <a href="#regras-ui" class="nav-link">3. Regras na Tela</a>
+        <a href="#conferencia-final" class="nav-link nav-link-verify">4. Conferência de Salas e Rotas</a>
+      </nav>
+
+      <button
+        type="button"
+        class="theme-icon-btn"
+        id="themeToggleBtn"
+        aria-label="Alternar entre modo claro e escuro"
+        title="Alternar tema Claro / Escuro"
+      >
+        <!-- Ícone de Lua (Exibido no modo Light para ir ao Dark) -->
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        </svg>
+        <!-- Ícone de Sol (Exibido no modo Dark para ir ao Light) -->
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================================================================== -->
+    <!-- SEÇÃO 1: ARQUIVOS JSON EXPORTADOS PARA CONSUMO OFFLINE             -->
+    <!-- ================================================================== -->
+    <section id="arquivos" class="section-card">
+      <h1>1. Arquivos JSON/GeoJSON Exportados (Consumo 100% Offline)</h1>
+      <p>
+        O Front-End <strong>não faz chamadas a banco de dados nem depende de API online</strong>.
+        O PostGIS já exportou toda a planta e o grafo em arquivos estáticos dentro de <code>apps/web/public/data/</code> (e as camadas brutas em <code>packages/data/camadas-geolibre/</code>) para consumo direto e offline:
+      </p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Arquivo Exportado no Projeto</th>
+              <th>Andar</th>
+              <th>Para que serve no Front-End (Offline)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">apps/web/public/data/campus_parangaba_p0.geojson</td>
+              <td><strong>Térreo (0)</strong></td>
+              <td>Desenhar blocos, corredores, portas e salas do Térreo no OpenLayers.</td>
+            </tr>
+            <tr>
+              <td class="mono">apps/web/public/data/campus_parangaba_p1.geojson</td>
+              <td><strong>1º Andar (1)</strong></td>
+              <td>Desenhar o mapa quando o usuário selecionar o <strong>1º Andar</strong>.</td>
+            </tr>
+            <tr>
+              <td class="mono">apps/web/public/data/campus_parangaba_p2.geojson</td>
+              <td><strong>2º Andar (2)</strong></td>
+              <td>Desenhar o mapa quando o usuário selecionar o <strong>2º Andar</strong>.</td>
+            </tr>
+            <tr>
+              <td class="mono">apps/web/public/data/grafo_parangaba_completo.json</td>
+              <td><strong>Todos (0, 1 e 2)</strong></td>
+              <td>Array JSON local com as 466 conexões prontas para o Dijkstra calcular rotas offline.</td>
+            </tr>
+            <tr>
+              <td class="mono">packages/data/camadas-geolibre/09_rotulos_blocos.geojson</td>
+              <td><strong>Geral</strong></td>
+              <td>Pontos centrais com os rótulos dos 13 blocos e estacionamentos do campus.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SEÇÃO 2: AS 3 FUNÇÕES PRONTAS PARA CONSUMO                         -->
+    <!-- ================================================================== -->
+    <section id="funcoes" class="section-card">
+      <h2>2. Como Importar os JSONs Offline e Usar as 3 Funções Prontas</h2>
+      <p>
+        Basta importar os arquivos JSON exportados e passá-los diretamente para os 3 módulos prontos do projeto:
+      </p>
+
+      <div class="topic-stack">
+
+        <!-- Função 2.1: Camadas OpenLayers -->
+        <div class="topic-box">
+          <h3>2.1. Carregar GeoJSON Offline no OpenLayers e Listar Salas (packages/data/layers.js)</h3>
+          <p>
+            Importe o arquivo GeoJSON local, separe nas 4 camadas visuais (<code>estruturas</code>, <code>corredores</code>, <code>entradas</code>, <code>rotulos_salas</code>) para o <code>readFeatures()</code> do OpenLayers e gere a lista de salas para a busca:
+          </p>
+          <div class="code-container">
+            <div class="code-header">
+              <span>packages/data/layers.js — Consumo direto do JSON exportado</span>
+              <button type="button" class="copy-btn" data-copy-target="codeLayers">Copiar</button>
+            </div>
+            <pre id="codeLayers"><code>import geojsonP0 from '../public/data/campus_parangaba_p0.geojson';
+import { separarCamadasGeoLibre, listarNosNavegaveis } from '../../../packages/data/layers.js';
+
+// 1. Separa o JSON local em 4 FeatureCollections para o formatoGeoJSON.readFeatures() do OpenLayers:
+const { estruturas, corredores, entradas, rotulos_salas } = separarCamadasGeoLibre(geojsonP0, 0);
+const sourceEstruturas = new VectorSource({
+  features: formatoGeoJSON.readFeatures(estruturas),
+});
+
+// 2. Gera em memória a lista de salas do andar para a barra de pesquisa:
+const listaSalasTerreo = listarNosNavegaveis(geojsonP0, { pavimento: 0 });</code></pre>
+          </div>
+        </div>
+
+        <!-- Função 2.2: Cálculo de Rota Dijkstra -->
+        <div class="topic-box">
+          <h3>2.2. Calcular Rota Offline Padrão ou Acessível PCD (packages/core/dijkstra.js)</h3>
+          <p>
+            Importe o <code>grafo_parangaba_completo.json</code> local e chame <code>calcularMenorCaminho()</code>. Quando <code>somenteAcessivel = true</code>, ele desvia de escadas e usa apenas rampas e elevadores.
+          </p>
+          <div class="code-container">
+            <div class="code-header">
+              <span>packages/core/dijkstra.js — Roteamento 100% em memória</span>
+              <button type="button" class="copy-btn" data-copy-target="codeDijkstra">Copiar</button>
+            </div>
+            <pre id="codeDijkstra"><code>import grafoCompleto from '../public/data/grafo_parangaba_completo.json';
+import { calcularMenorCaminho } from '../../../packages/core/dijkstra.js';
+
+const rota = calcularMenorCaminho(
+  { pontos: todosOsPontosDos3Andares, conexoes: grafoCompleto },
+  'PAR-T-PORTARIA', // ID de origem
+  'PAR-2-H202',     // ID de destino
+  true              // false = rota padrão (usa escadas) | true = rota PCD (só rampas/elevadores)
+);
+
+if (rota.sucesso) {
+  // rota.distanciaTotal       -> distância em metros (number)
+  // rota.tempoEstimadoMinutos -> tempo estimado em minutos (number)
+  // rota.caminho              -> array ordenado [{ id, nome, andar, coord }, ...]
+  // rota.instrucoes           -> array de textos passo a passo
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- Função 2.3: QR Code e Clique no Mapa -->
+        <div class="topic-box">
+          <h3>2.3. Ler QR Code da URL e Ancorar Clique no Mapa (packages/core/snapping.js)</h3>
+          <p>
+            Resolve a posição inicial do aluno pelo parâmetro <code>?loc=</code> do QR Code físico ou encontra a sala mais próxima quando o usuário toca no mapa, tudo calculado localmente via Haversine.
+          </p>
+          <div class="code-container">
+            <div class="code-header">
+              <span>packages/core/snapping.js — Snapping local sem internet</span>
+              <button type="button" class="copy-btn" data-copy-target="codeSnapping">Copiar</button>
+            </div>
+            <pre id="codeSnapping"><code>import { resolverOrigemPorQRCode, ancorarCliqueNoGrafo } from '../../../packages/core/snapping.js';
+
+// A) Ler ?loc= da URL (ex: ?loc=portaria_principal ou ?loc=PAR-T-LTD)
+const locParam = new URLSearchParams(window.location.search).get('loc');
+const noQr = resolverOrigemPorQRCode(geojsonP0, locParam);
+const origemId = noQr ? noQr.id : 'PAR-T-PORTARIA';
+
+// B) Descobrir o nó mais próximo de um clique [lon, lat] no OpenLayers
+const noClicado = ancorarCliqueNoGrafo([lon, lat], geojsonDoAndarAtivo, {
+  pavimento: andarAtivo,
+  apenasAcessivelPCD: modoPcdAtivo,
+});</code></pre>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SEÇÃO 3: REGRAS VISUAIS QUE IMPACTAM A TELA                        -->
+    <!-- ================================================================== -->
+    <section id="regras-ui" class="section-card">
+      <h2>3. Comportamentos do Campus que a Interface Precisa Tratar</h2>
+      <p>
+        Existem 3 situações reais na arquitetura do campus que o Front-End deve considerar ao desenhar a rota:
+      </p>
+
+      <div class="topic-stack">
+        <div class="topic-box">
+          <h3>3.1. Filtrar o Desenho da Rota pelo Andar Selecionado</h3>
+          <p>
+            Em rotas que mudam de andar, <code>rota.caminho</code> traz pontos dos vários pavimentos.
+            No OpenLayers, desenhe apenas o trecho onde <code>ponto.andar === andarSelecionado</code> e mostre um aviso quando houver troca de pavimento.
+          </p>
+        </div>
+
+        <div class="topic-box">
+          <h3>3.2. Ala da Secretaria no 1º Andar é Isolada</h3>
+          <p>
+            A Ala da Secretaria no 1º andar (<code>CPA</code>, <code>SPTI</code>, <code>P.E.</code>, <code>Coord. EAD</code>) só tem acesso pelo Térreo (via <code>Elevador Secretaria</code> ou <code>Escada Secretaria</code>). Não há ligação direta pelo 1º andar com os blocos H, E ou F.
+          </p>
+        </div>
+
+        <div class="topic-box">
+          <h3>3.3. Passagem sob Pilotis do Bloco H e Elevador H</h3>
+          <p>
+            No Térreo, o corredor que passa por baixo do Bloco H rumo ao Estacionamento 1 traz <code>properties.tipo_passagem === 'sob_edificacao'</code> (ideal desenhar tracejado). Já o <code>Elevador H</code> funciona exclusivamente entre o <strong>1º e o 2º andar</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SEÇÃO 4 (FINAL): CONFERÊNCIA OBRIGATÓRIA DE SALAS E ROTAS          -->
+    <!-- ================================================================== -->
+    <section id="conferencia-final" class="mandatory-section">
+      <div class="mandatory-banner">
+        <h2>4. Conferência Obrigatória Front-End — Salas e Rotas Incluídas nos .js</h2>
+        <p>
+          Verifique abaixo se todas as salas, conectores de andar e rotas que o Front-End exibe na interface batem com os IDs e rótulos oficiais cadastrados nos nossos arquivos JavaScript. Estando tudo alinhado com esta lista, nenhuma rota falhará.
+        </p>
+      </div>
+
+      <h3>4.1. Rotas e Conectores Verticais Cadastrados por Andar</h3>
+      <p>
+        Cada bloco abaixo resume os corredores e acessos ativos no grafo de roteamento:
+      </p>
+
+      <!-- Térreo: Cards Espaçados -->
+      <div class="floor-route-card">
+        <h3>Térreo (Pavimento 0 — 107 trechos conectados)</h3>
+        <div class="route-items-grid">
+          <div class="route-pill-box">
+            <span class="route-pill-title">Eixo Esquerdo (Bloco A)</span>
+            <span class="route-pill-desc">Portaria ➔ Matrícula ➔ Hub ➔ WCs Entrada ➔ LPG ➔ LTD ➔ Elevador/Escada Sec ➔ Secretaria e SEP ➔ NAE ➔ Cantina ➔ Rampa PCD 1.</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Corredor Frontal e Bloco D</span>
+            <span class="route-pill-desc">LPG ➔ NPJ ➔ Coordenação e travessia interna pelo Bloco D (DML ➔ D04 / D03 ➔ D02 / D01).</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Bifurcação da Cantina e Pátio</span>
+            <span class="route-pill-desc">Ligação direta pela Escada Central ou rota acessível via Rampa PCD 2 passando pela Praça Principal e Mesas.</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Eixo Direito (Blocos C e F)</span>
+            <span class="route-pill-desc">Coordenação ➔ Refeitório ➔ C02 ➔ C01 ➔ Biblioteca ➔ NTI ➔ Rampa NTI ➔ Banheiros F ➔ Salas F01 a F04.</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Corredor Interno do Bloco E</span>
+            <span class="route-pill-desc">Torre Central ➔ Salas E01 a E09, 1E02, 2E02, Lab. Saúde, Vestiário e Bebedouro do Bloco E.</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Auditório, Pilotis H e Estacionamentos</span>
+            <span class="route-pill-desc">Acesso ao Auditório, travessia sob o Bloco H (pilotis) para o Estacionamento 1 e acesso frontal ao Estacionamento 2.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1º Andar: Cards Espaçados -->
+      <div class="floor-route-card">
+        <h3>1º Andar (Pavimento 1 — 69 trechos conectados)</h3>
+        <div class="route-items-grid">
+          <div class="route-pill-box">
+            <span class="route-pill-title">Ala Isolada da Secretaria (0 ↔ 1)</span>
+            <span class="route-pill-desc">Sobe pelo Elevador Secretaria (PCD) ou Escada Secretaria. Conecta Acesso Restrito, CPA, Descanso, Mercado, WCs, SPTI, P.E. e Coord. EAD.</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Bloco H Oeste — Salas e Bebedouro (0 ↔ 1)</span>
+            <span class="route-pill-desc">Sobe pela Rampa PCD 1 (Cantina) e conecta 1H101, 2H101, H102 (Anatomia Sintética), H103 e Bebedouro H (1º).</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Bloco H Leste — Banheiros e Elevador H</span>
+            <span class="route-pill-desc">Conecta a bateria de banheiros (WC Fem/Masc e PCD) ao Elevador H (que faz a transição 1º ↔ 2º andar).</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Torre Central, Bloco E e Bloco F</span>
+            <span class="route-pill-desc">Conectados pela Escada Central e pela Rampa NTI (PCD), atendendo WCs da Torre, Salas E101 a E104 e Salas F101 a F106.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2º Andar: Cards Espaçados -->
+      <div class="floor-route-card">
+        <h3>2º Andar (Pavimento 2 — 57 trechos conectados)</h3>
+        <div class="route-items-grid">
+          <div class="route-pill-box">
+            <span class="route-pill-title">Subida Acessível PCD (1 ↔ 2)</span>
+            <span class="route-pill-desc">Chegada pelo Elevador H (no Bloco H) ou pela Rampa NTI / Bloco F (que sobe desde o Térreo até o 2º andar).</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Subida Padrão por Escada (0 ↔ 1 ↔ 2)</span>
+            <span class="route-pill-desc">Chegada pela Escada Central na Torre junto aos banheiros e bebedouro do 2º andar.</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Bloco H (2º Andar)</span>
+            <span class="route-pill-desc">Corredor Oeste com Salas H201 a H205 + Bebedouro H (2º) e Corredor Leste com banheiros e Elevador H.</span>
+          </div>
+          <div class="route-pill-box">
+            <span class="route-pill-title">Blocos E e F (2º Andar)</span>
+            <span class="route-pill-desc">Corredor do Bloco E (Salas E201 a E206, 1E207 e 2E207) e Corredor do Bloco F (Salas F201 a F206).</span>
+          </div>
+        </div>
+      </div>
+
+      <h3>4.2. Lista Enxuta das 122 Salas, Ambientes e Acessos Cadastrados</h3>
+      <p>
+        Filtre por andar ou digite o nome/código da sala para conferir o ID exato esperado pelo código:
+      </p>
+
+      <div class="filter-bar">
+        <div class="filter-buttons">
+          <button type="button" class="filter-btn active" data-pav="all">Todos (122)</button>
+          <button type="button" class="filter-btn" data-pav="0">Térreo (57)</button>
+          <button type="button" class="filter-btn" data-pav="1">1º Andar (36)</button>
+          <button type="button" class="filter-btn" data-pav="2">2º Andar (29)</button>
+        </div>
+        <input
+          type="search"
+          id="roomSearchInput"
+          class="search-input"
+          placeholder="Buscar por ID (ex: PAR-1-1H101), sala (ex: NAE, E207) ou bloco..."
+          aria-label="Buscar sala ou ID"
+        />
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Andar</th>
+              <th>Bloco</th>
+              <th>ID no Código (.js / GeoJSON)</th>
+              <th>Rótulo Visual</th>
+              <th>Acessibilidade</th>
+              <th>Coordenada [lon, lat]</th>
+            </tr>
+          </thead>
+          <tbody id="roomsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const CATALOGO_SALAS_V3 = [
+      {"pav":0,"bloco":"A","id":"PAR-T-PORTARIA","rotulo":"ENTRADA (QR Code)","nome":"ENTRADA PRINCIPAL — Av. Senador Fernandes Távora","pcd":true,"coord":[-38.574519,-3.766498]},
+      {"pav":0,"bloco":"EXTERNO","id":"PAR-T-ESTAC1-ENTRADA","rotulo":"Entrada Estac. 1","nome":"Entrada de Veículos — Estacionamento 1","pcd":true,"coord":[-38.574357,-3.766489]},
+      {"pav":0,"bloco":"EXTERNO","id":"PAR-T-ESTAC1-SAIDA","rotulo":"Saída Estac. 1","nome":"Saída de Veículos — Estacionamento 1","pcd":true,"coord":[-38.574248,-3.766546]},
+      {"pav":0,"bloco":"EXTERNO","id":"PAR-T-ESTAC2-ACESSO","rotulo":"Estacionamento 2 (QR)","nome":"Acesso Estacionamento 2 Frontal","pcd":true,"coord":[-38.574744,-3.766352]},
+      {"pav":0,"bloco":"EXTERNO","id":"PAR-T-ENTRADA-ESTACIONAMENTO","rotulo":"ESTACIONAMENTO (QR)","nome":"Acesso Lateral Estacionamento 1","pcd":true,"coord":[-38.574591,-3.767175]},
+      {"pav":0,"bloco":"H","id":"PAR-T-PASSAGEM-BLOCO-H","rotulo":"Passagem sob Bloco H","nome":"Passagem Inferior sob Pilotis do Bloco H","pcd":true,"coord":[-38.574787,-3.767075]},
+      {"pav":0,"bloco":"CENTRAL","id":"PAR-T-RAMPA-PCD-2","rotulo":"Rampa PCD 2","nome":"Rampa Acessível PCD 2 — Praça Central","pcd":true,"coord":[-38.574766,-3.766858]},
+      {"pav":0,"bloco":"E","id":"PAR-T-ESCADA-F","rotulo":"Escada Central (Térreo)","nome":"Escada Central (Térreo <-> 1º <-> 2º)","pcd":false,"coord":[-38.574802,-3.766982]},
+      {"pav":0,"bloco":"F","id":"PAR-T-RAMPA-F","rotulo":"Rampa NTI 1º/2º (PCD)","nome":"Rampa NTI Acessível PCD (Térreo <-> 1º <-> 2º)","pcd":true,"coord":[-38.575143,-3.766736]},
+      {"pav":0,"bloco":"H","id":"PAR-T-RAMPA-PCD-1","rotulo":"Rampa PCD 1 (Térreo)","nome":"Rampa Acessível PCD 1 — Cantina / Bloco H (0 -> 1)","pcd":true,"coord":[-38.574681,-3.766947]},
+      {"pav":0,"bloco":"A","id":"PAR-T-ELEVADOR-SECRETARIA","rotulo":"Elevador Secretaria (Térreo)","nome":"Elevador Acessível PCD — Secretaria (0 <-> 1)","pcd":true,"coord":[-38.574582,-3.766701]},
+      {"pav":0,"bloco":"A","id":"PAR-T-ESCADA-SECRETARIA","rotulo":"Escada Secretaria (Térreo)","nome":"Escada Secretaria do Aluno (0 <-> 1)","pcd":false,"coord":[-38.574573,-3.766737]},
+      {"pav":0,"bloco":"A","id":"PAR-T-MATRICULA","rotulo":"Sala de Matrícula","nome":"Sala de Matrícula","pcd":true,"coord":[-38.574482,-3.76657]},
+      {"pav":0,"bloco":"A","id":"PAR-T-HUB-CARREIRAS","rotulo":"Hub de Carreiras","nome":"Hub de Carreiras","pcd":true,"coord":[-38.574585,-3.766526]},
+      {"pav":0,"bloco":"A","id":"PAR-T-BANHEIRO-FAMILIA","rotulo":"Banheiro Família","nome":"Banheiro Família (Corredor de Entrada)","pcd":true,"coord":[-38.574497,-3.766598]},
+      {"pav":0,"bloco":"A","id":"PAR-T-BANHEIROS-ENTRADA","rotulo":"Banheiros (Entrada)","nome":"Banheiros Masc / Fem (Corredor de Entrada)","pcd":true,"coord":[-38.574507,-3.766619]},
+      {"pav":0,"bloco":"A","id":"PAR-T-LAB-GESTAO","rotulo":"LPG — Lab. de Práticas de Gestão","nome":"LPG — Laboratório de Práticas de Gestão","pcd":true,"coord":[-38.57461,-3.766576]},
+      {"pav":0,"bloco":"A","id":"PAR-T-LTD","rotulo":"LTD","nome":"LTD — Laboratório de Transformação Digital","pcd":true,"coord":[-38.574533,-3.766669]},
+      {"pav":0,"bloco":"A","id":"PAR-T-ASSISTENCIA","rotulo":"NPJ — Escritório de Assistência Jurídica","nome":"NPJ — Escritório de Assistência Jurídica","pcd":true,"coord":[-38.574777,-3.766498]},
+      {"pav":0,"bloco":"C","id":"PAR-T-COORDENACAO","rotulo":"Coordenação","nome":"Coordenação de Cursos","pcd":true,"coord":[-38.574932,-3.766419]},
+      {"pav":0,"bloco":"A","id":"PAR-T-SECRETARIA","rotulo":"Entrada Secretaria do Aluno","nome":"Entrada Secretaria do Aluno (Térreo)","pcd":true,"coord":[-38.574565,-3.766732]},
+      {"pav":0,"bloco":"A","id":"PAR-T-SEP","rotulo":"SEP","nome":"SEP (Térreo)","pcd":true,"coord":[-38.574664,-3.766681]},
+      {"pav":0,"bloco":"A","id":"PAR-T-NAE","rotulo":"NAE — Núcleo de Apoio Estudantil","nome":"NAE — Núcleo de Apoio Estudantil","pcd":true,"coord":[-38.574587,-3.766774]},
+      {"pav":0,"bloco":"A","id":"PAR-T-CANTINA","rotulo":"Cantina","nome":"Cantina","pcd":true,"coord":[-38.574612,-3.766823]},
+      {"pav":0,"bloco":"D","id":"PAR-T-D01","rotulo":"D01 — Laboratório de Informática","nome":"D01 — Laboratório de Informática","pcd":true,"coord":[-38.574936,-3.766638]},
+      {"pav":0,"bloco":"D","id":"PAR-T-D02","rotulo":"D02 — Laboratório de Informática","nome":"D02 — Laboratório de Informática","pcd":true,"coord":[-38.57491,-3.766589]},
+      {"pav":0,"bloco":"D","id":"PAR-T-D03","rotulo":"D03 — Laboratório de Informática","nome":"D03 — Laboratório de Informática","pcd":true,"coord":[-38.574841,-3.766687]},
+      {"pav":0,"bloco":"D","id":"PAR-T-D04","rotulo":"D04 — Laboratório de Radiologia","nome":"D04 — Laboratório de Radiologia","pcd":true,"coord":[-38.574816,-3.766638]},
+      {"pav":0,"bloco":"D","id":"PAR-T-DML","rotulo":"DML","nome":"DML — Depósito de Material de Limpeza (Bloco D - Térreo)","pcd":true,"coord":[-38.574781,-3.766687]},
+      {"pav":0,"bloco":"C","id":"PAR-T-REFEITORIO","rotulo":"Refeitório dos Professores","nome":"Acesso Restrito / Refeitório dos Professores","pcd":true,"coord":[-38.575011,-3.766467]},
+      {"pav":0,"bloco":"C","id":"PAR-T-C02","rotulo":"C02 — Saúde / Estética — Lab. de Fisioterapia","nome":"C02 — Laboratório de Fisioterapia","pcd":true,"coord":[-38.575052,-3.766547]},
+      {"pav":0,"bloco":"C","id":"PAR-T-C01","rotulo":"C01 — LEPE / LPSS — Lab. de Informática","nome":"C01 — Laboratório de Informática","pcd":true,"coord":[-38.575093,-3.766628]},
+      {"pav":0,"bloco":"CENTRAL","id":"PAR-T-MESAS","rotulo":"Mesas (Praça)","nome":"Mesas de Convivência (Praça Principal)","pcd":true,"coord":[-38.574669,-3.766882]},
+      {"pav":0,"bloco":"E","id":"PAR-T-BIBLIOTECA","rotulo":"Biblioteca","nome":"Biblioteca Central","pcd":true,"coord":[-38.575115,-3.76667]},
+      {"pav":0,"bloco":"E","id":"PAR-T-NTI","rotulo":"NTI — Núcleo de Tecnologia da Informação","nome":"NTI — Núcleo de Tecnologia da Informação","pcd":true,"coord":[-38.575129,-3.766708]},
+      {"pav":0,"bloco":"H","id":"PAR-T-BANHEIRO-PATIO","rotulo":"Banheiro (Pátio)","nome":"Banheiros do Pátio Central","pcd":true,"coord":[-38.574793,-3.766965]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E01","rotulo":"E01 — Habilidades Fisioterapêuticas","nome":"E01 — Habilidades Fisioterapêuticas","pcd":true,"coord":[-38.575055,-3.766892]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E02-II","rotulo":"2E02 — Lab. Avaliação e Medidas em Psicologia","nome":"2E02 — Lab. Avaliação em Psicologia","pcd":true,"coord":[-38.575019,-3.766911]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E02-I","rotulo":"1E02 — Laboratório de Observação","nome":"1E02 — Laboratório de Observação","pcd":true,"coord":[-38.574983,-3.766929]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E03","rotulo":"E03 — Microscopia","nome":"E03 — Microscopia","pcd":true,"coord":[-38.574946,-3.766948]},
+      {"pav":0,"bloco":"E","id":"PAR-T-LAB-SAUDE","rotulo":"Lab. Saúde","nome":"Laboratório de Saúde (Bloco E)","pcd":true,"coord":[-38.57491,-3.766967]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E04","rotulo":"Sala E04","nome":"Sala E04 (Bloco E - Térreo)","pcd":true,"coord":[-38.574874,-3.766985]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E05","rotulo":"E05 — Clínica — Núcleo Integrado de Saúde","nome":"E05 — Clínica — Núcleo Integrado de Saúde","pcd":true,"coord":[-38.575022,-3.766829]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E06","rotulo":"E06 — Técnicas de Enfermagem — Semiologia","nome":"E06 — Técnicas de Enfermagem — Semiologia","pcd":true,"coord":[-38.574986,-3.766848]},
+      {"pav":0,"bloco":"E","id":"PAR-T-VESTIARIO","rotulo":"Vestiário","nome":"Vestiário (Bloco E - Térreo)","pcd":true,"coord":[-38.57495,-3.766866]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E07","rotulo":"E07 — Área Técnica Laboratorial","nome":"E07 — Área Técnica Laboratorial","pcd":true,"coord":[-38.574914,-3.766885]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E08","rotulo":"E08 — Sala Multidisciplinar (Química/Saúde)","nome":"E08 — Sala Multidisciplinar","pcd":true,"coord":[-38.574878,-3.766903]},
+      {"pav":0,"bloco":"E","id":"PAR-T-E09","rotulo":"Sala E09","nome":"Sala E09 (Bloco E - Térreo)","pcd":true,"coord":[-38.574842,-3.766922]},
+      {"pav":0,"bloco":"E","id":"PAR-T-BEBEDOURO-E","rotulo":"Bebedouro (Bloco E)","nome":"Bebedouro (Bloco E - Térreo)","pcd":true,"coord":[-38.575056,-3.766852]},
+      {"pav":0,"bloco":"F","id":"PAR-T-BANHEIROS-F","rotulo":"Banheiros / PCD (Bloco F)","nome":"Banheiros Masc / PCD / Fem (Bloco F)","pcd":true,"coord":[-38.575172,-3.766792]},
+      {"pav":0,"bloco":"F","id":"PAR-T-F01","rotulo":"F01 — Laboratório de Informática","nome":"F01 — Laboratório de Informática","pcd":true,"coord":[-38.575201,-3.766848]},
+      {"pav":0,"bloco":"F","id":"PAR-T-F02","rotulo":"F02 — Ginástica Artística — Sala de Lutas","nome":"F02 — Ginástica Artística — Sala de Lutas","pcd":true,"coord":[-38.575229,-3.766904]},
+      {"pav":0,"bloco":"F","id":"PAR-T-F03","rotulo":"F03 — Tecnologia Farmacêutica","nome":"F03 — Tecnologia Farmacêutica","pcd":true,"coord":[-38.575258,-3.76696]},
+      {"pav":0,"bloco":"F","id":"PAR-T-F04","rotulo":"F04 — Laboratório de Informática","nome":"F04 — Laboratório de Informática","pcd":true,"coord":[-38.575261,-3.767061]},
+      {"pav":0,"bloco":"E","id":"PAR-T-AUDITORIO","rotulo":"Auditório","nome":"Auditório Principal","pcd":true,"coord":[-38.57496,-3.767185]},
+      {"pav":0,"bloco":"EXTERNO","id":"PAR-T-ESTACIONAMENTO-1","rotulo":"Estacionamento 1","nome":"Estacionamento 1 — Principal","pcd":true,"coord":[-38.574342,-3.766598]},
+      {"pav":0,"bloco":"EXTERNO","id":"PAR-T-ESTACIONAMENTO-2","rotulo":"Estacionamento 2","nome":"Estacionamento 2 — Frontal","pcd":true,"coord":[-38.574769,-3.766339]},
+      {"pav":1,"bloco":"A","id":"PAR-1-ELEVADOR-SEC","rotulo":"Elevador Secretaria (1º)","nome":"Chegada Elevador PCD — Secretaria (1º Andar)","pcd":true,"coord":[-38.574579,-3.7667]},
+      {"pav":1,"bloco":"A","id":"PAR-1-ESCADA-SEC","rotulo":"Escada Secretaria (1º)","nome":"Chegada Escada — Secretaria (1º Andar)","pcd":false,"coord":[-38.57457,-3.766736]},
+      {"pav":1,"bloco":"H","id":"PAR-1-RAMPA-PCD-1","rotulo":"Rampa PCD 1 (1º)","nome":"Chegada Rampa PCD 1 (Bloco H 1º Andar)","pcd":true,"coord":[-38.574684,-3.766946]},
+      {"pav":1,"bloco":"E","id":"PAR-1-ESCADA-CENTRAL","rotulo":"Escada Central (1º)","nome":"Escada Central (1º Andar)","pcd":false,"coord":[-38.574799,-3.766981]},
+      {"pav":1,"bloco":"F","id":"PAR-1-RAMPA-F","rotulo":"Rampa NTI / Bloco F (1º)","nome":"Passagem Rampa NTI / Bloco F PCD (1º Andar)","pcd":true,"coord":[-38.575146,-3.766735]},
+      {"pav":1,"bloco":"H","id":"PAR-1-ELEVADOR-H","rotulo":"Elevador H (1º)","nome":"Elevador PCD Bloco H (1º <-> 2º Andar)","pcd":true,"coord":[-38.574877,-3.767255]},
+      {"pav":1,"bloco":"A","id":"PAR-1-SEC-ACESSO-RESTRITO","rotulo":"Acesso Restrito (1º)","nome":"Acesso Restrito (Ala Secretaria - 1º Andar)","pcd":true,"coord":[-38.574535,-3.766663]},
+      {"pav":1,"bloco":"A","id":"PAR-1-CPA","rotulo":"Comissão Própria de Avaliação (1º)","nome":"CPA — Comissão Própria de Avaliação","pcd":true,"coord":[-38.574525,-3.76669]},
+      {"pav":1,"bloco":"A","id":"PAR-1-AREA-DESCANSO","rotulo":"Área de Descanso (1º)","nome":"Área de Descanso / Mesas (Secretaria 1º)","pcd":true,"coord":[-38.574565,-3.766679]},
+      {"pav":1,"bloco":"A","id":"PAR-1-MERCADO","rotulo":"Mercado (1º)","nome":"Mercado (Ala Secretaria - 1º Andar)","pcd":true,"coord":[-38.574534,-3.766708]},
+      {"pav":1,"bloco":"A","id":"PAR-1-WC-MASC-SEC","rotulo":"WC Masc Secretaria (1º)","nome":"WC Masculino (Ala Secretaria - 1º Andar)","pcd":true,"coord":[-38.574548,-3.766736]},
+      {"pav":1,"bloco":"A","id":"PAR-1-WC-FEM-SEC","rotulo":"WC Fem Secretaria (1º)","nome":"WC Feminino (Ala Secretaria - 1º Andar)","pcd":true,"coord":[-38.574559,-3.766757]},
+      {"pav":1,"bloco":"A","id":"PAR-1-SPTI","rotulo":"SPTI — Sala Prof. T.I. (1º)","nome":"SPTI — Sala de Professores de T.I.","pcd":true,"coord":[-38.574585,-3.766761]},
+      {"pav":1,"bloco":"A","id":"PAR-1-PE","rotulo":"P.E. — Pesquisa e Extensão (1º)","nome":"P.E. — Pesquisa e Extensão","pcd":true,"coord":[-38.574571,-3.76678]},
+      {"pav":1,"bloco":"A","id":"PAR-1-COORD-EAD","rotulo":"Coordenação Polo EAD / SPTI (1º)","nome":"Coordenação Polo EAD / SPTI","pcd":true,"coord":[-38.574596,-3.766782]},
+      {"pav":1,"bloco":"H","id":"PAR-1-1H101","rotulo":"1H101 — Análise Sensorial (1º)","nome":"1H101 — Análise Sensorial","pcd":true,"coord":[-38.57469,-3.76704]},
+      {"pav":1,"bloco":"H","id":"PAR-1-2H101","rotulo":"2H101 — Práticas Dietéticas (1º)","nome":"2H101 — Práticas Dietéticas","pcd":true,"coord":[-38.574712,-3.767082]},
+      {"pav":1,"bloco":"H","id":"PAR-1-H102","rotulo":"H102 — Lab. de Anatomia Sintética (1º)","nome":"H102 — Laboratório de Anatomia Sintética","pcd":true,"coord":[-38.574741,-3.767138]},
+      {"pav":1,"bloco":"H","id":"PAR-1-H103","rotulo":"Sala H103 (1º)","nome":"Sala H103 (Bloco H - 1º Andar)","pcd":true,"coord":[-38.57477,-3.767194]},
+      {"pav":1,"bloco":"H","id":"PAR-1-BEBEDOURO-H","rotulo":"Bebedouro H (1º)","nome":"Bebedouro (Bloco H - 1º Andar)","pcd":true,"coord":[-38.574831,-3.767314]},
+      {"pav":1,"bloco":"H","id":"PAR-1-WC-FEM-H","rotulo":"WC Fem H (1º)","nome":"WC Feminino (Bloco H - 1º Andar)","pcd":true,"coord":[-38.574848,-3.767198]},
+      {"pav":1,"bloco":"H","id":"PAR-1-WC-PCD-FEM-H","rotulo":"WC PCD Fem H (1º)","nome":"WC PCD Feminino (Bloco H - 1º Andar)","pcd":true,"coord":[-38.574862,-3.767227]},
+      {"pav":1,"bloco":"H","id":"PAR-1-WC-PCD-MASC-H","rotulo":"WC PCD Masc H (1º)","nome":"WC PCD Masculino (Bloco H - 1º Andar)","pcd":true,"coord":[-38.574891,-3.767283]},
+      {"pav":1,"bloco":"H","id":"PAR-1-WC-MASC-H","rotulo":"WC Masc H (1º)","nome":"WC Masculino (Bloco H - 1º Andar)","pcd":true,"coord":[-38.574905,-3.767311]},
+      {"pav":1,"bloco":"H","id":"PAR-1-WC-MASC-TORRE","rotulo":"WC Masc / Bebedouro (1º)","nome":"Banheiro Masculino & Bebedouro (Torre 1º)","pcd":true,"coord":[-38.57479,-3.766958]},
+      {"pav":1,"bloco":"H","id":"PAR-1-WC-FEM-TORRE","rotulo":"WC Fem (1º)","nome":"Banheiro Feminino (Torre 1º)","pcd":true,"coord":[-38.574815,-3.767007]},
+      {"pav":1,"bloco":"E","id":"PAR-1-E101","rotulo":"Sala E101 (1º)","nome":"Sala E101 (Bloco E - 1º Andar)","pcd":true,"coord":[-38.575072,-3.766883]},
+      {"pav":1,"bloco":"E","id":"PAR-1-E102","rotulo":"Sala E102 (1º)","nome":"Sala E102 (Bloco E - 1º Andar)","pcd":true,"coord":[-38.574922,-3.766961]},
+      {"pav":1,"bloco":"E","id":"PAR-1-E103","rotulo":"Sala E103 (1º)","nome":"Sala E103 (Bloco E - 1º Andar)","pcd":true,"coord":[-38.574979,-3.766851]},
+      {"pav":1,"bloco":"E","id":"PAR-1-E104","rotulo":"Sala E104 (1º)","nome":"Sala E104 (Bloco E - 1º Andar)","pcd":true,"coord":[-38.574859,-3.766913]},
+      {"pav":1,"bloco":"F","id":"PAR-1-F101","rotulo":"F101 — Laboratório de Informática (1º)","nome":"F101 — Laboratório de Informática","pcd":true,"coord":[-38.575186,-3.76682]},
+      {"pav":1,"bloco":"F","id":"PAR-1-F102","rotulo":"F102 — Laboratório de Informática (1º)","nome":"F102 — Laboratório de Informática","pcd":true,"coord":[-38.575208,-3.766862]},
+      {"pav":1,"bloco":"F","id":"PAR-1-F103","rotulo":"F103 — Habilidades Fisioterapêuticas (1º)","nome":"F103 — Habilidades Fisioterapêuticas","pcd":true,"coord":[-38.575229,-3.766904]},
+      {"pav":1,"bloco":"F","id":"PAR-1-F104","rotulo":"Sala F104 (1º)","nome":"Sala F104 (Bloco F - 1º Andar)","pcd":true,"coord":[-38.575251,-3.766946]},
+      {"pav":1,"bloco":"F","id":"PAR-1-F105","rotulo":"Sala F105 (1º)","nome":"Sala F105 (Bloco F - 1º Andar)","pcd":true,"coord":[-38.575273,-3.766988]},
+      {"pav":1,"bloco":"F","id":"PAR-1-F106","rotulo":"Sala F106 (1º)","nome":"Sala F106 (Bloco F - 1º Andar)","pcd":true,"coord":[-38.575261,-3.767061]},
+      {"pav":2,"bloco":"E","id":"PAR-2-ESCADA-CENTRAL","rotulo":"Escada Central (2º)","nome":"Escada Central (2º Andar)","pcd":false,"coord":[-38.574796,-3.76698]},
+      {"pav":2,"bloco":"F","id":"PAR-2-RAMPA-F","rotulo":"Rampa NTI / Bloco F (2º)","nome":"Chegada Rampa NTI / Bloco F PCD (2º Andar)","pcd":true,"coord":[-38.575149,-3.766734]},
+      {"pav":2,"bloco":"H","id":"PAR-2-ELEVADOR-H","rotulo":"Elevador H (2º)","nome":"Elevador PCD Bloco H (2º <-> 1º Andar)","pcd":true,"coord":[-38.57488,-3.767254]},
+      {"pav":2,"bloco":"H","id":"PAR-2-H201","rotulo":"Sala H201 (2º)","nome":"Sala H201 (Bloco H - 2º Andar)","pcd":true,"coord":[-38.57469,-3.76704]},
+      {"pav":2,"bloco":"H","id":"PAR-2-H202","rotulo":"Sala H202 (2º)","nome":"Sala H202 (Bloco H - 2º Andar)","pcd":true,"coord":[-38.574716,-3.767089]},
+      {"pav":2,"bloco":"H","id":"PAR-2-H203","rotulo":"Sala H203 (2º)","nome":"Sala H203 (Bloco H - 2º Andar)","pcd":true,"coord":[-38.574741,-3.767138]},
+      {"pav":2,"bloco":"H","id":"PAR-2-H204","rotulo":"Sala H204 (2º)","nome":"Sala H204 (Bloco H - 2º Andar)","pcd":true,"coord":[-38.574766,-3.767187]},
+      {"pav":2,"bloco":"H","id":"PAR-2-H205","rotulo":"Sala H205 (2º)","nome":"Sala H205 (Bloco H - 2º Andar)","pcd":true,"coord":[-38.574791,-3.767236]},
+      {"pav":2,"bloco":"H","id":"PAR-2-BEBEDOURO-H","rotulo":"Bebedouro H (2º)","nome":"Bebedouro (Bloco H - 2º Andar)","pcd":true,"coord":[-38.574831,-3.767314]},
+      {"pav":2,"bloco":"H","id":"PAR-2-WC-FEM-H","rotulo":"WC Fem H (2º)","nome":"WC Feminino (Bloco H - 2º Andar)","pcd":true,"coord":[-38.574848,-3.767198]},
+      {"pav":2,"bloco":"H","id":"PAR-2-WC-PCD-FEM-H","rotulo":"WC PCD Fem H (2º)","nome":"WC PCD Feminino (Bloco H - 2º Andar)","pcd":true,"coord":[-38.574862,-3.767227]},
+      {"pav":2,"bloco":"H","id":"PAR-2-WC-PCD-MASC-H","rotulo":"WC PCD Masc H (2º)","nome":"WC PCD Masculino (Bloco H - 2º Andar)","pcd":true,"coord":[-38.574891,-3.767283]},
+      {"pav":2,"bloco":"H","id":"PAR-2-WC-MASC-H","rotulo":"WC Masc H (2º)","nome":"WC Masculino (Bloco H - 2º Andar)","pcd":true,"coord":[-38.574905,-3.767311]},
+      {"pav":2,"bloco":"H","id":"PAR-2-WC-MASC-TORRE","rotulo":"WC Masc / Bebedouro (2º)","nome":"Banheiro Masculino & Bebedouro (Torre 2º)","pcd":true,"coord":[-38.57479,-3.766958]},
+      {"pav":2,"bloco":"H","id":"PAR-2-WC-FEM-TORRE","rotulo":"WC Fem (2º)","nome":"Banheiro Feminino (Torre 2º)","pcd":true,"coord":[-38.574815,-3.767007]},
+      {"pav":2,"bloco":"E","id":"PAR-2-E201","rotulo":"Sala E201 (2º)","nome":"Sala E201 (Bloco E - 2º Andar)","pcd":true,"coord":[-38.575072,-3.766883]},
+      {"pav":2,"bloco":"E","id":"PAR-2-E202","rotulo":"Sala E202 (2º)","nome":"Sala E202 (Bloco E - 2º Andar)","pcd":true,"coord":[-38.57502,-3.76691]},
+      {"pav":2,"bloco":"E","id":"PAR-2-E203","rotulo":"Sala E203 (2º)","nome":"Sala E203 (Bloco E - 2º Andar)","pcd":true,"coord":[-38.574969,-3.766936]},
+      {"pav":2,"bloco":"E","id":"PAR-2-E204","rotulo":"Sala E204 (2º)","nome":"Sala E204 (Bloco E - 2º Andar)","pcd":true,"coord":[-38.574917,-3.766963]},
+      {"pav":2,"bloco":"E","id":"PAR-2-E205","rotulo":"Sala E205 (2º)","nome":"Sala E205 (Bloco E - 2º Andar)","pcd":true,"coord":[-38.575005,-3.766838]},
+      {"pav":2,"bloco":"E","id":"PAR-2-E206","rotulo":"Sala E206 (2º)","nome":"Sala E206 (Bloco E - 2º Andar)","pcd":true,"coord":[-38.574947,-3.766868]},
+      {"pav":2,"bloco":"E","id":"PAR-2-E207-II","rotulo":"Sala E207 (II) (2º)","nome":"Sala E207-II (Bloco E - 2º Andar)","pcd":true,"coord":[-38.574885,-3.7669]},
+      {"pav":2,"bloco":"E","id":"PAR-2-E207-I","rotulo":"Sala E207 (I) (2º)","nome":"Sala E207-I (Bloco E - 2º Andar)","pcd":true,"coord":[-38.574838,-3.766924]},
+      {"pav":2,"bloco":"F","id":"PAR-2-F201","rotulo":"Sala F201 (2º)","nome":"Sala F201 (Bloco F - 2º Andar)","pcd":true,"coord":[-38.575186,-3.76682]},
+      {"pav":2,"bloco":"F","id":"PAR-2-F202","rotulo":"Sala F202 (2º)","nome":"Sala F202 (Bloco F - 2º Andar)","pcd":true,"coord":[-38.575208,-3.766862]},
+      {"pav":2,"bloco":"F","id":"PAR-2-F203","rotulo":"Sala F203 (2º)","nome":"Sala F203 (Bloco F - 2º Andar)","pcd":true,"coord":[-38.575229,-3.766904]},
+      {"pav":2,"bloco":"F","id":"PAR-2-F204","rotulo":"Sala F204 (2º)","nome":"Sala F204 (Bloco F - 2º Andar)","pcd":true,"coord":[-38.575251,-3.766946]},
+      {"pav":2,"bloco":"F","id":"PAR-2-F205","rotulo":"Sala F205 (2º)","nome":"Sala F205 (Bloco F - 2º Andar)","pcd":true,"coord":[-38.575273,-3.766988]},
+      {"pav":2,"bloco":"F","id":"PAR-2-F206","rotulo":"Sala F206 (2º)","nome":"Sala F206 (Bloco F - 2º Andar)","pcd":true,"coord":[-38.575261,-3.767061]}
+    ];
+
+    const NOMES_ANDAR = {
+      0: 'Térreo (0)',
+      1: '1º Andar (1)',
+      2: '2º Andar (2)',
+    };
+
+    let filtroPavimento = 'all';
+    let termoBusca = '';
+
+    const tbody = document.getElementById('roomsTableBody');
+    const searchInput = document.getElementById('roomSearchInput');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    function renderizarTabela() {
+      const termo = termoBusca.trim().toLowerCase();
+      const filtrados = CATALOGO_SALAS_V3.filter((item) => {
+        const matchPav = filtroPavimento === 'all' || String(item.pav) === filtroPavimento;
+        if (!matchPav) return false;
+        if (!termo) return true;
+        return (
+          item.id.toLowerCase().includes(termo) ||
+          item.rotulo.toLowerCase().includes(termo) ||
+          item.nome.toLowerCase().includes(termo) ||
+          String(item.bloco).toLowerCase().includes(termo)
+        );
+      });
+
+      tbody.innerHTML = filtrados
+        .map((item) => {
+          const tagPcd = item.pcd
+            ? '<span class="tag-pcd-ok">Acessível PCD</span>'
+            : '<span class="tag-pcd-no">Escada (Não-PCD)</span>';
+          return `
+            <tr>
+              <td><strong>${NOMES_ANDAR[item.pav]}</strong></td>
+              <td><strong>${item.bloco}</strong></td>
+              <td class="mono">${item.id}</td>
+              <td><strong>${item.rotulo}</strong></td>
+              <td>${tagPcd}</td>
+              <td class="mono">[${item.coord[0]}, ${item.coord[1]}]</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        filtroPavimento = btn.getAttribute('data-pav');
+        renderizarTabela();
+      });
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      termoBusca = e.target.value;
+      renderizarTabela();
+    });
+
+    // Alternância Light / Dark com Ícone Sol e Lua
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    themeToggleBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const atual = root.getAttribute('data-theme');
+      root.setAttribute('data-theme', atual === 'light' ? 'dark' : 'light');
+    });
+
+    // Botões de Copiar Código
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const targetId = btn.getAttribute('data-copy-target');
+        const codeEl = document.getElementById(targetId);
+        if (!codeEl) return;
+        await navigator.clipboard.writeText(codeEl.innerText);
+        const original = btn.innerText;
+        btn.innerText = 'Copiado!';
+        setTimeout(() => {
+          btn.innerText = original;
+        }, 1800);
+      });
+    });
+
+    renderizarTabela();
+  </script>
+</body>
+</html>
