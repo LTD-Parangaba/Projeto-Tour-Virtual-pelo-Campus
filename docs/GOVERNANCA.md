@@ -49,13 +49,13 @@ O quadro no **GitHub Projects** organiza o trabalho em 4 visões complementares:
 
 ### 3.1. Visão 1: Backlog Geral (Priorização MoSCoW)
 
-| Coluna                               | Critério                                                                                                         |
-| :----------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
-| **`📥 Backlog (Inbox)`**             | Ideias e demandas recém-registradas aguardando refinamento.                                                      |
-| **`🔴 Must Have (Essencial)`**       | Requisitos críticos do produto (roteamento multiandar, filtro PCD, leitura de QR Code via URL, plantas GeoJSON). |
-| **`🟡 Should Have (Importante)`**    | Recursos de alto impacto que não bloqueiam o ciclo atual (modo texto de emergência, polimentos visuais).         |
-| **`🟢 Could Have (Desejável)`**      | Melhorias complementares implementadas conforme disponibilidade (transições e animações avançadas).              |
-| **`⚪ Won't Have (Fora de Escopo)`** | Demandas descartadas para a V1 (ex.: modelagem 3D pesada, geolocalização por GPS indoor).                        |
+| Coluna                               | Critério                                                                                                                                                          |
+| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`📥 Backlog (Inbox)`**             | Ideias e demandas recém-registradas aguardando refinamento.                                                                                                       |
+| **`🔴 Must Have (Essencial)`**       | Requisitos críticos do produto (roteamento multiandar, filtro PCD, leitura de QR Code via URL, plantas GeoJSON).                                                  |
+| **`🟡 Should Have (Importante)`**    | Recursos de alto impacto que não bloqueiam o ciclo atual (GPS Híbrido Offline-First, voz nativa `speechSynthesis`, modo texto de emergência, polimentos visuais). |
+| **`🟢 Could Have (Desejável)`**      | Melhorias complementares implementadas conforme disponibilidade (transições e animações avançadas).                                                               |
+| **`⚪ Won't Have (Fora de Escopo)`** | Demandas descartadas para a V1 (ex.: modelagem 3D pesada, GPS puro indoor sem âncora, beacons BLE).                                                               |
 
 ### 3.2. Visão 2: Execução da Sprint Atual
 
@@ -131,3 +131,4 @@ Agrupamento por frente (`apps/web`, dados GeoJSON/esqueléticos dos polos, infra
 - 🗺️ **Linha do Tempo & Milestones:** [`ROADMAP.md`](../ROADMAP.md)
 - 🛠️ **Guia de Contribuição & Execução:** [`CONTRIBUTING.md`](../CONTRIBUTING.md)
 - 📐 **Pesquisa & Modelagem Matemática:** [`docs/pesquisa/PESQUISA.md`](./pesquisa/PESQUISA.md)
+- 🏛️ **Decisão Arquitetural Pós-MVP:** [`docs/adr/0001-gps-hibrido-offline-pwa-e-voz-acessivel.md`](./adr/0001-gps-hibrido-offline-pwa-e-voz-acessivel.md) e [`SPEC Pós-MVP`](./SPEC_POS_MVP_GPS_PWA_ACESSIBILIDADE.html)
