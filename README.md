@@ -34,12 +34,12 @@ No início de cada semestre letivo, calouros, visitantes e pessoas com deficiên
 
 ### Pilares de Engenharia sob Restrições de Campus
 
-| Pilar                         | Decisão Técnica                                       | Justificativa Prática                                                                                                              |
-| :---------------------------- | :---------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| **Ancoragem sem GPS**         | **QR Codes físicos estáticos** em pontos estratégicos | O GPS sofre atenuação severa em estruturas de concreto e alvenaria (erro de 30m a 50m).                                            |
-| **Zero Fricção na Origem**    | Captura via **Query String** (`URLSearchParams`)      | Ao ler o QR Code (`?polo=parangaba&origem=...`), o ponto de partida é preenchido sem login, app nativo ou permissões de sensores.  |
-| **Resiliência a Rede Fraca**  | **GeoJSON estático (Cenário B)** no cliente           | Elimina consultas em tempo real ao banco de dados durante o trajeto, garantindo resposta rápida em áreas de sombra de Wi-Fi/3G.    |
-| **Acessibilidade Mandatória** | **Grafo ponderado + Filtro PCD**                      | O cálculo de menor caminho (Dijkstra) permite alternar instantaneamente para rotas livres de escadas (apenas elevadores e rampas). |
+| Pilar                            | Decisão Técnica                                                                                                        | Justificativa Prática                                                                                                                                                |
+| :------------------------------- | :--------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ancoragem Híbrida (QR + GPS)** | **QR Codes físicos** + **GPS Híbrido** (Pós-MVP, [ADR-0001](docs/adr/0001-gps-hibrido-offline-pwa-e-voz-acessivel.md)) | Em áreas fechadas de concreto o GPS oscila 15–50 m e não detecta andar (`Z`); o GPS Híbrido atua ao ar livre e entrega ao QR Code/seleção manual em blocos internos. |
+| **Zero Fricção na Origem**       | Captura via **Query String** (`URLSearchParams`)                                                                       | Ao ler o QR Code (`?polo=parangaba&origem=...`), o ponto de partida é preenchido sem login, app nativo ou permissões de sensores.                                    |
+| **Resiliência a Rede Fraca**     | **GeoJSON estático (Cenário B)** no cliente                                                                            | Elimina consultas em tempo real ao banco de dados durante o trajeto, garantindo resposta rápida em áreas de sombra de Wi-Fi/3G.                                      |
+| **Acessibilidade Mandatória**    | **Grafo ponderado + Filtro PCD**                                                                                       | O cálculo de menor caminho (Dijkstra) permite alternar instantaneamente para rotas livres de escadas (apenas elevadores e rampas).                                   |
 
 ---
 
@@ -176,9 +176,11 @@ Principais decisões técnicas que sustentam o funcionamento real do **Tour Virt
 
 ## 📚 Mapa de Navegação da Documentação
 
-| Documento                                                    | Eixo               | Responsabilidade                                                                    |
-| :----------------------------------------------------------- | :----------------- | :---------------------------------------------------------------------------------- |
-| [**`ROADMAP.md`**](ROADMAP.md)                               | 📅 Linha do Tempo  | Planejamento das Fases 0 a 5, rituais semanais e os 5 GitHub Milestones.            |
-| [**`CONTRIBUTING.md`**](CONTRIBUTING.md)                     | 🛠️ Onboarding      | Guia de ambiente (Docker/Bun), fluxo de branches, Conventional Commits e PRs.       |
-| [**`docs/GOVERNANCA.md`**](docs/GOVERNANCA.md)               | 📋 Governança Ágil | Matriz de frentes, rituais, Kanban Multi-Views (MoSCoW), DoR/DoD e riscos.          |
-| [**`docs/pesquisa/PESQUISA.md`**](docs/pesquisa/PESQUISA.md) | 📐 Modelagem       | Formalização matemática do grafo $G=(V, E, w)$, subgrafo PCD e análise do Dijkstra. |
+| Documento                                                                                                                  | Eixo               | Responsabilidade                                                                    |
+| :------------------------------------------------------------------------------------------------------------------------- | :----------------- | :---------------------------------------------------------------------------------- |
+| [**`ROADMAP.md`**](ROADMAP.md)                                                                                             | 📅 Linha do Tempo  | Planejamento das Fases 0 a 5, rituais semanais e os 5 GitHub Milestones.            |
+| [**`CONTRIBUTING.md`**](CONTRIBUTING.md)                                                                                   | 🛠️ Onboarding      | Guia de ambiente (Docker/Bun), fluxo de branches, Conventional Commits e PRs.       |
+| [**`docs/GOVERNANCA.md`**](docs/GOVERNANCA.md)                                                                             | 📋 Governança Ágil | Matriz de frentes, rituais, Kanban Multi-Views (MoSCoW), DoR/DoD e riscos.          |
+| [**`docs/pesquisa/PESQUISA.md`**](docs/pesquisa/PESQUISA.md)                                                               | 📐 Modelagem       | Formalização matemática do grafo $G=(V, E, w)$, subgrafo PCD e análise do Dijkstra. |
+| [**`docs/adr/0001-gps-hibrido-offline-pwa-e-voz-acessivel.md`**](docs/adr/0001-gps-hibrido-offline-pwa-e-voz-acessivel.md) | 🏛️ ADR-0001        | Decisão definitiva Pós-MVP: GPS Híbrido Offline-First, PWA e Voz acessível.         |
+| [**`docs/SPEC_POS_MVP_GPS_PWA_ACESSIBILIDADE.html`**](docs/SPEC_POS_MVP_GPS_PWA_ACESSIBILIDADE.html)                       | 📋 SPEC Pós-MVP    | Especificação visual executiva de impacto, arquitetura e plano em 3 ondas.          |

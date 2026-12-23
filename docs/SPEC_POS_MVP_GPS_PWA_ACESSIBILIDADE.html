@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPEC Conceito Geral Pós-MVP: GPS Híbrido, PWA e Voz - LTD Estácio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root[data-theme="dark"] {
+      --bg-base: #0a0b10;
+      --bg-surface: #131622;
+      --bg-elevated: #1a1f2f;
+      --bg-soft: rgba(255, 255, 255, 0.03);
+      --text-primary: #f8fafc;
+      --text-secondary: rgba(255, 250, 250, 0.95);
+      --text-muted: rgba(255, 250, 250, 0.82);
+      --brand-teal: #39bfa3;
+      --brand-teal-soft: rgba(57, 191, 163, 0.14);
+      --brand-blue: #38bdf8;
+      --brand-blue-soft: rgba(56, 189, 248, 0.14);
+      --status-ok: #34d399;
+      --status-ok-bg: rgba(16, 185, 129, 0.15);
+      --status-warn: #fbbf24;
+      --status-warn-bg: rgba(245, 158, 11, 0.15);
+      --status-danger: #f87171;
+      --status-danger-bg: rgba(239, 68, 68, 0.15);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --grid-line: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    :root[data-theme="light"] {
+      --bg-base: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-soft: rgba(15, 23, 42, 0.025);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --brand-teal: #0d9488;
+      --brand-teal-soft: rgba(13, 148, 136, 0.11);
+      --brand-blue: #0284c7;
+      --brand-blue-soft: #e0f2fe;
+      --status-ok: #047857;
+      --status-ok-bg: #d1fae5;
+      --status-warn: #b45309;
+      --status-warn-bg: #fef3c7;
+      --status-danger: #b91c1c;
+      --status-danger-bg: #fee2e2;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --grid-line: rgba(15, 23, 42, 0.1);
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.62;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Topbar responsiva com navegacao rolavel no mobile */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, var(--brand-teal), var(--brand-blue));
+      flex-shrink: 0;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-link:hover {
+      border-color: var(--brand-teal);
+      color: var(--brand-teal);
+      transform: translateY(-1px);
+    }
+
+    .theme-icon-btn {
+      cursor: pointer;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .theme-icon-btn:hover {
+      border-color: var(--brand-blue);
+      transform: scale(1.04);
+    }
+
+    .theme-icon-btn svg { width: 19px; height: 19px; }
+
+    :root[data-theme="light"] .icon-sun { display: none; }
+    :root[data-theme="light"] .icon-moon { display: block; }
+    :root[data-theme="dark"] .icon-sun { display: block; }
+    :root[data-theme="dark"] .icon-moon { display: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 22px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Hero / Abertura */
+    .hero-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--brand-teal);
+      border-radius: 18px;
+      padding: clamp(20px, 3vw, 34px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .doc-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-teal);
+      background: var(--brand-teal-soft);
+      border: 1px solid rgba(57, 191, 163, 0.32);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.55rem, 1.25rem + 1.4vw, 2.3rem);
+      line-height: 1.18;
+      margin-bottom: 10px;
+    }
+
+    .hero-summary {
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 1rem;
+      max-width: 76ch;
+      margin-bottom: 20px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--brand-blue);
+    }
+
+    .kpi-card.accent-teal::after { background: var(--brand-teal); }
+    .kpi-card.accent-warn::after { background: var(--status-warn); }
+
+    .kpi-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .kpi-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Paineis de Graficos Modernos */
+    .chart-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .chart-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Secoes com separacao visual forte */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: clamp(18px, 2.8vw, 28px);
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .section-bridge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--brand-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--brand-teal-soft), var(--brand-blue-soft));
+      border: 1px solid var(--border-subtle);
+      color: var(--brand-teal);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .section-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.04rem;
+      margin: 18px 0 8px;
+      color: var(--text-primary);
+    }
+
+    p {
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 0.96rem;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      background: var(--brand-teal-soft);
+      color: var(--brand-teal);
+      padding: 2px 6px;
+      border-radius: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .subcard {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .subcard.highlight-ok { border-top: 3px solid var(--status-ok); }
+    .subcard.highlight-warn { border-top: 3px solid var(--status-warn); }
+    .subcard.highlight-blue { border-top: 3px solid var(--brand-blue); }
+    .subcard.highlight-danger { border-top: 3px solid var(--status-danger); }
+
+    .subcard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .subcard-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--status-ok-bg); color: var(--status-ok); }
+    .badge-warn { background: var(--status-warn-bg); color: var(--status-warn); }
+    .badge-danger { background: var(--status-danger-bg); color: var(--status-danger); }
+    .badge-blue { background: var(--brand-blue-soft); color: var(--brand-blue); }
+
+    ul.clean-list, ol.clean-list {
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.92rem;
+    }
+
+    .callout {
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border: 1px solid var(--border-subtle);
+      border-left-width: 4px;
+      background: var(--bg-soft);
+    }
+
+    .callout-warn { border-left-color: var(--status-warn); }
+    .callout-ok { border-left-color: var(--status-ok); }
+    .callout-blue { border-left-color: var(--brand-blue); }
+
+    .callout-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 580px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 0.84rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Fluxo passo a passo conectado */
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .flow-step {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--brand-blue);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .flow-step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--brand-blue);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .flow-step strong {
+      display: block;
+      font-size: 0.93rem;
+      margin-bottom: 5px;
+      color: var(--text-primary);
+    }
+
+    .flow-step p {
+      font-size: 0.86rem;
+      margin: 0;
+    }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .checklist li {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--brand-teal);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner { padding: 10px 14px; flex-wrap: wrap; }
+      .brand-title { font-size: 0.92rem; }
+      .nav-bar { order: 3; width: 100%; padding-top: 4px; border-top: 1px solid var(--border-subtle); }
+      .container { padding: 14px 12px 44px; gap: 20px; }
+    }
+
+    @media print {
+      .topbar { position: static; }
+      .nav-bar, .theme-icon-btn { display: none; }
+      .section-card, .hero-block { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">
+        <span class="brand-dot"></span>
+        <span>SPEC Geral Pós-MVP: GPS, PWA e Voz</span>
+      </div>
+
+      <nav class="nav-bar" aria-label="Navegação da especificação">
+        <a href="#atual" class="nav-link">1. Estado Atual</a>
+        <a href="#conceito" class="nav-link">2. Conceito Offline</a>
+        <a href="#delta" class="nav-link">3. Modificar vs. Criar</a>
+        <a href="#dinamica" class="nav-link">4. Fluxo GPS + Voz</a>
+        <a href="#execucao" class="nav-link">5. Execução e Equipe</a>
+      </nav>
+
+      <button
+        type="button"
+        class="theme-icon-btn"
+        id="themeToggleBtn"
+        aria-label="Alternar entre modo claro e escuro"
+        title="Alternar tema Claro / Escuro"
+      >
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        </svg>
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ABERTURA: NOME CURTO + NUMEROS + GRAFICO MODERNIZADO -->
+    <section class="hero-block">
+      <span class="doc-tag">SPEC GERAL PÓS-MVP | GPS OFFLINE + PWA + ACESSIBILIDADE POR VOZ</span>
+      <h1>Plano Técnico de Evolução Pós-MVP</h1>
+      <p class="hero-summary">
+        Documento de arquitetura e impacto para viabilizar GPS funcional sem internet e sem API externa, mantendo o andamento do Via Corpvs, o redesenho GeoLibre e a evolução do Frontend até 07/02/2027.
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card accent-teal">
+          <div class="kpi-value">508 KB</div>
+          <div class="kpi-label">Total de mapas e grafos locais em <code>/data/</code> (100% cacheável via PWA)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">0 APIs</div>
+          <div class="kpi-label">GPS, corte da rota e recálculo Dijkstra (&lt; 2 ms) rodam no celular</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">135 x 155 m</div>
+          <div class="kpi-label">Área do Campus Parangaba em 3 pisos já projetados em <code>EPSG:4326</code></div>
+        </div>
+        <div class="kpi-card accent-warn">
+          <div class="kpi-value">85%</div>
+          <div class="kpi-label">Confiança geográfica atual (15% pendente de aferição nos corredores)</div>
+        </div>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-header">
+          <span class="chart-title">Margem de Erro Real vs. Limite Útil de Corredor (~10 m)</span>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#39bfa3;"></span>Viável direto</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>Modelo Híbrido (Proposta)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#f87171;"></span>Falha física em concreto</span>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 780 220" width="100%" role="img" aria-label="Gráfico comparando margem de erro em metros entre GPS aberto, GPS indoor e modelo híbrido">
+          <defs>
+            <linearGradient id="gradTeal" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0d9488" />
+              <stop offset="100%" stop-color="#39bfa3" />
+            </linearGradient>
+            <linearGradient id="gradBlue" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0284c7" />
+              <stop offset="100%" stop-color="#38bdf8" />
+            </linearGradient>
+            <linearGradient id="gradDanger" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#dc2626" />
+              <stop offset="100%" stop-color="#f87171" />
+            </linearGradient>
+          </defs>
+
+          <style>
+            .c-axis { stroke: var(--grid-line); stroke-width: 1; }
+            .c-txt { font-family: Inter, sans-serif; font-size: 12px; fill: var(--text-secondary); }
+            .c-mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--text-primary); font-weight: 600; }
+            .c-tick { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: var(--text-muted); }
+          </style>
+
+          <!-- Linhas de grade (escala 0m a 50m -> x=255 a x=705, 9px/m) -->
+          <line x1="255" y1="16" x2="255" y2="176" class="c-axis" />
+          <line x1="345" y1="16" x2="345" y2="176" class="c-axis" />
+          <line x1="480" y1="16" x2="480" y2="176" class="c-axis" />
+          <line x1="705" y1="16" x2="705" y2="176" class="c-axis" />
+
+          <text x="255" y="194" text-anchor="middle" class="c-tick">0 m</text>
+          <text x="345" y="194" text-anchor="middle" class="c-tick">10 m</text>
+          <text x="480" y="194" text-anchor="middle" class="c-tick">25 m</text>
+          <text x="705" y="194" text-anchor="middle" class="c-tick">50 m</text>
+
+          <!-- Barra 1: Âncora QR -->
+          <text x="8" y="42" class="c-txt">Âncora QR Code na parede</text>
+          <rect x="255" y="25" width="14" height="24" rx="6" fill="url(#gradTeal)" />
+          <text x="278" y="41" class="c-mono">&lt; 1 m</text>
+
+          <!-- Barra 2: GPS Área Aberta -->
+          <text x="8" y="84" class="c-txt">GPS Área Aberta (Pátio / Portaria)</text>
+          <rect x="255" y="67" width="72" height="24" rx="6" fill="url(#gradTeal)" />
+          <text x="336" y="83" class="c-mono">3 a 8 m</text>
+
+          <!-- Barra 3: GPS Híbrido -->
+          <text x="8" y="126" class="c-txt">GPS Híbrido + Filtro + Snapping</text>
+          <rect x="255" y="109" width="90" height="24" rx="6" fill="url(#gradBlue)" />
+          <text x="354" y="125" class="c-mono">3 a 10 m</text>
+
+          <!-- Barra 4: GPS Puro Indoor -->
+          <text x="8" y="168" class="c-txt">GPS Puro em Bloco Fechado (D / H)</text>
+          <rect x="255" y="151" width="420" height="24" rx="6" fill="url(#gradDanger)" />
+          <text x="682" y="167" class="c-mono">15 a 50 m</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 1: ESTADO ATUAL -->
+    <section id="atual" class="section-card">
+      <span class="section-bridge">Ponto de partida na branch main</span>
+      <div class="section-head">
+        <h2><span class="step-badge">1</span> Estado Atual: O que já temos funcionando</h2>
+        <span class="section-tag">Baseline Auditada</span>
+      </div>
+
+      <p>
+        Antes de alterar o escopo, este é o retrato fiel do que já está pronto no repositório e das frentes em andamento:
+      </p>
+
+      <div class="grid-3">
+        <div class="subcard highlight-ok">
+          <div class="subcard-head">
+            <span class="subcard-title">Núcleo e Dados Offline</span>
+            <span class="badge badge-ok">Pronto</span>
+          </div>
+          <ul class="clean-list">
+            <li>Plantas em <code>EPSG:4326</code> convertidas para OpenLayers (<code>EPSG:3857</code>) em <code>apps/web/src/main.js</code>.</li>
+            <li>Motor <code>packages/core/dijkstra.js</code> multi-andar com bloqueio estrito de escadas para PCD.</li>
+            <li>42 testes unitários e de contrato passando em <code>bun run check</code>.</li>
+          </ul>
+        </div>
+
+        <div class="subcard highlight-blue">
+          <div class="subcard-head">
+            <span class="subcard-title">Frentes Paralelas Ativas</span>
+            <span class="badge badge-blue">Em Curso</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Via Corpvs:</strong> adequação estrutural e mapeamento em progresso.</li>
+            <li><strong>GeoLibre (Yuri):</strong> reformulação visual para destacar corredores, quinas e entradas.</li>
+            <li><strong>Frontend (Victor):</strong> aprimoramento contínuo de UI, mapa e fluxo multi-etapas.</li>
+          </ul>
+        </div>
+
+        <div class="subcard highlight-warn">
+          <div class="subcard-head">
+            <span class="subcard-title">Trava Atual no Repositório</span>
+            <span class="badge badge-warn">Atenção</span>
+          </div>
+          <ul class="clean-list">
+            <li><code>tests/architecture-contracts.test.js</code> bloqueia qualquer uso de <code>navigator.geolocation</code> hoje.</li>
+            <li>Ainda não há Service Worker (PWA) para segurar o carregamento em áreas sem Wi-Fi.</li>
+            <li><code>ROADMAP.md</code> e <code>GOVERNANCA.md</code> listam GPS indoor como descartado.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: CONCEITO OFFLINE E ESCOPO -->
+    <section id="conceito" class="section-card">
+      <span class="section-bridge">Do estado atual para a solução viável</span>
+      <div class="section-head">
+        <h2><span class="step-badge">2</span> Conceito Geral: GPS Offline sem API Online</h2>
+        <span class="section-tag">Decisão Arquitetural</span>
+      </div>
+
+      <div class="callout callout-ok">
+        <div class="callout-title">Resposta direta: o projeto NÃO vira online e NÃO precisa de API</div>
+        <p style="margin:0;">
+          O navegador lê latitude, longitude e margem de erro (<code>accuracy</code>) direto do chip do celular via <code>navigator.geolocation.watchPosition</code>. Como os mapas (306 KB) e o grafo (130 KB) já ficam no navegador, todo o cálculo roda localmente sem servidor, WebSocket ou custo de API.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="subcard highlight-danger">
+          <div class="subcard-head">
+            <span class="subcard-title">GPS Puro Indoor</span>
+            <span class="badge badge-danger">Descartado</span>
+          </div>
+          <p style="margin:0;">Navegador não detecta andar (<code>Z</code>). Em blocos de concreto o erro sobe para 15 a 50 m e joga o usuário na sala errada, criando risco em rotas PCD.</p>
+        </div>
+
+        <div class="subcard highlight-ok">
+          <div class="subcard-head">
+            <span class="subcard-title">GPS Híbrido Assistido</span>
+            <span class="badge badge-ok">Adotado</span>
+          </div>
+          <p style="margin:0;">Guia com fluidez em áreas abertas (portaria, pátio, estacionamento). Ao entrar em bloco fechado, congela no último ponto seguro e passa a vez ao QR Code e etapas manuais.</p>
+        </div>
+
+        <div class="subcard highlight-warn">
+          <div class="subcard-head">
+            <span class="subcard-title">Voz Nativa Offline</span>
+            <span class="badge badge-warn">Complemento</span>
+          </div>
+          <p style="margin:0;">Usa <code>window.speechSynthesis</code> (<code>pt-BR</code>) nativa do sistema operacional, sem API de voz paga nem internet, apoiada por regiões <code>aria-live</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: O QUE MODIFICA VS O QUE ACRESCENTA -->
+    <section id="delta" class="section-card">
+      <span class="section-bridge">Impacto direto no código, dados e testes</span>
+      <div class="section-head">
+        <h2><span class="step-badge">3</span> O que Será Modificado vs. O que Será Acrescentado</h2>
+        <span class="section-tag">Delta Técnico Obrigatório</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard highlight-warn">
+          <div class="subcard-head">
+            <span class="subcard-title">Modificado Obrigatoriamente</span>
+            <span class="badge badge-warn">Ajustes na Base Atual</span>
+          </div>
+          <ul class="clean-list">
+            <li><code>tests/architecture-contracts.test.js</code>: liberar <code>navigator.geolocation</code> apenas no adaptador autorizado em <code>apps/web/</code>, mantendo <code>packages/core/</code> 100% puro.</li>
+            <li><code>apps/web/src/main.js</code> e <code>styles.js</code>: trocar marcador estático pela posição filtrada, halo de precisão, desenho apenas do trecho restante e estado congelado.</li>
+            <li><code>apps/web/src/ui.js</code>: incluir botão opt-in de GPS, controle de narração por voz e aviso discreto quando o sinal degradar em bloco fechado.</li>
+            <li><code>packages/data/</code> e GeoJSON: validar os <strong>15% de incerteza</strong> dos corredores feitos à mão e travar coordenadas <code>EPSG:4326</code> no redesign do Yuri e no Via Corpvs.</li>
+            <li><code>ROADMAP.md</code> e <code>GOVERNANCA.md</code>: revisar o descarte absoluto de GPS para Modelo Híbrido e antecipar o PWA.</li>
+          </ul>
+        </div>
+
+        <div class="subcard highlight-blue">
+          <div class="subcard-head">
+            <span class="subcard-title">Acrescentado do Zero</span>
+            <span class="badge badge-blue">Novos Componentes</span>
+          </div>
+          <ul class="clean-list">
+            <li><code>packages/core/geolocalizacao.js</code>: módulo puro com bounding box do campus, filtro de <code>accuracy</code>, suavização, snapping no corredor e corte da linha percorrida.</li>
+            <li><code>apps/web/src/voz.js</code>: wrapper offline de <code>speechSynthesis</code> com fila limpa (sem falas encavaladas) e fallback em <code>aria-live</code>.</li>
+            <li><strong>Camada PWA (Service Worker + Manifest):</strong> precache do bundle Vite e dos arquivos <code>/data/</code> para abrir e recalcular rotas sem Wi-Fi após o primeiro acesso.</li>
+            <li><strong>Testes automatizados no Bun:</strong> simulação de saltos de GPS, degradação indoor, desvio de rota e eventos de voz.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout-warn" style="margin-top:16px;">
+        <div class="callout-title">Atenção crítica aos 85% de confiança geográfica e ao trabalho do Yuri</div>
+        <p style="margin:0;">
+          Como o satélite só mostra o telhado, corredores internos traçados à mão podem ter 3 m a 12 m de diferença do mundo real. O redesign de corredores e quinas do Yuri deve separar o visual (<code>styles.js</code>) das coordenadas de eixo central, seguido de uma aferição rápida com celular em 4 pontos externos de Parangaba antes de ligar o snapping em produção.
+        </p>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: DINÂMICA OFFLINE EM TEMPO REAL -->
+    <section id="dinamica" class="section-card">
+      <span class="section-bridge">Como as peças funcionam juntas na tela do aluno</span>
+      <div class="section-head">
+        <h2><span class="step-badge">4</span> Dinâmica em Tempo Real: GPS, Rota e Voz Acessível</h2>
+        <span class="section-tag">Ciclo Client-Side</span>
+      </div>
+
+      <div class="flow-steps">
+        <div class="flow-step">
+          <span class="flow-step-num">01. QUALITY GATE</span>
+          <strong>Filtra o sinal cru</strong>
+          <p>Descarta leituras fora do campus, com <code>accuracy &gt; 20 m</code> ou saltos de velocidade irreais.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-step-num">02. SNAPPING</span>
+          <strong>Cola no corredor</strong>
+          <p>Suaviza tremores e projeta o ícone sobre a linha do corredor da etapa ativa com halo de erro.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-step-num">03. CORTE DA ROTA</span>
+          <strong>Encurta o caminho</strong>
+          <p>Fatia a <code>LineString</code> na memória: o trecho já percorrido atrás da pessoa desaparece da tela.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-step-num">04. RECÁLCULO + VOZ</span>
+          <strong>Adapta e narra</strong>
+          <p>Desvio confirmado (&gt; 12 m) roda <code>dijkstra.js</code> local e aciona a voz com a nova instrução.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-step-num">05. MODO FECHADO</span>
+          <strong>Congela com segurança</strong>
+          <p>Sem sinal no bloco, trava o ícone no último ponto válido e orienta por voz/texto a ler o QR Code.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: BLOCO DE EXECUÇÃO, TIMELINE VISUAL E EQUIPE -->
+    <section id="execucao" class="section-card">
+      <span class="section-bridge">Como executar sem quebrar o prazo de 07/02/2027</span>
+      <div class="section-head">
+        <h2><span class="step-badge">5</span> Bloco de Execução: Priorização, Equipe e Decisões</h2>
+        <span class="section-tag">Plano Realista (~7 Semanas)</span>
+      </div>
+
+      <p>
+        Tentar entregar Via Corpvs, redesign GeoLibre, redesign do Frontend, GPS Híbrido, PWA, Voz e validação externa tudo de uma vez até 07/02 repete o risco de sobrecarga do antigo <em>EstacioGo</em>. A sequência abaixo protege o prazo:
+      </p>
+
+      <!-- Gráfico Moderno de Ondas de Execução -->
+      <div class="chart-panel" style="margin-bottom:18px;">
+        <div class="chart-header">
+          <span class="chart-title">Sequência de Execução em 3 Ondas (Dez/2026 a Fev/2027)</span>
+          <span class="badge badge-blue">Sem bloqueio entre frentes</span>
+        </div>
+        <svg viewBox="0 0 780 170" width="100%" role="img" aria-label="Linha do tempo em 3 ondas até 7 de fevereiro de 2027">
+          <style>
+            .w-lbl { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; fill: var(--text-primary); }
+            .w-sub { font-family: Inter, sans-serif; font-size: 11px; fill: var(--text-secondary); }
+            .w-dt { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: var(--text-muted); }
+          </style>
+          <line x1="20" y1="26" x2="760" y2="26" stroke="var(--grid-line)" stroke-width="2" />
+          <text x="20" y="16" class="w-dt">DEZ 2026</text>
+          <text x="370" y="16" class="w-dt">JAN 2027</text>
+          <text x="700" y="16" class="w-dt">07 FEV 2027</text>
+
+          <!-- Onda 1 -->
+          <rect x="20" y="42" width="275" height="32" rx="8" fill="url(#gradTeal)" />
+          <text x="32" y="62" class="w-lbl" style="fill:#062820;">Onda 1: PWA + Calibração + Contratos</text>
+          <text x="308" y="62" class="w-sub">Trava GeoJSON real (Parangaba/Via Corpvs) e cache offline</text>
+
+          <!-- Onda 2 -->
+          <rect x="240" y="84" width="320" height="32" rx="8" fill="url(#gradBlue)" />
+          <text x="252" y="104" class="w-lbl" style="fill:#062134;">Onda 2: GPS Híbrido + Voz Offline</text>
+          <text x="572" y="104" class="w-sub">Núcleo puro + OpenLayers + testes</text>
+
+          <!-- Onda 3 -->
+          <rect x="510" y="126" width="250" height="32" rx="8" fill="#fbbf24" />
+          <text x="522" y="146" class="w-lbl" style="fill:#3a2202;">Onda 3: Campo + Validação Design</text>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard highlight-blue">
+          <div class="subcard-head">
+            <span class="subcard-title">Conselho Sincero de Priorização</span>
+            <span class="badge badge-blue">Ordem Inteligente</span>
+          </div>
+          <ol class="clean-list">
+            <li><strong>Primeiro estabilizar dados e PWA:</strong> fechar o contrato de camadas do Yuri e a base do Victor antes de plugar GPS em <code>main.js</code>, evitando conflitos de merge.</li>
+            <li><strong>Piloto de GPS em Parangaba primeiro:</strong> Via Corpvs segue em paralelo consolidando planta e grafo em <code>EPSG:4326</code> para herdar o GPS via <code>campuses.js</code> sem retrabalho.</li>
+            <li><strong>Validação externa de design no momento certo:</strong> testar a UI atual em campo e usar o parecer externo para ajustes direcionados, sem refazer telas inteiras antes de 07/02.</li>
+          </ol>
+        </div>
+
+        <div class="subcard highlight-ok">
+          <div class="subcard-head">
+            <span class="subcard-title">Inclusão da Isabelle em Código com IA</span>
+            <span class="badge badge-ok">Crescimento Seguro</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Ganho para o projeto e carreira:</strong> aproveita o conhecimento dela de campo e acessibilidade para gerar entregas reais de código assistidas por IA.</li>
+            <li><strong>Onde começar sem risco ao prazo:</strong> módulo isolado de voz (<code>voz.js</code>), textos/atributos de acessibilidade e cenários de teste no Bun (<code>tests/</code>), protegidos pelo <code>bun run check</code>.</li>
+            <li><strong>Evitar no início:</strong> acoplamento direto no núcleo do OpenLayers (<code>main.js</code>) até ganhar fluência na base.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>4 Decisões para Alinhar com o Prof. Abraão</h3>
+      <ul class="checklist">
+        <li><strong>1. Escopo do GPS:</strong> aprovar oficialmente o Modelo Híbrido (fluido ao ar livre + trava segura e QR dentro de blocos).</li>
+        <li><strong>2. Foco até 07/02:</strong> priorizar GPS + Voz rodando em Parangaba enquanto Via Corpvs conclui a base georreferenciada.</li>
+        <li><strong>3. Aferição física:</strong> liberar 1 visita curta com 2 a 3 celulares para medir o desvio dos corredores manuais.</li>
+        <li><strong>4. Validação externa de UX:</strong> definir se ocorre como ajuste fino pré-07/02 ou na abertura do ciclo 2027.1.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggleBtn');
+      const STORAGE_KEY = 'ltd-spec-theme';
+
+      const savedTheme = localStorage.getItem(STORAGE_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        root.setAttribute('data-theme', savedTheme);
+      }
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+          const next = current === 'light' ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          localStorage.setItem(STORAGE_KEY, next);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

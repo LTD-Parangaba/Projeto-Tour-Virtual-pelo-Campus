@@ -9,14 +9,14 @@
 
 ## 📌 Visão Geral das Fases & Sprints
 
-|    Fase    | Nome                                              |     Status      | Foco Principal                                                                    |
-| :--------: | :------------------------------------------------ | :-------------: | :-------------------------------------------------------------------------------- |
-| **Fase 0** | Pré-Sprint (Pesquisa, Topologia & Requisitos)     |  🟢 Concluída   | Levantamento de campo, requisitos e decisão de ancoragem por QR Code              |
-| **Fase 1** | Fundação Geoespacial & Cartografia Base           |  🟢 Concluída   | Setup local (Bun/Docker), PostGIS/GeoJSON (Cenário B) e base OpenLayers           |
-| **Fase 2** | Renderização Multiandar, Rotas PCD & Multi-Campus | 🟡 Em Andamento | Navegação Térreo/1º/2º, filtro PCD, construção esquelética dos polos e Via Corpvs |
-| **Fase 3** | Instruções Passo a Passo & Modo Emergência        |  ⚪ Planejada   | Painel de direções textuais assistidas e modo texto leve                          |
-| **Fase 4** | PWA Offline-First & Infraestrutura de QR Codes    |  ⚪ Planejada   | Service Workers, cache offline completo e validação física de QR Codes            |
-| **Fase 5** | Validação em Campo & Recepção dos Calouros 2027.1 |  ⚪ Planejada   | Testes reais com calouros/PCD e relatório executivo final do LTD                  |
+|    Fase    | Nome                                              |     Status      | Foco Principal                                                                             |
+| :--------: | :------------------------------------------------ | :-------------: | :----------------------------------------------------------------------------------------- |
+| **Fase 0** | Pré-Sprint (Pesquisa, Topologia & Requisitos)     |  🟢 Concluída   | Levantamento de campo, requisitos e decisão de ancoragem por QR Code                       |
+| **Fase 1** | Fundação Geoespacial & Cartografia Base           |  🟢 Concluída   | Setup local (Bun/Docker), PostGIS/GeoJSON (Cenário B) e base OpenLayers                    |
+| **Fase 2** | Renderização Multiandar, Rotas PCD & Multi-Campus | 🟡 Em Andamento | Navegação Térreo/1º/2º, filtro PCD, Via Corpvs, contrato GeoLibre e calibração `EPSG:4326` |
+| **Fase 3** | Instruções Passo a Passo, Voz & Modo Emergência   |  ⚪ Planejada   | Painel de direções textuais, voz nativa offline (`speechSynthesis`) e modo texto leve      |
+| **Fase 4** | PWA Offline-First, GPS Híbrido & QR Codes         |  🟡 Antecipada  | Service Workers (Onda 1), GPS Híbrido Offline-First (Onda 2) e validação de QR Codes       |
+| **Fase 5** | Validação em Campo & Recepção dos Calouros 2027.1 |  ⚪ Planejada   | Testes reais sem Wi-Fi com calouros/PCD, UX externa e relatório executivo final            |
 
 ---
 
@@ -71,11 +71,15 @@
 
 ---
 
-### Fase 4: PWA Offline-First & Infraestrutura de QR Codes — ⚪ Planejada
+> [!NOTE]
+> **Diretriz Pós-MVP (ADR-0001):** A evolução de **GPS Híbrido Offline-First**, **PWA antecipado** e **Voz acessível (`speechSynthesis`)** foi formalizada em [`docs/adr/0001-gps-hibrido-offline-pwa-e-voz-acessivel.md`](docs/adr/0001-gps-hibrido-offline-pwa-e-voz-acessivel.md) e detalhada na [`SPEC Pós-MVP`](docs/SPEC_POS_MVP_GPS_PWA_ACESSIBILIDADE.html), mantendo operação 100% client-side sem APIs externas.
 
-- **Objetivo:** Garantir operação autônoma no ambiente físico do campus mesmo sem conexão ativa após o primeiro acesso.
+### Fase 4: PWA Offline-First, GPS Híbrido & Infraestrutura de QR Codes — 🟡 Antecipada (Onda 1–2)
+
+- **Objetivo:** Garantir operação autônoma sem conexão ativa no campus, habilitando o modelo de **GPS Híbrido Assistido** em áreas abertas com transição segura para QR Codes dentro dos blocos.
 - **Entregas Previstas:**
-  - Configuração de Service Workers para cache offline de assets e arquivos GeoJSON (Progressive Web App — PWA).
+  - Configuração de Service Workers e Manifest (Onda 1) para cache offline completo do bundle e dos arquivos em `/data/`.
+  - Módulo puro `packages/core/geolocalizacao.js` (Onda 2) com filtro de precisão, _snapping_, corte da rota percorrida e congelamento seguro em área fechada.
   - Geração em lote e validação dos QR Codes físicos para os pontos de decisão do campus.
   - Homologação formal da sinalização física junto à coordenação do LTD e direção da unidade.
 
