@@ -55,7 +55,7 @@ Fica aprovada a adoção do **Modelo de GPS Híbrido Offline-First**, mantendo o
 
 - **Pré-Onda (Atual):** Formalização deste ADR, atualização de [`ROADMAP.md`](../../ROADMAP.md), [`docs/GOVERNANCA.md`](../GOVERNANCA.md) e [`README.md`](../../README.md) e abertura do PR de alinhamento.
 - **Onda 1 — Fundação Segura:** Implementação do PWA (`apps/web`), travamento do contrato GeoLibre/Via Corpvs em `EPSG:4326` e visita curta de aferição física em Parangaba.
-- **Onda 2 — GPS Híbrido + Voz Base:** Implementação do núcleo puro `packages/core/geolocalizacao.js`, atualização do contrato em `tests/architecture-contracts.test.js`, integração no OpenLayers (`apps/web`) e módulo de voz offline (`apps/web/src/voz.js` + testes Bun, com inclusão guiada da Isabelle sob proteção do `bun run check`).
+- **Onda 2: GPS Híbrido + Voz Base (Execução em Estudo com IA):** Implementação acoplada do núcleo puro `packages/core/geolocalizacao.js`, ajuste de contrato em `tests/architecture-contracts.test.js`, integração no OpenLayers (`apps/web`) e módulo de voz offline (`apps/web/src/voz.js` + testes Bun), conduzida pela **Isabelle Lara** em modelo de aprendizado assistido por IA, consumindo os dados reais de campo e passando por tutoria e inspeção técnica prévia do **Paulo Henrique (PH)** (com proteção do `bun run check` e Playwright E2E) antes da revisão final do PR pelo Tech Leader (**Hermeson Alessandro**).
 - **Onda 3 — Campo e Polimento:** Testes assistidos sem Wi-Fi no Parangaba (calouros e PCD), validação externa de design e ativação do GPS no Via Corpvs após aferição local.
 
 ---
