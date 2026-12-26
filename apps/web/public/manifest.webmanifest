@@ -1,0 +1,26 @@
+{
+  "name": "Tour Virtual pelo Campus - Estácio | LTD",
+  "short_name": "Tour Estácio",
+  "description": "Navegação indoor acessível e offline-first nos campi da Estácio Ceará.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c1830",
+  "theme_color": "#0e7490",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
