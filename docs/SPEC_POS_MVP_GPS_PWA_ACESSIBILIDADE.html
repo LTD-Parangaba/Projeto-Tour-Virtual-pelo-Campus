@@ -852,6 +852,7 @@
             <li><code>packages/core/geolocalizacao.js</code>: módulo puro com bounding box do campus, filtro de <code>accuracy</code>, suavização, snapping no corredor e corte da linha percorrida.</li>
             <li><code>apps/web/src/voz.js</code>: wrapper offline de <code>speechSynthesis</code> com fila limpa (sem falas encavaladas) e fallback em <code>aria-live</code>.</li>
             <li><strong>Camada PWA (Service Worker + Manifest):</strong> precache do bundle Vite e dos arquivos <code>/data/</code> para abrir e recalcular rotas sem Wi-Fi após o primeiro acesso.</li>
+            <li><strong>Talvez (Ideia Opcional de UX para Frontend / Victor):</strong> botão ou ícone discreto de instalação do PWA adaptado ao sistema (<code>beforeinstallprompt</code> no Android/Chromium e dica curta de Compartilhar + Tela de Início no iOS Safari), sem modal bloqueando a entrada por QR Code.</li>
             <li><strong>Testes automatizados no Bun:</strong> simulação de saltos de GPS, degradação indoor, desvio de rota e eventos de voz.</li>
           </ul>
         </div>

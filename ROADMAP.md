@@ -79,6 +79,7 @@
 - **Objetivo:** Garantir operação autônoma sem conexão ativa no campus, habilitando o modelo de **GPS Híbrido Assistido** em áreas abertas com transição segura para QR Codes dentro dos blocos.
 - **Entregas Previstas:**
   - Configuração de Service Workers e Manifest (Onda 1) para cache offline completo do bundle e dos arquivos em `/data/`.
+  - _(Talvez / Opcional de UX para Frontend - Victor):_ avaliar botão ou ícone discreto de instalação do PWA adaptado por sistema (`beforeinstallprompt` no Android e dica curta no iOS Safari), sem modal intrusivo na entrada via QR Code.
   - Módulo puro `packages/core/geolocalizacao.js` (Onda 2) com filtro de precisão, _snapping_, corte da rota percorrida e congelamento seguro em área fechada.
   - Geração em lote e validação dos QR Codes físicos para os pontos de decisão do campus.
   - Homologação formal da sinalização física junto à coordenação do LTD e direção da unidade.

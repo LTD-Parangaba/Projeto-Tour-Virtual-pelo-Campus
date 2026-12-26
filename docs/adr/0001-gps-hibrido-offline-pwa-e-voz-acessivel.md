@@ -36,6 +36,7 @@ Fica aprovada a adoção do **Modelo de GPS Híbrido Offline-First**, mantendo o
 
 2. **Antecipação Obrigatória do PWA (Onda 1):**
    - O Service Worker e o Manifest deixam de ser etapa tardia e passam para a **Onda 1**, garantindo _precache_ do bundle Vite e dos arquivos em `/data/` para abertura e recálculo de rotas sem rede após o primeiro acesso.
+   - _Talvez (Ideia Opcional de UX para Frontend / Victor):_ avaliar a inserção de um botão ou ícone discreto para instalação do PWA adaptado ao sistema (`beforeinstallprompt` com 1 toque no Android/Chromium e instrução curta de Compartilhar + Tela de Início no iOS Safari), exibido apenas quando ainda não estiver em `standalone` e sem bloquear a abertura rápida via QR Code.
 
 3. **Voz Acessível Nativa Offline (`pt-BR`):**
    - A narração será implementada via `window.speechSynthesis` nativa do navegador (100% offline e gratuita) combinada com regiões `aria-live="polite"`, acionada por eventos de rota (início de trecho, proximidade de rampa/elevador, recálculo e aviso de sinal fraco) e respeitando estritamente o filtro PCD.
