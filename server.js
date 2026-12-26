@@ -91,7 +91,11 @@ export function resolverCaminhoSeguro(rawPathname) {
 }
 
 function obterCacheControl(pathname) {
-  if (pathname === '/index.html') {
+  if (
+    pathname === '/index.html' ||
+    pathname === '/sw.js' ||
+    pathname === '/precache-manifest.json'
+  ) {
     return 'no-store';
   }
   if (pathname.startsWith('/data/')) {
@@ -106,6 +110,9 @@ function obterCacheControl(pathname) {
 function obterContentType(filePath, bunFile) {
   if (filePath.endsWith('.geojson')) {
     return 'application/geo+json; charset=utf-8';
+  }
+  if (filePath.endsWith('.webmanifest')) {
+    return 'application/manifest+json; charset=utf-8';
   }
   if (bunFile.type) {
     return bunFile.type;
