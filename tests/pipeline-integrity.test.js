@@ -190,8 +190,30 @@ describe('Quality Gate: Integridade Topológica e Sanidade do Pipeline (5 Gaps)'
 
     // Valida suporte a ROTULOS_BLOCOS em layers.js e exclusão de rótulos visuais de listarNosNavegaveis
     expect(CAMADAS_GEOLIBRE.ROTULOS_BLOCOS).toBe('rotulos_blocos');
+    expect(CAMADAS_GEOLIBRE.AREAS_SALAS).toBe('areas_salas');
     expect(separarCamadasGeoLibre(rotulosBlocos, 0).rotulos_blocos.features.length).toBe(13);
     expect(separarCamadasGeoLibre(rotulosBlocos, 1).rotulos_blocos.features.length).toBe(5);
     expect(listarNosNavegaveis(rotulosBlocos).length).toBe(0);
+
+    // Valida camada areas_salas v4 (93 cômodos isolados por pavimento e vinculados por porta_id)
+    const camadasP2 = separarCamadasGeoLibre(geojsonP2, 2);
+    expect(camadasP0.areas_salas.features.length).toBe(40);
+    expect(camadasP1.areas_salas.features.length).toBe(28);
+    expect(camadasP2.areas_salas.features.length).toBe(25);
+
+    const todosNosIds = new Set([...nodeIds, ...idsP1, ...idsP2]);
+    for (const [pavEsperado, col] of [
+      [0, camadasP0.areas_salas.features],
+      [1, camadasP1.areas_salas.features],
+      [2, camadasP2.areas_salas.features],
+    ]) {
+      for (const area of col) {
+        expect(area.geometry.type).toBe('Polygon');
+        expect(area.properties.pavimento).toBe(pavEsperado);
+        expect(typeof area.properties.subtipo).toBe('string');
+        expect(todosNosIds.has(area.properties.porta_id)).toBe(true);
+      }
+    }
+    expect(listarNosNavegaveis(geojson).some((n) => n.camada === 'areas_salas')).toBe(false);
   });
 });
