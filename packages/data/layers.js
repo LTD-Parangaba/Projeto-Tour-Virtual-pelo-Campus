@@ -3,6 +3,7 @@
  */
 export const CAMADAS_GEOLIBRE = Object.freeze({
   ESTRUTURAS: 'estruturas',
+  AREAS_SALAS: 'areas_salas',
   ENTRADAS: 'entradas',
   ROTULOS_SALAS: 'rotulos_salas',
   ROTULOS_BLOCOS: 'rotulos_blocos',
@@ -16,7 +17,7 @@ export const CAMADAS_GEOLIBRE = Object.freeze({
  * `pavimento`, aplica a regra `andares > pavimento`.
  *
  * @param {object} featureCollection Objeto GeoJSON FeatureCollection
- * @param {string} nomeCamada Nome da camada ('estruturas' | 'entradas' | 'rotulos_salas' | 'rotulos_blocos' | 'corredores')
+ * @param {string} nomeCamada Nome da camada ('estruturas' | 'areas_salas' | 'entradas' | 'rotulos_salas' | 'rotulos_blocos' | 'corredores')
  * @param {number|null} [pavimento=null] Filtro opcional de andar
  * @returns {Array<object>} Lista de features pertencentes à camada
  */
@@ -58,6 +59,9 @@ export function separarCamadasGeoLibre(featureCollection, pavimento = null) {
   return {
     estruturas: criarColecao(
       extrairCamada(featureCollection, CAMADAS_GEOLIBRE.ESTRUTURAS, pavimento)
+    ),
+    areas_salas: criarColecao(
+      extrairCamada(featureCollection, CAMADAS_GEOLIBRE.AREAS_SALAS, pavimento)
     ),
     entradas: criarColecao(extrairCamada(featureCollection, CAMADAS_GEOLIBRE.ENTRADAS, pavimento)),
     rotulos_salas: criarColecao(
