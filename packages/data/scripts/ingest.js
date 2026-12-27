@@ -22,11 +22,7 @@ const CAMADAS_ARESTAS = [
   '07_corredores_2_andar.geojson',
 ];
 
-const CAMADAS_AREAS = [
-  '00_base_campus.geojson',
-  '01_estruturas_blocos.geojson',
-  '10_areas_salas.geojson',
-];
+const CAMADAS_AREAS = ['00_base_campus.geojson', '01_estruturas_blocos.geojson'];
 
 function normalizarIdNo(id, aliases = {}) {
   return aliases[id] || id;

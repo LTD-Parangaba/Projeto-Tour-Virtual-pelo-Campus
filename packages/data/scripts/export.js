@@ -77,10 +77,10 @@ async function exportarGeojsonPorPavimento(client, config, pavimento) {
           'id', id,
           'nome', nome,
           'rotulo', rotulo,
-          'camada', CASE WHEN no_referencia_id IS NOT NULL THEN 'areas_salas' ELSE 'estruturas' END,
+          'camada', 'estruturas',
           'bloco', bloco,
           'pavimento', $1::int,
-          'tipo', CASE WHEN no_referencia_id IS NOT NULL THEN tipo ELSE 'bloco' END,
+          'tipo', 'bloco',
           'subtipo', tipo,
           'andares', andares,
           'acessivel_pcd', acessivel_pcd,
@@ -88,7 +88,7 @@ async function exportarGeojsonPorPavimento(client, config, pavimento) {
         )
       ) AS feature
       FROM campus_areas_salas
-      WHERE polo = $2 AND (pavimento = $1 OR (pavimento = 0 AND andares > $1))
+      WHERE polo = $2 AND (pavimento = $1 OR andares > $1)
 
       UNION ALL
 
