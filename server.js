@@ -48,7 +48,10 @@ export function resolverCaminhoSeguro(rawPathname) {
     return { valido: false, pathname: decodedPath };
   }
 
-  const pathname = decodedPath === '/' ? '/index.html' : decodedPath;
+  const pathname =
+    decodedPath === '/' || decodedPath === '/campo' || decodedPath === '/campo/'
+      ? '/index.html'
+      : decodedPath;
   const relativePath = pathname.replace(/^\/+/, '');
   const distDisponivel = fs.existsSync(path.join(DIST_ROOT, 'index.html'));
 
