@@ -34,3 +34,6 @@ Thumbs.db
 ESTUDO/
 ESTUDOS/
 **/ESTUDO/
+
+# Contexto local transferido (uso interno, nunca enviar ao GitHub)
+Context/

@@ -12,15 +12,15 @@
 
 O desenvolvimento ocorre em frentes paralelas integradas pelo contrato canônico de dados **GeoJSON (Cenário B)**, eliminando dependências bloqueantes entre banco espacial, construção estrutural dos polos e interface web:
 
-| Frente Técnica                          | Stack / Ferramentas                   | Responsável(is)                                | Escopo Homologado                                                                                                                                              |
-| :-------------------------------------- | :------------------------------------ | :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Liderança Técnica & Delegação**       | GitHub Projects, PRs & Arquitetura    | **Hermeson Alessandro**                        | Coordenação técnica do time, delegação de tarefas e realizações, revisão de entregas e alinhamento entre frentes.                                              |
-| **Base de Dados Espacial & Infra**      | PostgreSQL + PostGIS, Docker & WSL2   | **Paulo Henrique**                             | Modelagem espacial no PostGIS, cálculo de _centerlines_ (`ST_Length`), exportação canônica em GeoJSON (Cenário B) e infraestrutura Docker.                     |
-| **Construção Esquelética dos Polos**    | Plantas Base, Blocos & Mapeamento     | **Isabelle Lara**                              | Construção esquelética estrutural dos polos/campi (blocos, pavimentos e pontos estruturais) e disponibilização organizada da base para o mapeamento detalhado. |
-| **Modelagem Espacial em Camadas**       | GeoLibre & Geometria Espacial         | **Yuri Lima**                                  | Construção do plano da estação em camadas independentes no GeoLibre (nomes, rótulos e entradas) e testes de proximidade geométrica.                            |
-| **Interface Cartográfica Web**          | Vite, OpenLayers, HTML5, CSS3 & ES6   | **Hermeson Alessandro & Victor Valentim (VH)** | Desenvolvimento da aplicação web em `apps/web`, consumo das camadas GeoJSON, seletor de campus/pavimentos e acessibilidade visual.                             |
-| **Motor de Menor Caminho & Design MVP** | JavaScript Modular (Roteamento & PCD) | **Victor Valentim (VH)**                       | Design do MVP (busca rápida, origem, modo PCD em destaque e painel lateral) e lógica determinística de menor caminho sem escadas.                              |
-| **Articulação Institucional & Gestão**  | GitHub Projects & Processos LTD       | **Ítalo Lima & Hermeson Alessandro**           | Articulação institucional com a coordenação do LTD, facilitação dos rituais ágeis e gestão do fluxo Kanban.                                                    |
+| Frente Técnica                                            | Stack / Ferramentas                     | Responsável(is)                                        | Escopo Homologado                                                                                                                                                                                        |
+| :-------------------------------------------------------- | :-------------------------------------- | :----------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Liderança Técnica & Delegação**                         | GitHub Projects, PRs & Arquitetura      | **Hermeson Alessandro**                                | Coordenação técnica do time, delegação de tarefas e realizações, revisão de entregas e alinhamento entre frentes.                                                                                        |
+| **Base de Dados Espacial & Infra**                        | PostgreSQL + PostGIS, Docker & WSL2     | **Paulo Henrique**                                     | Modelagem espacial no PostGIS, cálculo de _centerlines_ (`ST_Length`), exportação canônica em GeoJSON (Cenário B) e infraestrutura Docker.                                                               |
+| **Construção Esquelética dos Polos & Onda 2 (Estudo IA)** | Plantas Base, GPS Híbrido & Voz Offline | **Isabelle Lara** _(Tutoria/Inspeção: Paulo Henrique)_ | Construção esquelética estrutural dos polos/campi e, na Onda 2 Pós-MVP, execução assistida por IA de GPS Híbrido e Voz acoplada sob tutoria, inspeção técnica e validação prévia do Paulo Henrique (PH). |
+| **Modelagem Espacial em Camadas**                         | GeoLibre & Geometria Espacial           | **Yuri Lima**                                          | Construção do plano da estação em camadas independentes no GeoLibre (nomes, rótulos e entradas) e testes de proximidade geométrica.                                                                      |
+| **Interface Cartográfica Web**                            | Vite, OpenLayers, HTML5, CSS3 & ES6     | **Hermeson Alessandro & Victor Valentim (VH)**         | Desenvolvimento da aplicação web em `apps/web`, consumo das camadas GeoJSON, seletor de campus/pavimentos e acessibilidade visual.                                                                       |
+| **Motor de Menor Caminho & Design MVP**                   | JavaScript Modular (Roteamento & PCD)   | **Victor Valentim (VH)**                               | Design do MVP (busca rápida, origem, modo PCD em destaque e painel lateral) e lógica determinística de menor caminho sem escadas.                                                                        |
+| **Articulação Institucional & Gestão**                    | GitHub Projects & Processos LTD         | **Ítalo Lima & Hermeson Alessandro**                   | Articulação institucional com a coordenação do LTD, facilitação dos rituais ágeis e gestão do fluxo Kanban.                                                                                              |
 
 ---
 
@@ -49,13 +49,13 @@ O quadro no **GitHub Projects** organiza o trabalho em 4 visões complementares:
 
 ### 3.1. Visão 1: Backlog Geral (Priorização MoSCoW)
 
-| Coluna                               | Critério                                                                                                         |
-| :----------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
-| **`📥 Backlog (Inbox)`**             | Ideias e demandas recém-registradas aguardando refinamento.                                                      |
-| **`🔴 Must Have (Essencial)`**       | Requisitos críticos do produto (roteamento multiandar, filtro PCD, leitura de QR Code via URL, plantas GeoJSON). |
-| **`🟡 Should Have (Importante)`**    | Recursos de alto impacto que não bloqueiam o ciclo atual (modo texto de emergência, polimentos visuais).         |
-| **`🟢 Could Have (Desejável)`**      | Melhorias complementares implementadas conforme disponibilidade (transições e animações avançadas).              |
-| **`⚪ Won't Have (Fora de Escopo)`** | Demandas descartadas para a V1 (ex.: modelagem 3D pesada, geolocalização por GPS indoor).                        |
+| Coluna                               | Critério                                                                                                                                                          |
+| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`📥 Backlog (Inbox)`**             | Ideias e demandas recém-registradas aguardando refinamento.                                                                                                       |
+| **`🔴 Must Have (Essencial)`**       | Requisitos críticos do produto (roteamento multiandar, filtro PCD, leitura de QR Code via URL, plantas GeoJSON).                                                  |
+| **`🟡 Should Have (Importante)`**    | Recursos de alto impacto que não bloqueiam o ciclo atual (GPS Híbrido Offline-First, voz nativa `speechSynthesis`, modo texto de emergência, polimentos visuais). |
+| **`🟢 Could Have (Desejável)`**      | Melhorias complementares implementadas conforme disponibilidade (transições e animações avançadas).                                                               |
+| **`⚪ Won't Have (Fora de Escopo)`** | Demandas descartadas para a V1 (ex.: modelagem 3D pesada, GPS puro indoor sem âncora, beacons BLE).                                                               |
 
 ### 3.2. Visão 2: Execução da Sprint Atual
 
@@ -131,3 +131,4 @@ Agrupamento por frente (`apps/web`, dados GeoJSON/esqueléticos dos polos, infra
 - 🗺️ **Linha do Tempo & Milestones:** [`ROADMAP.md`](../ROADMAP.md)
 - 🛠️ **Guia de Contribuição & Execução:** [`CONTRIBUTING.md`](../CONTRIBUTING.md)
 - 📐 **Pesquisa & Modelagem Matemática:** [`docs/pesquisa/PESQUISA.md`](./pesquisa/PESQUISA.md)
+- 🏛️ **Decisão Arquitetural Pós-MVP:** [`docs/adr/0001-gps-hibrido-offline-pwa-e-voz-acessivel.md`](./adr/0001-gps-hibrido-offline-pwa-e-voz-acessivel.md) e [`SPEC Pós-MVP`](./SPEC_POS_MVP_GPS_PWA_ACESSIBILIDADE.html)
