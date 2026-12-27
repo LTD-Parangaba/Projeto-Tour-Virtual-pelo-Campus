@@ -886,6 +886,9 @@ async function carregarCampus(campusId, opcoesIniciais = {}) {
 // - Sem rota ativa: 1º clique define "De:" e 2º clique define "Para:" e traça rota
 // - Com rota ativa: abre modal de confirmação para trocar rota ou cancelar
 map.on('singleclick', (evt) => {
+  if (controladorCampoAtivo) {
+    return;
+  }
   map.forEachFeatureAtPixel(
     evt.pixel,
     (feature) => {
@@ -989,9 +992,97 @@ if (params.get('pcd') === '1' || params.get('pcd') === 'true') {
   ui.setModoPCD(true);
 }
 
-carregarCampus(params.get('polo') || params.get('campus') || CAMPUS_PADRAO, {
+const modoCampoSolicitado =
+  window.location.pathname.replace(/\/+$/, '') === '/campo' || params.get('campo') === '1';
+
+const cargaCampus = carregarCampus(params.get('polo') || params.get('campus') || CAMPUS_PADRAO, {
   origem: params.get('origem') || params.get('loc'),
   destino: params.get('destino'),
 });
+
+let controladorCampoAtivo = null;
+let carregandoCampo = false;
+
+function sairModoCampo() {
+  carregandoCampo = false;
+  controladorCampoAtivo?.destruir?.();
+  controladorCampoAtivo = null;
+  document.body?.classList?.remove('modo-campo-ativo');
+  ui.fecharVisaoMapa();
+  const url = new URL(window.location.href);
+  const eraCampoPath = url.pathname.replace(/\/+$/, '') === '/campo';
+  const tinhaCampoQuery = url.searchParams.has('campo');
+  if (eraCampoPath || tinhaCampoQuery) {
+    if (eraCampoPath) {
+      url.pathname = '/';
+    }
+    url.searchParams.delete('campo');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+  }
+}
+
+function ativarModoCampo() {
+  document.body?.classList?.add('modo-campo-ativo');
+  if (controladorCampoAtivo) {
+    ui.abrirVisaoMapa();
+    sincronizarTamanhoMapa();
+    return;
+  }
+  if (carregandoCampo) {
+    return;
+  }
+  carregandoCampo = true;
+
+  Promise.all([cargaCampus, import('./css/campo.css'), import('./campo-afericao.js')])
+    .then(([, , { iniciarModoCampo }]) => {
+      carregandoCampo = false;
+      if (!document.body?.classList?.contains('modo-campo-ativo')) {
+        return;
+      }
+      if (rotaAtiva) {
+        limparRota();
+      }
+      controladorCampoAtivo = iniciarModoCampo({
+        map,
+        camadasAndares,
+        nosGrafoMap: new Map((grafoCampus?.pontos || []).map((p) => [p.id, p])),
+        campusAtual,
+        ui,
+        abrirMapa: () => {
+          ui.abrirVisaoMapa();
+          sincronizarTamanhoMapa();
+          enquadrarPlantaCampus({ animar: false });
+        },
+        selecionarAndar,
+        onSair: sairModoCampo,
+      });
+      requestAnimationFrame(() => {
+        sincronizarTamanhoMapa();
+        enquadrarPlantaCampus({ animar: false });
+      });
+    })
+    .catch((err) => {
+      carregandoCampo = false;
+      document.body?.classList?.remove('modo-campo-ativo');
+      console.warn('[Campo] Falha ao iniciar modo de aferição:', err);
+    });
+}
+
+document.getElementById('btn-map-back')?.addEventListener(
+  'click',
+  (evt) => {
+    if (controladorCampoAtivo) {
+      evt.stopImmediatePropagation();
+      sairModoCampo();
+    }
+  },
+  true
+);
+
+document.getElementById('btn-open-campo-home')?.addEventListener('click', ativarModoCampo);
+
+if (modoCampoSolicitado) {
+  ativarModoCampo();
+}
 
 registrarServiceWorker();
