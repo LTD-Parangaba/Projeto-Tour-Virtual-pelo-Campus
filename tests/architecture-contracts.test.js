@@ -74,10 +74,17 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
     });
 
     it('deve bloquear tentativas de Path Traversal e null-byte fora de apps/web', async () => {
+      expect(resolverCaminhoSeguro('/campo').pathname).toBe('/index.html');
+      expect(resolverCaminhoSeguro('/campo/').pathname).toBe('/index.html');
       expect(resolverCaminhoSeguro('/../../package.json').valido).toBe(false);
       expect(resolverCaminhoSeguro('/%2e%2e/%2e%2e/package.json').valido).toBe(false);
       expect(resolverCaminhoSeguro('/data/campus_parangaba_p0.geojson').valido).toBe(true);
       expect(resolverCaminhoSeguro('/data/../../package.json').valido).toBe(false);
+
+      const resCampo = await fetch(`${baseUrl}/campo`);
+      expect(resCampo.status).toBe(200);
+      expect(resCampo.headers.get('cache-control')).toContain('no-store');
+      expect(resCampo.headers.get('content-type')).toContain('text/html');
 
       const resNullByte = await fetch(`${baseUrl}/data/test%00.json`);
       expect(resNullByte.status).toBe(403);
@@ -142,7 +149,10 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
       }
     });
 
-    it('todo o repositório deve respeitar a diretriz de descarte de GPS indoor (Zero navigator.geolocation)', () => {
+    it('todo o repositório deve respeitar o ADR-0001 (Zero navigator.geolocation fora do adaptador autorizado)', () => {
+      const arquivosPermitidosGeolocation = new Set([
+        path.join(rootDir, 'apps', 'web', 'src', 'campo-afericao.js'),
+      ]);
       const searchDirs = [
         path.join(rootDir, 'apps'),
         path.join(rootDir, 'packages'),
@@ -155,13 +165,16 @@ describe('Arquitetura, HTTP Semântico & Contratos de Domínio', () => {
         }
         const stat = fs.statSync(dir);
         if (stat.isFile()) {
+          if (arquivosPermitidosGeolocation.has(dir)) {
+            return;
+          }
           const content = fs.readFileSync(dir, 'utf8');
           expect(content.includes('navigator.geolocation')).toBe(false);
           expect(content.includes('geolocation.watchPosition')).toBe(false);
           return;
         }
         for (const entry of fs.readdirSync(dir)) {
-          if (entry === 'node_modules' || entry === '.git') {
+          if (entry === 'node_modules' || entry === '.git' || entry === 'dist') {
             continue;
           }
           scanDir(path.join(dir, entry));

@@ -74,9 +74,9 @@ jobs:
             exit 1
           fi
 
-          # Validação Geral: Bloqueio de GPS Indoor em qualquer arquivo
-          if grep -rnE "navigator\.geolocation|geolocation\.watchPosition" apps/ packages/ server.js 2>/dev/null; then
-            echo "❌ ERRO: Chamada a GPS indoor detectada! O campus utiliza ancoragem determinística por QR Code."
+          # Validação Geral: Bloqueio de GPS fora do adaptador autorizado (ADR-0001)
+          if grep -rnE --exclude="campo-afericao.js" "navigator\.geolocation|geolocation\.watchPosition" apps/ packages/ server.js 2>/dev/null; then
+            echo "❌ ERRO: Chamada a GPS detectada fora do adaptador autorizado (campo-afericao.js)!"
             exit 1
           fi
 

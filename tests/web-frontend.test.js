@@ -11,6 +11,20 @@ import {
 import { extrairChaveQR } from '../apps/web/src/qr-scanner.js';
 import { criarControladorUI, escaparHTML } from '../apps/web/src/ui.js';
 import { registrarServiceWorker } from '../apps/web/src/pwa.js';
+import {
+  ANDARES_PERCURSO,
+  MAX_IDADE_GPS_MS,
+  RAIO_PASSAGEM_METROS,
+  ZOOM_SEGUIMENTO_CAMPO,
+  calcularMetricaPonto,
+  classificarSinalGps,
+  ehLeituraFresca,
+  ehModoCampoUrl,
+  gerarPayloadExportacaoCampo,
+  gerarUrlWhatsapp,
+  iniciarModoCampo,
+  processarPassagemAutomatica,
+} from '../apps/web/src/campo-afericao.js';
 
 const rootDir = path.resolve(import.meta.dir, '..');
 const dataDir = path.join(rootDir, 'apps/web/public/data');
@@ -601,6 +615,303 @@ describe('Frontend Real — Roteamento Multi-Etapas, Segurança XSS, QR/URL e UI
         },
       };
       expect(await registrarServiceWorker({ navigatorObj: navErro, isProd: true })).toBeNull();
+    });
+  });
+
+  describe('5. Modo Campo Presencial de Coleta por Andar (campo-afericao.js)', () => {
+    it('deve manter zero innerHTML, detectar /campo, calcular passagem automática e gerar link WhatsApp', () => {
+      const campoSource = fs.readFileSync(
+        path.join(rootDir, 'apps/web/src/campo-afericao.js'),
+        'utf8'
+      );
+      expect(campoSource).not.toMatch(/\.innerHTML\b/);
+
+      expect(ANDARES_PERCURSO.map((a) => a.andar)).toEqual([0, 1, 2]);
+      expect(ehModoCampoUrl('/campo', '')).toBe(true);
+      expect(ehModoCampoUrl('/campo/', '')).toBe(true);
+      expect(ehModoCampoUrl('/', '?campo=1')).toBe(true);
+      expect(ehModoCampoUrl('/', '?polo=parangaba')).toBe(false);
+
+      expect(classificarSinalGps(7.4)).toEqual({ nivel: 'bom', label: 'Bom (7 m)' });
+      expect(classificarSinalGps(15.2)).toEqual({ nivel: 'medio', label: 'Médio (15 m)' });
+      expect(classificarSinalGps(28)).toEqual({ nivel: 'fraco', label: 'Fraco (28 m)' });
+      expect(classificarSinalGps(null)).toEqual({ nivel: 'indisponivel', label: 'Sem sinal' });
+
+      expect(
+        ehLeituraFresca({ latitude: -3.76, longitude: -38.57, recebidoEm: 10000 }, 10000 + 5000)
+      ).toBe(true);
+      expect(
+        ehLeituraFresca(
+          { latitude: -3.76, longitude: -38.57, recebidoEm: 10000 },
+          10000 + MAX_IDADE_GPS_MS + 1
+        )
+      ).toBe(false);
+
+      const metrica = calcularMetricaPonto(
+        { latitude: -3.766498, longitude: -38.574519, accuracy: 5.5, timestamp: 1700000000000 },
+        [-38.574519, -3.766498]
+      );
+      expect(metrica.erroDistanciaMetros).toBe(0);
+      expect(metrica.sinal.nivel).toBe('bom');
+
+      const passagem = processarPassagemAutomatica({
+        leituraGps: {
+          latitude: -3.766498,
+          longitude: -38.574519,
+          accuracy: 6,
+          timestamp: 1700000000000,
+        },
+        pontosPendentes: [
+          { id: 'P1', rotulo: 'Portaria', andar: 0, lonLat: [-38.574519, -3.766498] },
+          { id: 'P2', rotulo: 'Auditório', andar: 0, lonLat: [-38.57496, -3.767185] },
+        ],
+        raioMetros: RAIO_PASSAGEM_METROS,
+      });
+      expect(passagem.capturados.map((c) => c.pontoId)).toEqual(['P1']);
+      expect(passagem.restantes.map((r) => r.id)).toEqual(['P2']);
+      expect(passagem.maisProximo.ponto.id).toBe('P1');
+
+      const payload = gerarPayloadExportacaoCampo({
+        campusId: 'parangaba',
+        registrosPorId: {
+          'PAR-T-PORTARIA': {
+            pontoId: 'PAR-T-PORTARIA',
+            rotulo: 'Entrada Principal',
+            andar: 0,
+            modo: 'inicio_entrada',
+            longitude: -38.574519,
+            latitude: -3.766498,
+            accuracy: 6,
+            erroDistanciaMetros: 2.5,
+            timestamp: 1700000000000,
+          },
+        },
+        trilhaContinua: [
+          { andar: 0, longitude: -38.574519, latitude: -3.766498 },
+          { andar: 0, longitude: -38.57455, latitude: -3.76652 },
+        ],
+        totaisPorAndar: { Térreo: { concluidos: 1, total: 1 } },
+      });
+      expect(payload.resumo.totalPontosConcluidos).toBe(1);
+      expect(payload.resumo.totalAmostrasTrilha).toBe(2);
+      expect(payload.resumo.erroMedioMetros).toBe(2.5);
+      expect(payload.geojson.features.length).toBe(2);
+      expect(gerarUrlWhatsapp('Resumo Teste')).toBe('https://wa.me/?text=Resumo%20Teste');
+    });
+
+    it('deve exigir Entrada, avançar Térreo -> 1º -> 2º Andar e abrir modal automático para WhatsApp em happy-dom', async () => {
+      const domWindow = new Window({ url: 'https://localhost:4173/campo' });
+      domWindow.document.body.innerHTML = indexHtml;
+      const prevDoc = globalThis.document;
+      globalThis.document = domWindow.document;
+
+      try {
+        let onPosCallback = null;
+        let onErrCallback = null;
+        let clearedId = null;
+        const andaresSelecionados = [];
+        const urlsAbertas = [];
+        const memoria = new Map();
+        const storageMock = {
+          getItem: (k) => memoria.get(k) ?? null,
+          setItem: (k, v) => memoria.set(k, String(v)),
+        };
+        let wakeLockReleased = false;
+        let wakeLockRequested = 0;
+        const navMock = {
+          userAgent: 'TestAgent',
+          wakeLock: {
+            request: async () => {
+              wakeLockRequested += 1;
+              return {
+                release: async () => {
+                  wakeLockReleased = true;
+                },
+              };
+            },
+          },
+          geolocation: {
+            watchPosition: (ok, err) => {
+              onPosCallback = ok;
+              onErrCallback = err;
+              return 42;
+            },
+            clearWatch: (id) => {
+              clearedId = id;
+            },
+          },
+        };
+        const winMock = {
+          open: (url) => urlsAbertas.push(url),
+        };
+
+        const nosGrafoMap = new Map([
+          [
+            'PAR-T-PORTARIA',
+            {
+              id: 'PAR-T-PORTARIA',
+              andar: 0,
+              camada: 'entradas',
+              rotulo: 'Entrada Principal',
+              coord: [-4294096.65, -419582.11],
+            },
+          ],
+          [
+            'PAR-T-PRACA-CENTRAL',
+            {
+              id: 'PAR-T-PRACA-CENTRAL',
+              andar: 0,
+              camada: 'entradas',
+              rotulo: 'Praça Central',
+              coord: [-4294140.17, -419611.12],
+            },
+          ],
+          [
+            'PAR-1-ESCADA-CENTRAL',
+            {
+              id: 'PAR-1-ESCADA-CENTRAL',
+              andar: 1,
+              camada: 'entradas',
+              rotulo: 'Escada Central 1º',
+              coord: [-4294130, -419600],
+            },
+          ],
+          [
+            'PAR-2-ELEVADOR-H',
+            {
+              id: 'PAR-2-ELEVADOR-H',
+              andar: 2,
+              camada: 'entradas',
+              rotulo: 'Elevador H 2º',
+              coord: [-4294120, -419620],
+            },
+          ],
+        ]);
+
+        const viewCalls = { zooms: [], centersOn: [] };
+        let dragHandler = null;
+        const mapMock = {
+          addLayer: () => {},
+          removeLayer: () => {},
+          getSize: () => [360, 640],
+          on: (ev, fn) => {
+            if (ev === 'pointerdrag') {
+              dragHandler = fn;
+            }
+          },
+          un: (ev, fn) => {
+            if (ev === 'pointerdrag' && dragHandler === fn) {
+              dragHandler = null;
+            }
+          },
+          getView: () => ({
+            getZoom: () => 19.2,
+            setZoom: (z) => viewCalls.zooms.push(z),
+            centerOn: (coord, size, px) => viewCalls.centersOn.push({ coord, size, px }),
+            setCenter: () => {},
+          }),
+        };
+
+        const ctrl = iniciarModoCampo({
+          map: mapMock,
+          nosGrafoMap,
+          abrirMapa: () => {},
+          selecionarAndar: (andar) => andaresSelecionados.push(andar),
+          storage: storageMock,
+          navigatorObj: navMock,
+          windowObj: winMock,
+          container: domWindow.document.getElementById('view-map'),
+        });
+
+        onPosCallback({
+          coords: { latitude: -3.766498, longitude: -38.574519, accuracy: 6 },
+          timestamp: 1700000001000,
+        });
+        domWindow.document.getElementById('campo-btn-iniciar').click();
+        await Promise.resolve();
+        expect(ctrl.obterEstado().fase).toBe('em_rota');
+        expect(ctrl.obterEstado().registrosPorId['PAR-T-PORTARIA']).toBeDefined();
+        expect(viewCalls.zooms).toContain(ZOOM_SEGUIMENTO_CAMPO);
+        expect(viewCalls.centersOn.length).toBeGreaterThanOrEqual(1);
+        expect(viewCalls.centersOn[0].px[1]).toBe(Math.round(640 * 0.38));
+
+        // Arrastar mapa pausa seguimento e clicar em Centrar reativa
+        dragHandler?.();
+        expect(domWindow.document.getElementById('campo-btn-center').textContent).toBe('Centrar');
+        domWindow.document.getElementById('campo-btn-center').click();
+        expect(domWindow.document.getElementById('campo-btn-center').textContent).toBe('Seguindo');
+
+        onPosCallback({
+          coords: { latitude: -3.766758, longitude: -38.57491, accuracy: 5 },
+          timestamp: 1700000002000,
+        });
+        expect(ctrl.obterEstado().fase).toBe('transicao_andar');
+
+        // Troca de andar zera leitura anterior e reading fraco (55m) não contamina Confirmar ponto
+        domWindow.document.getElementById('campo-btn-next-floor').click();
+        expect(ctrl.obterEstado().andarIdx).toBe(1);
+        expect(ctrl.obterEstado().ultimaLeitura).toBeNull();
+        expect(andaresSelecionados).toContain(1);
+        onPosCallback({
+          coords: { latitude: -3.766677, longitude: -38.57482, accuracy: 55 },
+          timestamp: 1700000002500,
+        });
+        expect(ctrl.obterEstado().registrosPorId['PAR-1-ESCADA-CENTRAL']).toBeUndefined();
+        domWindow.document.getElementById('campo-btn-confirm-point').click();
+        expect(ctrl.obterEstado().registrosPorId['PAR-1-ESCADA-CENTRAL'].modo).toBe(
+          'confirmacao_manual_sem_gps'
+        );
+        expect(ctrl.obterEstado().fase).toBe('transicao_andar');
+
+        // Erro de GPS atualiza badge e zera leitura stale
+        onErrCallback({ code: 2 });
+        expect(domWindow.document.getElementById('campo-signal-badge').textContent).toBe(
+          'GPS sem sinal'
+        );
+        expect(ctrl.obterEstado().ultimaLeitura).toBeNull();
+
+        // No 2º Andar com pontos pendentes, Finalizar exige 2 toques e Retomar reabre
+        domWindow.document.getElementById('campo-btn-next-floor').click();
+        expect(ctrl.obterEstado().andarIdx).toBe(2);
+        expect(andaresSelecionados).toContain(2);
+        domWindow.document.getElementById('campo-btn-next-floor').click();
+        expect(ctrl.obterEstado().fase).toBe('em_rota');
+        expect(domWindow.document.getElementById('campo-btn-next-floor').textContent).toBe(
+          'Confirmar fim?'
+        );
+        domWindow.document.getElementById('campo-btn-next-floor').click();
+        await Promise.resolve();
+        expect(ctrl.obterEstado().fase).toBe('concluido');
+        expect(domWindow.document.getElementById('campo-modal-concluido').hidden).toBe(false);
+
+        domWindow.document.getElementById('campo-btn-resume').click();
+        expect(ctrl.obterEstado().fase).toBe('em_rota');
+        expect(domWindow.document.getElementById('campo-modal-concluido').hidden).toBe(true);
+
+        domWindow.document.getElementById('campo-btn-confirm-point').click();
+        await Promise.resolve();
+
+        expect(ctrl.obterEstado().fase).toBe('concluido');
+        expect(domWindow.document.getElementById('campo-modal-concluido').hidden).toBe(false);
+        expect(wakeLockRequested).toBeGreaterThanOrEqual(1);
+        expect(wakeLockReleased).toBe(true);
+
+        await domWindow.document.getElementById('campo-btn-share-whatsapp').click();
+        expect(urlsAbertas.some((u) => u.startsWith('https://wa.me/?text='))).toBe(true);
+
+        const btnClear = domWindow.document.getElementById('campo-btn-clear');
+        btnClear.click();
+        expect(btnClear.textContent).toBe('Confirmar?');
+        btnClear.click();
+        expect(ctrl.obterEstado().fase).toBe('aguardando_entrada');
+        expect(Object.keys(ctrl.obterEstado().registrosPorId).length).toBe(0);
+
+        ctrl.destruir();
+        expect(clearedId).toBe(42);
+      } finally {
+        globalThis.document = prevDoc;
+        domWindow.close();
+      }
     });
   });
 });

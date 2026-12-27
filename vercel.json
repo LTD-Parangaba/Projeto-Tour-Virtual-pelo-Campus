@@ -4,6 +4,10 @@
   "installCommand": "bun install --frozen-lockfile",
   "buildCommand": "bun run build",
   "outputDirectory": "apps/web/dist",
+  "rewrites": [
+    { "source": "/campo", "destination": "/index.html" },
+    { "source": "/campo/", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
