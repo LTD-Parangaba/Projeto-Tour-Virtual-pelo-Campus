@@ -19,6 +19,7 @@ import { estiloPlanta, estiloRotulosBlocos, estiloUsuario, estiloRota } from './
 import { planejarRotaCompleta } from './routing.js';
 import { buscarLocalPorChave } from './url-state.js';
 import { criarControladorUI } from './ui.js';
+import { registrarServiceWorker } from './pwa.js';
 
 const btnOrientation = document.getElementById('btn-toggle-orientation');
 const btnZoomIn = document.getElementById('btn-zoom-in');
@@ -992,3 +993,5 @@ carregarCampus(params.get('polo') || params.get('campus') || CAMPUS_PADRAO, {
   origem: params.get('origem') || params.get('loc'),
   destino: params.get('destino'),
 });
+
+registrarServiceWorker();

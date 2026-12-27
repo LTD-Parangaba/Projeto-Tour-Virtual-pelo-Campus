@@ -10,6 +10,7 @@ import {
 } from '../apps/web/src/url-state.js';
 import { extrairChaveQR } from '../apps/web/src/qr-scanner.js';
 import { criarControladorUI, escaparHTML } from '../apps/web/src/ui.js';
+import { registrarServiceWorker } from '../apps/web/src/pwa.js';
 
 const rootDir = path.resolve(import.meta.dir, '..');
 const dataDir = path.join(rootDir, 'apps/web/public/data');
@@ -570,6 +571,36 @@ describe('Frontend Real — Roteamento Multi-Etapas, Segurança XSS, QR/URL e UI
       ui.notificarRotaFinalizada(coord);
       ui.notificarRotaFinalizada(coord);
       expect(feedbackModal.hidden).toBe(true);
+    });
+  });
+
+  describe('4. Registro PWA Offline-First (pwa.js)', () => {
+    it('deve registrar /sw.js apenas em produção quando serviceWorker estiver disponível e falhar com segurança', async () => {
+      const chamadas = [];
+      const navMock = {
+        serviceWorker: {
+          register: async (url, opts) => {
+            chamadas.push({ url, opts });
+            return { scope: opts.scope };
+          },
+        },
+      };
+
+      expect(await registrarServiceWorker({ navigatorObj: navMock, isProd: false })).toBeNull();
+      expect(chamadas.length).toBe(0);
+
+      const reg = await registrarServiceWorker({ navigatorObj: navMock, isProd: true });
+      expect(reg).toEqual({ scope: '/' });
+      expect(chamadas).toEqual([{ url: '/sw.js', opts: { scope: '/' } }]);
+
+      const navErro = {
+        serviceWorker: {
+          register: async () => {
+            throw new Error('SW bloqueado');
+          },
+        },
+      };
+      expect(await registrarServiceWorker({ navigatorObj: navErro, isProd: true })).toBeNull();
     });
   });
 });
