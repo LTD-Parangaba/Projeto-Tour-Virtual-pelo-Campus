@@ -632,6 +632,1166 @@
     },
     {
       "type": "Feature",
+      "id": "PAR-T-MATRICULA-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574425, -3.766548],
+            [-38.57451, -3.766504],
+            [-38.574537, -3.766557],
+            [-38.574453, -3.766601],
+            [-38.574425, -3.766548]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-MATRICULA-AREA",
+        "nome": "Sala de Matrícula",
+        "rotulo": "Sala de Matrícula",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "atendimento",
+        "subtipo": "atendimento",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-MATRICULA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-HUB-CARREIRAS-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574533, -3.766501],
+            [-38.574601, -3.766466],
+            [-38.574634, -3.76653],
+            [-38.574566, -3.766565],
+            [-38.574533, -3.766501]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-HUB-CARREIRAS-AREA",
+        "nome": "Hub de Carreiras",
+        "rotulo": "Hub de Carreiras",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "atendimento",
+        "subtipo": "atendimento",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-HUB-CARREIRAS"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-BANHEIRO-FAMILIA-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574454, -3.766605],
+            [-38.574538, -3.766561],
+            [-38.574549, -3.766582],
+            [-38.574465, -3.766626],
+            [-38.574454, -3.766605]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-BANHEIRO-FAMILIA-AREA",
+        "nome": "Banheiro Família (Corredor de Entrada)",
+        "rotulo": "Banheiro Família",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "banheiro_pcd",
+        "subtipo": "banheiro_pcd",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-BANHEIRO-FAMILIA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-BANHEIROS-ENTRADA-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574466, -3.766629],
+            [-38.574551, -3.766585],
+            [-38.574567, -3.766617],
+            [-38.574483, -3.766661],
+            [-38.574466, -3.766629]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-BANHEIROS-ENTRADA-AREA",
+        "nome": "Banheiros (Corredor de Entrada — Masc / Fem)",
+        "rotulo": "Banheiros",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "banheiro_pcd",
+        "subtipo": "banheiro_pcd",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-BANHEIROS-ENTRADA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-LAB-GESTAO-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574568, -3.766568],
+            [-38.574635, -3.766534],
+            [-38.574661, -3.766585],
+            [-38.574594, -3.76662],
+            [-38.574568, -3.766568]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-LAB-GESTAO-AREA",
+        "nome": "LPG — Laboratório de Práticas de Gestão",
+        "rotulo": "LPG",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-LAB-GESTAO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-LTD-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574484, -3.766665],
+            [-38.574569, -3.766621],
+            [-38.574596, -3.766674],
+            [-38.574511, -3.766718],
+            [-38.574484, -3.766665]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-LTD-AREA",
+        "nome": "LTD — Laboratório de Transformação Digital",
+        "rotulo": "LTD",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-LTD"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-ASSISTENCIA-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574696, -3.766488],
+            [-38.574816, -3.766426],
+            [-38.57485, -3.766492],
+            [-38.57473, -3.766554],
+            [-38.574696, -3.766488]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-ASSISTENCIA-AREA",
+        "nome": "NPJ — Escritório de Assistência Jurídica",
+        "rotulo": "NPJ",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "atendimento",
+        "subtipo": "atendimento",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-ASSISTENCIA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-COORDENACAO-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574851, -3.766409],
+            [-38.574971, -3.766347],
+            [-38.575005, -3.766412],
+            [-38.574884, -3.766475],
+            [-38.574851, -3.766409]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-COORDENACAO-AREA",
+        "nome": "Coordenação de Cursos",
+        "rotulo": "Coordenação",
+        "camada": "areas_salas",
+        "bloco": "C",
+        "pavimento": 0,
+        "tipo": "coordenacao",
+        "subtipo": "coordenacao",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-COORDENACAO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-NAE-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574513, -3.766721],
+            [-38.574598, -3.766678],
+            [-38.574634, -3.766748],
+            [-38.574549, -3.766792],
+            [-38.574513, -3.766721]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-NAE-AREA",
+        "nome": "NAE — Núcleo de Apoio Estudantil (Térreo)",
+        "rotulo": "NAE",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "atendimento",
+        "subtipo": "atendimento",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-NAE"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-SEP-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574612, -3.766656],
+            [-38.57468, -3.766621],
+            [-38.574722, -3.766703],
+            [-38.574654, -3.766737],
+            [-38.574612, -3.766656]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-SEP-AREA",
+        "nome": "SEP (Térreo)",
+        "rotulo": "SEP",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "atendimento",
+        "subtipo": "atendimento",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-SEP"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-CANTINA-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574553, -3.766802],
+            [-38.574639, -3.766758],
+            [-38.57467, -3.766819],
+            [-38.574585, -3.766863],
+            [-38.574553, -3.766802]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-CANTINA-AREA",
+        "nome": "Cantina",
+        "rotulo": "Cantina",
+        "camada": "areas_salas",
+        "bloco": "A",
+        "pavimento": 0,
+        "tipo": "alimentacao",
+        "subtipo": "alimentacao",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-CANTINA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-D01-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574883, -3.766648],
+            [-38.574959, -3.766609],
+            [-38.574978, -3.766647],
+            [-38.574902, -3.766687],
+            [-38.574883, -3.766648]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-D01-AREA",
+        "nome": "D01 — Laboratório de Informática",
+        "rotulo": "D01",
+        "camada": "areas_salas",
+        "bloco": "D",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-D01"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-D02-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574857, -3.766599],
+            [-38.574934, -3.766559],
+            [-38.574948, -3.766588],
+            [-38.574871, -3.766627],
+            [-38.574857, -3.766599]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-D02-AREA",
+        "nome": "D02 — Laboratório de Informática",
+        "rotulo": "D02",
+        "camada": "areas_salas",
+        "bloco": "D",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-D02"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-D03-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574811, -3.766685],
+            [-38.57488, -3.766649],
+            [-38.5749, -3.766688],
+            [-38.574831, -3.766723],
+            [-38.574811, -3.766685]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-D03-AREA",
+        "nome": "D03 — Laboratório de Informática",
+        "rotulo": "D03",
+        "camada": "areas_salas",
+        "bloco": "D",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-D03"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-D04-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574786, -3.766635],
+            [-38.574855, -3.7666],
+            [-38.574869, -3.766628],
+            [-38.574801, -3.766664],
+            [-38.574786, -3.766635]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-D04-AREA",
+        "nome": "D04 — Laboratório de Radiologia",
+        "rotulo": "D04",
+        "camada": "areas_salas",
+        "bloco": "D",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-D04"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-DML-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574762, -3.766657],
+            [-38.574777, -3.766649],
+            [-38.574809, -3.766712],
+            [-38.574795, -3.76672],
+            [-38.574762, -3.766657]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-DML-AREA",
+        "nome": "DML — Depósito de Material de Limpeza (Bloco D - Térreo)",
+        "rotulo": "DML",
+        "camada": "areas_salas",
+        "bloco": "D",
+        "pavimento": 0,
+        "tipo": "servico",
+        "subtipo": "servico",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-DML"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-REFEITORIO-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574958, -3.766443],
+            [-38.575038, -3.766402],
+            [-38.575077, -3.766478],
+            [-38.574997, -3.766519],
+            [-38.574958, -3.766443]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-REFEITORIO-AREA",
+        "nome": "Acesso Restrito / Refeitório dos Professores",
+        "rotulo": "Refeitório dos Pr…",
+        "camada": "areas_salas",
+        "bloco": "C",
+        "pavimento": 0,
+        "tipo": "alimentacao",
+        "subtipo": "alimentacao",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-REFEITORIO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-C02-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574999, -3.766526],
+            [-38.575063, -3.766493],
+            [-38.575103, -3.76657],
+            [-38.575039, -3.766603],
+            [-38.574999, -3.766526]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-C02-AREA",
+        "nome": "C02 — Saúde / Estética — Laboratório de Fisioterapia",
+        "rotulo": "C02",
+        "camada": "areas_salas",
+        "bloco": "C",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-C02"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-C01-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575041, -3.766606],
+            [-38.575105, -3.766573],
+            [-38.575135, -3.766631],
+            [-38.57507, -3.766664],
+            [-38.575041, -3.766606]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-C01-AREA",
+        "nome": "C01 — LEPE / LPSS — Laboratório de Informática",
+        "rotulo": "C01",
+        "camada": "areas_salas",
+        "bloco": "C",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-C01"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-BIBLIOTECA-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575072, -3.766667],
+            [-38.575136, -3.766635],
+            [-38.575154, -3.76667],
+            [-38.575091, -3.766703],
+            [-38.575072, -3.766667]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-BIBLIOTECA-AREA",
+        "nome": "Biblioteca Central",
+        "rotulo": "Biblioteca",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "biblioteca",
+        "subtipo": "biblioteca",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-BIBLIOTECA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-NTI-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.5751, -3.766707],
+            [-38.575159, -3.766677],
+            [-38.575178, -3.766715],
+            [-38.57512, -3.766745],
+            [-38.5751, -3.766707]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-NTI-AREA",
+        "nome": "NTI — Núcleo de Tecnologia da Informação",
+        "rotulo": "NTI",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "atendimento",
+        "subtipo": "atendimento",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-NTI"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-BANHEIRO-PATIO-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574763, -3.766947],
+            [-38.574791, -3.766932],
+            [-38.574825, -3.767],
+            [-38.574797, -3.767014],
+            [-38.574763, -3.766947]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-BANHEIRO-PATIO-AREA",
+        "nome": "Banheiros (Pátio Central — WC Masc / WC Fem)",
+        "rotulo": "Banheiro",
+        "camada": "areas_salas",
+        "bloco": "H",
+        "pavimento": 0,
+        "tipo": "banheiro_pcd",
+        "subtipo": "banheiro_pcd",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-BANHEIRO-PATIO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E01-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575027, -3.76688],
+            [-38.575082, -3.766852],
+            [-38.575114, -3.766913],
+            [-38.575059, -3.766941],
+            [-38.575027, -3.76688]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E01-AREA",
+        "nome": "E01 — Habilidades Fisioterapêuticas",
+        "rotulo": "E01",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E01"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E02-II-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574991, -3.766898],
+            [-38.575025, -3.766881],
+            [-38.575057, -3.766943],
+            [-38.575023, -3.76696],
+            [-38.574991, -3.766898]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E02-II-AREA",
+        "nome": "2E02 — Laboratório de Avaliação e Medidas em Psicologia",
+        "rotulo": "2E02",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E02-II"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E02-I-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574955, -3.766917],
+            [-38.574989, -3.766899],
+            [-38.575021, -3.766961],
+            [-38.574986, -3.766979],
+            [-38.574955, -3.766917]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E02-I-AREA",
+        "nome": "1E02 — Laboratório de Observação",
+        "rotulo": "1E02",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E02-I"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E03-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574918, -3.766935],
+            [-38.574952, -3.766918],
+            [-38.574984, -3.76698],
+            [-38.57495, -3.766997],
+            [-38.574918, -3.766935]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E03-AREA",
+        "nome": "E03 — Microscopia",
+        "rotulo": "E03",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E03"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-LAB-SAUDE-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574882, -3.766954],
+            [-38.574916, -3.766937],
+            [-38.574948, -3.766999],
+            [-38.574914, -3.767016],
+            [-38.574882, -3.766954]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-LAB-SAUDE-AREA",
+        "nome": "Laboratório de Saúde (Bloco E - Térreo)",
+        "rotulo": "Lab. Saúde",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-LAB-SAUDE"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E04-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574846, -3.766974],
+            [-38.57488, -3.766956],
+            [-38.574912, -3.767017],
+            [-38.574877, -3.767035],
+            [-38.574846, -3.766974]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E04-AREA",
+        "nome": "Sala E04 (Bloco E - Térreo)",
+        "rotulo": "Sala E04",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "sala",
+        "subtipo": "sala",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E04"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E05-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574996, -3.766807],
+            [-38.575049, -3.76678],
+            [-38.575071, -3.766823],
+            [-38.575018, -3.76685],
+            [-38.574996, -3.766807]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E05-AREA",
+        "nome": "E05 — Clínica — Núcleo Integrado de Saúde",
+        "rotulo": "E05",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E05"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E06-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574948, -3.766816],
+            [-38.574982, -3.766799],
+            [-38.575014, -3.76686],
+            [-38.57498, -3.766877],
+            [-38.574948, -3.766816]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E06-AREA",
+        "nome": "E06 — Técnicas de Enfermagem — Semiologia",
+        "rotulo": "E06",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E06"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-VESTIARIO-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574912, -3.766834],
+            [-38.574946, -3.766817],
+            [-38.574978, -3.766879],
+            [-38.574944, -3.766896],
+            [-38.574912, -3.766834]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-VESTIARIO-AREA",
+        "nome": "Vestiário (Bloco E - Térreo)",
+        "rotulo": "Vestiário",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "servico",
+        "subtipo": "servico",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-VESTIARIO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E07-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574876, -3.766853],
+            [-38.57491, -3.766836],
+            [-38.574942, -3.766897],
+            [-38.574908, -3.766914],
+            [-38.574876, -3.766853]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E07-AREA",
+        "nome": "E07 — Área Técnica Laboratorial",
+        "rotulo": "E07",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E07"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E08-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.57484, -3.766871],
+            [-38.574874, -3.766854],
+            [-38.574906, -3.766916],
+            [-38.574872, -3.766933],
+            [-38.57484, -3.766871]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E08-AREA",
+        "nome": "E08 — Sala Multidisciplinar — Química, Saúde e Análises Clínicas",
+        "rotulo": "E08",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E08"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-E09-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574802, -3.766891],
+            [-38.574838, -3.766873],
+            [-38.57487, -3.766935],
+            [-38.574834, -3.766953],
+            [-38.574802, -3.766891]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-E09-AREA",
+        "nome": "Sala E09 (Bloco E - Térreo)",
+        "rotulo": "Sala E09",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "sala",
+        "subtipo": "sala",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-E09"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-BANHEIROS-F-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575139, -3.766799],
+            [-38.575187, -3.766775],
+            [-38.575204, -3.766809],
+            [-38.575157, -3.766833],
+            [-38.575139, -3.766799]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-BANHEIROS-F-AREA",
+        "nome": "Banheiros (Bloco F - Térreo — WC Masc / PCD / Fem)",
+        "rotulo": "Banheiros / PCD",
+        "camada": "areas_salas",
+        "bloco": "F",
+        "pavimento": 0,
+        "tipo": "banheiro_pcd",
+        "subtipo": "banheiro_pcd",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-BANHEIROS-F"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-F01-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575159, -3.766836],
+            [-38.575206, -3.766812],
+            [-38.575233, -3.766864],
+            [-38.575186, -3.766889],
+            [-38.575159, -3.766836]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-F01-AREA",
+        "nome": "F01 — Laboratório de Informática",
+        "rotulo": "F01",
+        "camada": "areas_salas",
+        "bloco": "F",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-F01"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-F02-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575188, -3.766892],
+            [-38.575234, -3.766868],
+            [-38.575261, -3.766921],
+            [-38.575215, -3.766945],
+            [-38.575188, -3.766892]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-F02-AREA",
+        "nome": "F02 — Ginástica Artística — Sala de Lutas",
+        "rotulo": "F02",
+        "camada": "areas_salas",
+        "bloco": "F",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-F02"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-F03-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575217, -3.766948],
+            [-38.575263, -3.766924],
+            [-38.575298, -3.766991],
+            [-38.575251, -3.767015],
+            [-38.575217, -3.766948]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-F03-AREA",
+        "nome": "F03 — Tecnologia Farmacêutica",
+        "rotulo": "F03",
+        "camada": "areas_salas",
+        "bloco": "F",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-F03"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-F04-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.575201, -3.767074],
+            [-38.575311, -3.767017],
+            [-38.575331, -3.767055],
+            [-38.57522, -3.767112],
+            [-38.575201, -3.767074]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-F04-AREA",
+        "nome": "F04 — Laboratório de Informática",
+        "rotulo": "F04",
+        "camada": "areas_salas",
+        "bloco": "F",
+        "pavimento": 0,
+        "tipo": "laboratorio",
+        "subtipo": "laboratorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-F04"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PAR-T-AUDITORIO-AREA",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-38.574899, -3.767162],
+            [-38.575041, -3.767089],
+            [-38.57509, -3.767184],
+            [-38.574948, -3.767258],
+            [-38.574899, -3.767162]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "PAR-T-AUDITORIO-AREA",
+        "nome": "Auditório Principal",
+        "rotulo": "Auditório",
+        "camada": "areas_salas",
+        "bloco": "E",
+        "pavimento": 0,
+        "tipo": "auditorio",
+        "subtipo": "auditorio",
+        "andares": 1,
+        "acessivel_pcd": true,
+        "porta_id": "PAR-T-AUDITORIO"
+      }
+    },
+    {
+      "type": "Feature",
       "id": "PAR-CORR-EIXO-ESQ-1",
       "geometry": {
         "type": "LineString",

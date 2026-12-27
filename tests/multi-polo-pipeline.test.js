@@ -212,10 +212,56 @@ describe('Pipeline Multi-Polo (SOLID + YAGNI)', () => {
     expect(insertAresta.params[1]).toBe('via_corpvs');
     expect(insertAresta.params[9]).toBe('sob_edificacao');
 
-    // Garante persistência de polo e acessivel_pcd=false na área
+    // Garante persistência de polo e acessivel_pcd=false na área + ingestão de 10_areas_salas.geojson
     const insertArea = chamadasSql.find((c) => c.sql.includes('INSERT INTO campus_areas_salas'));
     expect(insertArea.params[1]).toBe('via_corpvs');
     expect(insertArea.params[9]).toBe(false);
+
+    fs.writeFileSync(
+      path.join(camadasDir, '10_areas_salas.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            id: 'VIA-T-ATENDIMENTO-AREA',
+            geometry: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [-38.49995, -3.75005],
+                  [-38.49985, -3.75005],
+                  [-38.49985, -3.74995],
+                  [-38.49995, -3.74995],
+                  [-38.49995, -3.75005],
+                ],
+              ],
+            },
+            properties: {
+              id: 'VIA-T-ATENDIMENTO-AREA',
+              porta_id: 'VIA-T-ATENDIMENTO',
+              no_referencia_id: 'VIA-T-ATENDIMENTO',
+              nome: 'Atendimento',
+              rotulo: 'Atendimento',
+              camada: 'areas_salas',
+              tipo: 'atendimento',
+              pavimento: 1,
+              andares: 0,
+              acessivel_pcd: true,
+            },
+          },
+        ],
+      })
+    );
+    chamadasSql.length = 0;
+    const resumoComSalas = await ingerirPolo(mockClient, config);
+    expect(resumoComSalas.totalAreas).toBe(2);
+    const insertsAreas = chamadasSql.filter((c) =>
+      c.sql.includes('INSERT INTO campus_areas_salas')
+    );
+    expect(insertsAreas[1].params[2]).toBe('VIA-T-ATENDIMENTO');
+    expect(insertsAreas[1].params[7]).toBe(1);
+    expect(insertsAreas[1].params[8]).toBe(0);
 
     // Valida falha antes da transação quando pasta do polo não existe
     const cfgInexistente = resolverConfigPolo('polo_inexistente', {
@@ -298,6 +344,10 @@ describe('Pipeline Multi-Polo (SOLID + YAGNI)', () => {
       expect(q.params).toContain('via_corpvs');
       expect(q.sql).not.toContain('PAR-CORR-RAMAL-ESTACIONAMENTO');
     }
+
+    const queryGeojson = queriesExecutadas.find((q) => q.sql.includes('AS geojson'));
+    expect(queryGeojson.sql).toContain("WHEN no_referencia_id IS NOT NULL THEN 'areas_salas'");
+    expect(queryGeojson.sql).toContain('(pavimento = $1 OR (pavimento = 0 AND andares > $1))');
 
     expect(fs.existsSync(path.join(outputDir, 'campus_via_corpvs_p0.geojson'))).toBe(true);
     expect(fs.existsSync(path.join(outputDir, 'grafo_via_corpvs_p0.json'))).toBe(true);
